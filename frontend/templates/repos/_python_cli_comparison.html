@@ -38,6 +38,17 @@
     <a href="{{ python_cli_comparison.url }}"
        data-discovery-action="python_cli_compare"
        class="mt-4 inline-flex min-h-12 items-center rounded-xl bg-green-700 px-5 text-sm font-semibold text-white hover:bg-green-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-gray-900">Compare Click and Typer →</a>
+    {% if python_cli_comparison.fire %}
+        <p class="mt-4 max-w-3xl text-sm leading-6 text-gray-600 dark:text-gray-300">
+            Already have a Python function? <a href="{{ python_cli_comparison.fire.get_absolute_url }}"
+               class="touch-inline-link font-bold text-green-700 underline underline-offset-4 dark:text-green-300">Python Fire</a>
+            can turn it into a command without declaring its arguments separately. If the command
+            looks up an ID, try passing <code>123</code>: Fire’s default parser passes an integer,
+            while a Click argument declared as <code>str</code> keeps the text.
+            See <a href="https://github.com/google/python-fire/blob/master/docs/guide.md#argument-parsing"
+               class="touch-inline-link text-green-700 underline underline-offset-4 dark:text-green-300">how Fire parses arguments</a>.
+        </p>
+    {% endif %}
     <p class="mt-3 text-sm leading-6 text-gray-600 dark:text-gray-300">
         Looking for ready-to-run apps instead? Browse the
         <a href="{{ awesome_list.source_url }}#cli-tools"
