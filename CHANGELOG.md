@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-11-29
+
+- Add a tested argument-parsing example to Awesome Python for readers choosing between wrapping a function and declaring a CLI.
+
 ## 2026-11-26
 
 - Identify uhub’s renamed Awesome LLM collection while keeping its original list URL and ChatGPT search name.

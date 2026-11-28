@@ -426,6 +426,16 @@ def test_python_cli_pair_is_same_list_available_and_does_not_interrupt_search(cl
     for params in ({"q": "click"}, {"sort": "recent"}, {"mode": "semantic"}, {"page": "2"}):
         assert "Building a Python command-line app?" not in response_text(client.get(path, params))
 
+    fire = Repository.objects.create(
+        full_name="google/python-fire",
+        owner="google",
+        name="python-fire",
+        url="https://github.com/google/python-fire",
+    )
+    assert fire.get_absolute_url() not in content
+    AwesomeListItem.objects.create(awesome_list=awesome_list, repository=fire)
+    assert f'href="{fire.get_absolute_url()}"' in response_text(client.get(path))
+
     typer = repositories[1]
     for field in ("is_disabled", "is_archived", "is_awesome_list_candidate"):
         setattr(typer, field, True)

@@ -17,7 +17,7 @@ def python_cli_comparison(repositories):
     available = {
         repository.full_name: repository
         for repository in repositories.filter(
-            full_name__in=identities, is_archived=False, is_disabled=False
+            full_name__in=(*identities, "google/python-fire"), is_archived=False, is_disabled=False
         )
     }
     if not all(identity in available for identity in identities):
@@ -25,6 +25,7 @@ def python_cli_comparison(repositories):
     return {
         "click": available[identities[0]],
         "typer": available[identities[1]],
+        "fire": available.get("google/python-fire"),
         "url": f"{reverse('compare_repositories')}?"
         + urlencode({"first": identities[0], "second": identities[1]}),
     }
