@@ -73,7 +73,7 @@ def _tool_schema():
 
 @require_safe
 def tools_index(request):
-    return render(request, "pages/tools.html", {"hide_side_ad_rails": True})
+    return render(request, "pages/tools.html")
 
 
 def _prepared_identity(params):
@@ -126,7 +126,6 @@ def compare_repositories(request):
         request,
         "pages/compare_repositories.html",
         {
-            "hide_side_ad_rails": True,
             "form": form,
             "first_value": str(form["first"].value() or "")[:MAX_IDENTITY_LENGTH],
             "second_value": str(form["second"].value() or "")[:MAX_IDENTITY_LENGTH],

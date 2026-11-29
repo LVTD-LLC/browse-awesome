@@ -1,216 +1,198 @@
 {% load humanize repo_stack_tags %}
 {% url 'repos:search' as repository_search_url %}
 {% with repo_search_url=search_action_url|default:repository_search_url growth_days=repo.growth_window_days|default:7 %}
-    <article class="group rounded-2xl border border-gray-200 bg-white p-4 transition-colors hover:border-green-300 hover:bg-gray-50/70 dark:border-gray-800 dark:bg-gray-950 dark:hover:border-green-800 dark:hover:bg-gray-900/60"
-             data-shortcut-list-item>
-        <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
+    <article class="border-t border-gray-200 py-4 dark:border-gray-800" data-shortcut-list-item>
+        <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="min-w-0">
-                <div class="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                    <div class="min-w-0">
-                        <a href="{{ repo.get_absolute_url }}"
-                           class="inline-flex min-h-11 max-w-full items-center truncate rounded-md text-lg font-bold tracking-tight text-gray-950 transition-colors hover:text-green-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 dark:text-white dark:hover:text-green-300"
-                           data-shortcut-list-target>{{ repo.full_name }}</a>
-                        <p class="mt-1 line-clamp-2 max-w-3xl text-sm leading-6 text-gray-600 dark:text-gray-300">
-                            {{ repo.description|default:"No description." }}
-                        </p>
-                    </div>
-                    <div class="flex shrink-0 items-center gap-2">
-                        {% if repo.is_archived %}
-                            <span class="repo-chip repo-chip-momentum text-xs font-semibold">Archived</span>
-                        {% endif %}
-                        {% if repo.uses_ai_for_development %}
-                            <span class="repo-chip repo-chip-insight text-xs font-semibold">AI dev</span>
-                        {% endif %}
-                    </div>
-                </div>
-
-                {% if repo.language or repo.stack_signals or repo.package_managers or repo.topics or repo.generated_tags %}
-                    <div class="mt-4 space-y-2.5 text-xs">
-                        {% if repo.language or repo.stack_signals or repo.package_managers %}
-                            <div class="grid gap-2 sm:grid-cols-[6.25rem_minmax(0,1fr)] sm:items-start">
-                                <div class="pt-1 font-semibold text-gray-500 dark:text-gray-400">Stack</div>
-                                <div class="flex min-w-0 flex-wrap gap-1.5 text-gray-700 dark:text-gray-300">
-                                    {% if repo.language %}
-                                        <a href="{{ repo_search_url }}?language={{ repo.language|urlencode }}"
-                                           class="repo-chip repo-chip-source">{{ repo.language }}</a>
-                                    {% endif %}
-                                    {% for signal in repo.stack_signals|slice:":4" %}
-                                        <a href="{{ repo_search_url }}?stack={{ signal.slug|urlencode }}"
-                                           class="repo-chip repo-chip-stack">{{ signal.label }}</a>
-                                    {% endfor %}
-                                    {% for manager in repo.package_managers|slice:":3" %}
-                                        <a href="{{ repo_search_url }}?package_manager={{ manager|urlencode }}"
-                                           class="repo-chip repo-chip-stack">{{ manager|package_manager_label }}</a>
-                                    {% endfor %}
-                                </div>
-                            </div>
-                        {% endif %}
-                        {% if repo.topics %}
-                            <div class="grid gap-2 sm:grid-cols-[6.25rem_minmax(0,1fr)] sm:items-start">
-                                <div class="pt-1 font-semibold text-gray-500 dark:text-gray-400">GitHub topics</div>
-                                <div class="flex min-w-0 flex-wrap gap-1.5">
-                                    {% for topic in repo.topics|slice:":6" %}
-                                        <a href="{{ repo_search_url }}?topic={{ topic|urlencode }}"
-                                           class="repo-chip repo-chip-source">#{{ topic }}</a>
-                                    {% endfor %}
-                                </div>
-                            </div>
-                        {% endif %}
-                        {% if repo.generated_tags %}
-                            <div class="grid gap-2 sm:grid-cols-[6.25rem_minmax(0,1fr)] sm:items-start">
-                                <div class="pt-1 font-semibold text-gray-500 dark:text-gray-400">Generated tags</div>
-                                <div class="flex min-w-0 flex-wrap gap-1.5">
-                                    {% for tag in repo.generated_tags|slice:":5" %}
-                                        <a href="{{ repo_search_url }}?generated_tag={{ tag|urlencode }}"
-                                           class="repo-chip repo-chip-insight">{{ tag }}</a>
-                                    {% endfor %}
-                                </div>
-                            </div>
-                        {% endif %}
-                    </div>
-                {% endif %}
-
-                <dl class="mt-4 grid gap-x-4 gap-y-2 border-t border-gray-200 pt-3 text-xs text-gray-600 dark:border-gray-800 dark:text-gray-300 sm:grid-cols-2 xl:grid-cols-4">
-                    <div>
-                        <dt class="font-medium text-gray-500 dark:text-gray-400">Updated</dt>
-                        <dd class="mt-0.5 font-semibold text-gray-900 dark:text-gray-100">
-                            {{ repo.github_pushed_at|date:"Y-m-d"|default:"Unknown" }}
-                        </dd>
-                    </div>
-                    <div>
-                        <dt class="font-medium text-gray-500 dark:text-gray-400">Lists</dt>
-                        <dd class="mt-0.5 font-semibold text-gray-900 dark:text-gray-100">
-                            {{ repo.awesome_count }} list mention{{ repo.awesome_count|pluralize }}
-                        </dd>
-                    </div>
-                    <div>
-                        <dt class="font-medium text-gray-500 dark:text-gray-400">First commit</dt>
-                        <dd class="mt-0.5 font-semibold text-gray-900 dark:text-gray-100">
-                            {{ repo.first_commit_at|date:"Y-m-d"|default:"Unknown" }}
-                        </dd>
-                    </div>
-                    {% if is_personal_starred_search and repo.user_starred_at %}
-                        <div>
-                            <dt class="font-medium text-gray-500 dark:text-gray-400">Saved</dt>
-                            <dd class="mt-0.5 font-semibold text-gray-900 dark:text-gray-100">
-                                starred {{ repo.user_starred_at|date:"Y-m-d" }}
-                            </dd>
-                        </div>
-                    {% elif repo.snapshot_count %}
-                        <div>
-                            <dt class="font-medium text-gray-500 dark:text-gray-400">History</dt>
-                            <dd class="mt-0.5 font-semibold text-gray-900 dark:text-gray-100">
-                                {{ repo.snapshot_count }} history point{{ repo.snapshot_count|pluralize }}
-                            </dd>
-                        </div>
-                    {% endif %}
-                    <div>
-                        <dt class="font-medium text-gray-500 dark:text-gray-400">License</dt>
-                        <dd class="mt-0.5 font-semibold text-gray-900 dark:text-gray-100">
-                            {{ repo.license_name|default:"Unknown" }}
-                        </dd>
-                    </div>
-                    <div>
-                        <dt class="font-medium text-gray-500 dark:text-gray-400">Issues</dt>
-                        <dd class="mt-0.5 font-semibold text-gray-900 dark:text-gray-100">
-                            {{ repo|repository_issues_label }}
-                        </dd>
-                    </div>
-                </dl>
+                <a href="{{ repo.get_absolute_url }}" class="project-name text-lg font-bold" data-shortcut-list-target>{{ repo.full_name }}</a>
+                {% if repo.is_archived %}<span class="ml-2 text-xs">Archived</span>{% endif %}
+                {% if repo.uses_ai_for_development %}<span class="ml-2 text-xs">AI dev</span>{% endif %}
+                <p class="project-description">{{ repo.description }}</p>
             </div>
-
-            <div class="border-t border-gray-200 pt-4 dark:border-gray-800 lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0">
-                <div class="flex items-start justify-between gap-3">
-                    <div class="flex items-center gap-2">
-                        {% include "repos/_repository_like_button.html" with repository=repo disable_hx=disable_like_hx %}
-                        {% include "repos/_repository_starred_badge.html" with repository=repo %}
-                    </div>
-                    <div class="text-right">
-                        <div class="text-xl font-black tracking-tight text-amber-700 dark:text-amber-300">
-                            {{ repo.stars|intcomma }}
-                        </div>
-                        <div class="text-xs font-medium text-gray-500 dark:text-gray-400">stars</div>
-                    </div>
-                </div>
-
-                <dl class="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
-                    <div class="repo-metric repo-metric-source">
-                        <dt class="repo-metric-label">Forks</dt>
-                        <dd class="repo-metric-value">
-                            {{ repo.forks|intcomma }}
-                        </dd>
-                    </div>
-                    <div class="repo-metric repo-metric-stack">
-                        <dt class="repo-metric-label">Commits</dt>
-                        <dd class="repo-metric-value">
-                            {% if repo.commit_count != None %}
-                                {{ repo.commit_count|intcomma }} commit{{ repo.commit_count|pluralize }}
-                            {% else %}
-                                Unknown
-                            {% endif %}
-                        </dd>
-                    </div>
-                    <div class="col-span-2 border-t border-gray-200 pt-3 dark:border-gray-800"
-                         aria-label="Star growth in the last {{ growth_days }} days for {{ repo.full_name }}">
-                        <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">Star growth, last {{ growth_days }} days</dt>
-                        <dd class="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                            {% if repo.stars_growth_7d != None %}
-                                <span class="text-base font-black {% if repo.stars_growth_7d > 0 %}text-green-700 dark:text-green-300{% elif repo.stars_growth_7d < 0 %}text-red-700 dark:text-red-300{% else %}text-gray-900 dark:text-gray-100{% endif %}">
-                                    {{ repo.stars_growth_7d|signed_intcomma }}
-                                </span>
-                                <span class="text-xs font-semibold text-gray-600 dark:text-gray-300">
-                                    {% if repo.stars_growth_7d_percent != None %}
-                                        {{ repo.stars_growth_7d_percent|signed_percent }}
-                                    {% else %}
-                                        percent n/a
-                                    {% endif %}
-                                </span>
-                            {% else %}
-                                <span class="text-sm font-semibold text-gray-500 dark:text-gray-400">No 7-day history</span>
-                            {% endif %}
-                        </dd>
-                    </div>
-                    <div class="col-span-2 border-t border-gray-200 pt-3 dark:border-gray-800"
-                         aria-label="Commit velocity in the last {{ growth_days }} days for {{ repo.full_name }}">
-                        <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">Commit velocity, last {{ growth_days }} days</dt>
-                        <dd class="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                            {% if repo.commits_growth_7d != None %}
-                                <span class="text-base font-black {% if repo.commits_growth_7d > 0 %}text-green-700 dark:text-green-300{% elif repo.commits_growth_7d < 0 %}text-red-700 dark:text-red-300{% else %}text-gray-900 dark:text-gray-100{% endif %}">
-                                    {{ repo.commits_growth_7d|signed_intcomma }}
-                                </span>
-                                <span class="text-xs font-semibold text-gray-600 dark:text-gray-300">
-                                    {% if repo.commits_growth_7d_percent != None %}
-                                        {{ repo.commits_growth_7d_percent|signed_percent }}
-                                    {% else %}
-                                        percent n/a
-                                    {% endif %}
-                                </span>
-                            {% else %}
-                                <span class="text-sm font-semibold text-gray-500 dark:text-gray-400">No 7-day history</span>
-                            {% endif %}
-                        </dd>
-                    </div>
-                </dl>
-
-                <div class="mt-4 flex flex-wrap justify-end gap-x-3 gap-y-1 border-t border-gray-200 pt-3 text-sm font-semibold dark:border-gray-800">
-                    {% if show_catalog_comparison_handoff and not is_personal_starred_search %}
-                        <a href="{% url 'compare_repositories' %}?first={{ repo.full_name|urlencode }}"
-                           data-discovery-action="catalog_repository_compare"
-                           aria-label="Compare {{ repo.full_name }} with another repository"
-                           class="touch-inline-link text-green-700 hover:underline dark:text-green-300">Compare with another</a>
-                    {% endif %}
-                    {% if repo.homepage_url and repo.homepage_url != repo.url %}
-                        <a href="{{ repo.homepage_url }}"
-                           target="_blank"
-                           rel="noopener"
-                           class="touch-inline-link text-blue-700 hover:underline dark:text-blue-300">Website</a>
-                    {% endif %}
-                    <a href="{{ repo.url }}"
-                       target="_blank"
-                       rel="noopener"
-                       class="touch-inline-link text-green-700 hover:underline dark:text-green-300">GitHub</a>
-                </div>
+            <div class="flex items-center gap-3 text-sm tabular-nums">
+                {% if request.GET.sort == "stars_growth_7d" and repo.stars_growth_7d != None %}
+                    <span>{{ repo.stars_growth_7d|signed_intcomma }} stars in 7 days</span>
+                {% elif request.GET.sort == "commits_growth_7d" and repo.commits_growth_7d != None %}
+                    <span>{{ repo.commits_growth_7d|signed_intcomma }} commits in 7 days</span>
+                {% else %}
+                    <span>{{ repo.stars|intcomma }} stars</span>
+                {% endif %}
+                {% include "repos/_repository_like_button.html" with repository=repo disable_hx=disable_like_hx %}
+                {% include "repos/_repository_starred_badge.html" with repository=repo %}
             </div>
         </div>
+        <details class="mt-2 text-sm">
+            <summary class="cursor-pointer py-2 font-medium">Repository details</summary>
+            {% if repo.language or repo.stack_signals or repo.package_managers or repo.topics or repo.generated_tags %}
+                <div class="mt-4 space-y-2.5 text-xs">
+                    {% if repo.language or repo.stack_signals or repo.package_managers %}
+                        <div class="grid gap-2 sm:grid-cols-[6.25rem_minmax(0,1fr)] sm:items-start">
+                            <div class="pt-1 font-semibold text-gray-500 dark:text-gray-400">Stack</div>
+                            <div class="flex min-w-0 flex-wrap gap-1.5 text-gray-700 dark:text-gray-300">
+                                {% if repo.language %}
+                                    <a href="{{ repo_search_url }}?language={{ repo.language|urlencode }}"
+                                       class="repo-chip repo-chip-source">{{ repo.language }}</a>
+                                {% endif %}
+                                {% for signal in repo.stack_signals|slice:":4" %}
+                                    <a href="{{ repo_search_url }}?stack={{ signal.slug|urlencode }}"
+                                       class="repo-chip repo-chip-stack">{{ signal.label }}</a>
+                                {% endfor %}
+                                {% for manager in repo.package_managers|slice:":3" %}
+                                    <a href="{{ repo_search_url }}?package_manager={{ manager|urlencode }}"
+                                       class="repo-chip repo-chip-stack">{{ manager|package_manager_label }}</a>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+                    {% if repo.topics %}
+                        <div class="grid gap-2 sm:grid-cols-[6.25rem_minmax(0,1fr)] sm:items-start">
+                            <div class="pt-1 font-semibold text-gray-500 dark:text-gray-400">GitHub topics</div>
+                            <div class="flex min-w-0 flex-wrap gap-1.5">
+                                {% for topic in repo.topics|slice:":6" %}
+                                    <a href="{{ repo_search_url }}?topic={{ topic|urlencode }}"
+                                       class="repo-chip repo-chip-source">#{{ topic }}</a>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+                    {% if repo.generated_tags %}
+                        <div class="grid gap-2 sm:grid-cols-[6.25rem_minmax(0,1fr)] sm:items-start">
+                            <div class="pt-1 font-semibold text-gray-500 dark:text-gray-400">Generated tags</div>
+                            <div class="flex min-w-0 flex-wrap gap-1.5">
+                                {% for tag in repo.generated_tags|slice:":5" %}
+                                    <a href="{{ repo_search_url }}?generated_tag={{ tag|urlencode }}"
+                                       class="repo-chip repo-chip-insight">{{ tag }}</a>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            <dl class="mt-4 grid gap-x-4 gap-y-2 border-t border-gray-200 pt-3 text-xs text-gray-600 dark:border-gray-800 dark:text-gray-300 sm:grid-cols-2 xl:grid-cols-4">
+                <div>
+                    <dt class="font-medium text-gray-500 dark:text-gray-400">Updated</dt>
+                    <dd class="mt-0.5 font-semibold text-gray-900 dark:text-gray-100">
+                        {{ repo.github_pushed_at|date:"Y-m-d"|default:"Unknown" }}
+                    </dd>
+                </div>
+                <div>
+                    <dt class="font-medium text-gray-500 dark:text-gray-400">Lists</dt>
+                    <dd class="mt-0.5 font-semibold text-gray-900 dark:text-gray-100">
+                        {{ repo.awesome_count }} list mention{{ repo.awesome_count|pluralize }}
+                    </dd>
+                </div>
+                <div>
+                    <dt class="font-medium text-gray-500 dark:text-gray-400">First commit</dt>
+                    <dd class="mt-0.5 font-semibold text-gray-900 dark:text-gray-100">
+                        {{ repo.first_commit_at|date:"Y-m-d"|default:"Unknown" }}
+                    </dd>
+                </div>
+                {% if is_personal_starred_search and repo.user_starred_at %}
+                    <div>
+                        <dt class="font-medium text-gray-500 dark:text-gray-400">Saved</dt>
+                        <dd class="mt-0.5 font-semibold text-gray-900 dark:text-gray-100">
+                            starred {{ repo.user_starred_at|date:"Y-m-d" }}
+                        </dd>
+                    </div>
+                {% elif repo.snapshot_count %}
+                    <div>
+                        <dt class="font-medium text-gray-500 dark:text-gray-400">History</dt>
+                        <dd class="mt-0.5 font-semibold text-gray-900 dark:text-gray-100">
+                            {{ repo.snapshot_count }} history point{{ repo.snapshot_count|pluralize }}
+                        </dd>
+                    </div>
+                {% endif %}
+                <div>
+                    <dt class="font-medium text-gray-500 dark:text-gray-400">License</dt>
+                    <dd class="mt-0.5 font-semibold text-gray-900 dark:text-gray-100">
+                        {{ repo.license_name|default:"Unknown" }}
+                    </dd>
+                </div>
+                <div>
+                    <dt class="font-medium text-gray-500 dark:text-gray-400">Issues</dt>
+                    <dd class="mt-0.5 font-semibold text-gray-900 dark:text-gray-100">
+                        {{ repo|repository_issues_label }}
+                    </dd>
+                </div>
+            </dl>
+            <dl class="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+                <div class="repo-metric repo-metric-source">
+                    <dt class="repo-metric-label">Forks</dt>
+                    <dd class="repo-metric-value">
+                        {{ repo.forks|intcomma }}
+                    </dd>
+                </div>
+                <div class="repo-metric repo-metric-stack">
+                    <dt class="repo-metric-label">Commits</dt>
+                    <dd class="repo-metric-value">
+                        {% if repo.commit_count != None %}
+                            {{ repo.commit_count|intcomma }} commit{{ repo.commit_count|pluralize }}
+                        {% else %}
+                            Unknown
+                        {% endif %}
+                    </dd>
+                </div>
+                <div class="col-span-2 border-t border-gray-200 pt-3 dark:border-gray-800"
+                     aria-label="Star growth in the last {{ growth_days }} days for {{ repo.full_name }}">
+                    <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">Star growth, last {{ growth_days }} days</dt>
+                    <dd class="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                        {% if repo.stars_growth_7d != None %}
+                            <span class="text-base font-black {% if repo.stars_growth_7d > 0 %}text-green-700 dark:text-green-300{% elif repo.stars_growth_7d < 0 %}text-red-700 dark:text-red-300{% else %}text-gray-900 dark:text-gray-100{% endif %}">
+                                {{ repo.stars_growth_7d|signed_intcomma }}
+                            </span>
+                            <span class="text-xs font-semibold text-gray-600 dark:text-gray-300">
+                                {% if repo.stars_growth_7d_percent != None %}
+                                    {{ repo.stars_growth_7d_percent|signed_percent }}
+                                {% else %}
+                                    percent n/a
+                                {% endif %}
+                            </span>
+                        {% else %}
+                            <span class="text-sm font-semibold text-gray-500 dark:text-gray-400">No 7-day history</span>
+                        {% endif %}
+                    </dd>
+                </div>
+                <div class="col-span-2 border-t border-gray-200 pt-3 dark:border-gray-800"
+                     aria-label="Commit velocity in the last {{ growth_days }} days for {{ repo.full_name }}">
+                    <dt class="text-xs font-medium text-gray-500 dark:text-gray-400">Commit velocity, last {{ growth_days }} days</dt>
+                    <dd class="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                        {% if repo.commits_growth_7d != None %}
+                            <span class="text-base font-black {% if repo.commits_growth_7d > 0 %}text-green-700 dark:text-green-300{% elif repo.commits_growth_7d < 0 %}text-red-700 dark:text-red-300{% else %}text-gray-900 dark:text-gray-100{% endif %}">
+                                {{ repo.commits_growth_7d|signed_intcomma }}
+                            </span>
+                            <span class="text-xs font-semibold text-gray-600 dark:text-gray-300">
+                                {% if repo.commits_growth_7d_percent != None %}
+                                    {{ repo.commits_growth_7d_percent|signed_percent }}
+                                {% else %}
+                                    percent n/a
+                                {% endif %}
+                            </span>
+                        {% else %}
+                            <span class="text-sm font-semibold text-gray-500 dark:text-gray-400">No 7-day history</span>
+                        {% endif %}
+                    </dd>
+                </div>
+            </dl>
+
+            <div class="mt-4 flex flex-wrap justify-end gap-x-3 gap-y-1 border-t border-gray-200 pt-3 text-sm font-semibold dark:border-gray-800">
+                {% if show_catalog_comparison_handoff and not is_personal_starred_search %}
+                    <a href="{% url 'compare_repositories' %}?first={{ repo.full_name|urlencode }}"
+                       data-discovery-action="catalog_repository_compare"
+                       aria-label="Compare {{ repo.full_name }} with another repository"
+                       class="touch-inline-link text-green-700 hover:underline dark:text-green-300">Compare with another</a>
+                {% endif %}
+                {% if repo.homepage_url and repo.homepage_url != repo.url %}
+                    <a href="{{ repo.homepage_url }}"
+                       target="_blank"
+                       rel="noopener"
+                       class="touch-inline-link text-blue-700 hover:underline dark:text-blue-300">Website</a>
+                {% endif %}
+                <a href="{{ repo.url }}"
+                   target="_blank"
+                   rel="noopener"
+                   class="touch-inline-link text-green-700 hover:underline dark:text-green-300">GitHub</a>
+            </div>
+        </details>
     </article>
 {% endwith %}

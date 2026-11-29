@@ -1,8 +1,10 @@
 ---
 version: alpha
 name: "Browse Awesome"
-description: "Default SaaS design system for Awesome. Replace these tokens and notes as the product identity matures."
+description: "A full-width field guide to repositories across curated awesome lists."
 colors:
+  brand-ink: "#162D25"
+  brand-lime: "#D5F36A"
   primary: "#15803D"
   primary-hover: "#166534"
   primary-soft: "#DCFCE7"
@@ -38,18 +40,6 @@ colors:
   chart-surface-dark: "#020617"
   chart-text: "#0F172A"
   chart-text-dark: "#E2E8F0"
-  side-ad-blue-bg: "#EFF6FF"
-  side-ad-blue-border: "#DBEAFE"
-  side-ad-green-bg: "#F0FDF4"
-  side-ad-green-border: "#BBF7D0"
-  side-ad-purple-bg: "#FAF5FF"
-  side-ad-purple-border: "#E9D5FF"
-  side-ad-orange-bg: "#FFF7ED"
-  side-ad-orange-border: "#FED7AA"
-  side-ad-sky-bg: "#F0F9FF"
-  side-ad-sky-border: "#BAE6FD"
-  side-ad-dark-bg: "rgb(17 24 39 / 0.8)"
-  side-ad-dark-border: "rgb(31 41 55)"
 typography:
   headline-display:
     fontFamily: Inter, ui-sans-serif, system-ui, sans-serif
@@ -124,7 +114,7 @@ spacing:
   3xl: 64px
   section-y: 96px
   page-x: 24px
-  container: 1200px
+  container: 100%
 components:
   button-primary:
     backgroundColor: "{colors.primary}"
@@ -205,90 +195,14 @@ components:
 
 # Awesome Design System
 
-## Overview
+## Identity
 
-This file is the project-level design source of truth for humans and AI coding agents. It follows the public Google Labs Code [`DESIGN.md`](https://github.com/google-labs-code/design.md) alpha format: YAML design tokens first, then markdown guidance explaining how to apply them.
+Use the established binoculars wordmark for navigation and the engraved field glasses on the discovery masthead. The media kit pairs deep ink green (`#162D25`) with lime (`#D5F36A`). Reserve lime for the illustration and active discovery controls. Keep the catalog background neutral and support light and dark themes.
 
-The default style is intentionally generic for a modern Django SaaS product: clean, trustworthy, accessible, and easy to customize after generation. Treat this as a starting point, not a permanent brand identity.
+## Layout and type
 
-When the product direction is clearer, update this file before making broad UI changes. Keep the tokens and prose aligned so different agents and tools produce consistent interfaces.
+Let navigation and catalog pages fill the viewport with consistent responsive gutters. Give long-form text and account forms a readable measure. Use a wide ranking table and a narrower stream of recent additions on desktop. Stack them on small screens. Use sans-serif headings and monospace, tabular numerals for comparable counts.
 
-## Brand identity
+## Discovery controls
 
-The binoculars mark pairs a round lens with a four-point glint. Use the horizontal logo on wide surfaces and the square lime icon for small placements. Use the paper wordmark on dark surfaces. Brand artwork uses deep green (`#162D25`), paper (`#F5F1E5`), and lime (`#D5F36A`). The [media kit](docs/media-kit/README.md) includes the source artwork and social exports.
-
-## Colors
-
-The default palette uses practical SaaS neutrals with one confident primary color.
-
-- **Primary (#15803D):** Main action color for CTAs, selected states, success-adjacent highlights, and the most important conversion path.
-- **Secondary (#0F172A):** Deep slate for headlines, app chrome, and high-contrast UI surfaces.
-- **Accent (#2563EB):** Secondary action/link color. Use it for navigation emphasis and informational affordances, not the main conversion path.
-- **Neutral/Surface (#F8FAFC / #FFFFFF / #F1F5F9):** Light surfaces for pages, cards, forms, dashboards, and marketing sections.
-- **Semantic colors:** Green for success, amber for warning, red for destructive or error states.
-- **Catalog signals:** Use blue for GitHub/source metadata, violet for detected stack and package-manager signals, amber for popularity, freshness, and momentum metrics, and green for recommendations, generated insights, selected controls, and primary actions.
-- **Chart colors:** Repository history charts use primary green for stars, accent blue for commit activity, and slate surface/grid tokens for the surrounding plot chrome.
-- **Side-ad tones:** Side-rail ad cards may use the blue, green, purple, orange, or sky tone pairs when ads need lightweight categorization. In dark mode, all ad tones collapse to the shared dark side-ad surface for readability.
-
-If your generated project needs a different brand, start by changing `primary`, `primary-hover`, `primary-soft`, and `accent`, then review button, badge, and link components.
-
-## Typography
-
-Use a system sans-serif stack for speed, reliability, and low setup friction. Add a brand font later only if it improves the product enough to justify the dependency.
-
-- **Headlines:** Bold, slightly tight tracking for landing pages, docs intros, and major empty states.
-- **Body:** 16px default with generous line height for readable forms, settings pages, docs, and dashboards.
-- **Labels:** Medium-weight labels for form controls and action buttons.
-- **Caps labels:** Use sparingly for section eyebrows, small status badges, and metadata.
-- **Code:** Monospace for API examples, environment variables, commands, tokens, and identifiers.
-
-## Layout
-
-Use simple responsive layouts that work well for server-rendered Django pages.
-
-- Keep page content inside a centered max-width container (`1200px`) with `24px` mobile-safe horizontal padding.
-- Use generous vertical rhythm on marketing pages and tighter spacing in authenticated app screens.
-- Prefer boring, predictable grids: single column on mobile, 2-column feature areas, 3-column card groups when content is symmetrical.
-- Forms should be narrow enough to scan comfortably. Dashboards can use wider containers, but avoid dense data walls without hierarchy.
-- Design empty, loading, error, and success states as first-class UI, not afterthoughts.
-
-## Elevation & Depth
-
-Depth should come from borders, spacing, and subtle shadows.
-
-- Default cards use light backgrounds, clear borders, and rounded corners.
-- Use shadows only for overlays, menus, modals, and important hover states.
-- Dark surfaces are reserved for headers, footers, code examples, and high-contrast hero sections.
-- Avoid heavy glassmorphism, noisy gradients, and decorative effects that make forms or tables harder to read.
-
-## Shapes
-
-The default shape language is friendly but restrained.
-
-- Use pill buttons for primary actions and navigation CTAs.
-- Use `10px`–`20px` radius for inputs, cards, panels, and modal containers.
-- Use full-radius badges for status labels.
-- Keep radius choices consistent within each screen; inconsistency makes generated products feel stitched together.
-
-## Components
-
-- **Primary button:** Primary background, white text, pill radius, medium-bold label. Use for the single most important action in a section.
-- **Secondary button:** White or muted background, slate text, border when needed. Use for navigation, cancel, and lower-priority actions.
-- **Danger button:** Red background, white text. Use only for irreversible destructive actions and pair with confirmation UI.
-- **Cards:** White/muted surfaces with rounded corners and borders. Keep one clear purpose per card.
-- **Forms:** Visible labels, clear helper/error text, high-contrast focus rings, and full-width controls on mobile.
-- **Navigation:** Simple top nav with clear product name, primary links, auth/account actions, and accessible mobile behavior.
-- **Tables/lists:** Prioritize scanability: sticky or repeated context where needed, muted metadata, and explicit empty states.
-- **Docs/code blocks:** Monospace code, copyable commands when possible, and examples that match the generated project structure.
-
-## Do's and Don'ts
-
-- Do update this file when the brand, UI conventions, or component rules change.
-- Do keep YAML tokens and markdown descriptions consistent.
-- Do preserve WCAG AA contrast for text, buttons, alerts, and form states.
-- Do design for both anonymous marketing pages and authenticated SaaS app screens.
-- Do keep guidance agent-neutral: useful to humans and any coding agent.
-- Don't hard-code maintainer names, domains, or one project's positioning into reusable UI guidance.
-- Don't introduce a new font, color, radius, or shadow style for a single screen without updating the design system.
-- Don't make AI-agent instructions vendor-specific; use plain project conventions and file paths.
-- Don't let generated pages depend on remote design assets unless the project explicitly adds them.
+Put the repository search and results ahead of guides and account prompts. Use awesome-list membership for category filters. Rank by a single clearly labelled metric at a time and state its observation window. Separate rows with rules. Keep dates and descriptions near the project name, and align numeric columns for comparison.

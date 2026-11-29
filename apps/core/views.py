@@ -38,9 +38,6 @@ from apps.core.payments import (
     StripeConfigurationError,
     StripeRequestError,
     checkout_session_matches_product,
-    create_ads_checkout_session,
-    create_highlighted_repo_checkout_session,
-    create_remove_ads_checkout_session,
     highlighted_repo_checkout_configured,
     remove_ads_checkout_configured,
     retrieve_checkout_session,
@@ -69,20 +66,6 @@ def _profile_id_for_request(request) -> int | None:
     if request.user.is_authenticated:
         return request.user.profile.id
     return None
-
-
-def _track_checkout_started(request, *, session_id: str, product: str) -> None:
-    queue_track_event(
-        event_name="checkout_started",
-        profile_id=_profile_id_for_request(request),
-        distinct_id=f"stripe_checkout:{session_id}",
-        properties={
-            "product": product,
-            "currency": "usd",
-            "transaction_id": session_id,
-        },
-        source_function=f"{product} checkout",
-    )
 
 
 def _track_purchase_completed(
@@ -318,33 +301,8 @@ def enable_remove_ads_for_checkout_session(session, expected_user_id=None):
 
 
 @require_POST
-def sponsor_checkout(request):
-    if not stripe_configured():
-        messages.error(request, "Sponsor checkout is not configured yet.")
-        return redirect("repos:search")
-
-    success_url = (
-        build_absolute_public_url(reverse("sponsor_success")) + "?session_id={CHECKOUT_SESSION_ID}"
-    )
-    cancel_url = build_absolute_public_url(reverse("repos:search"))
-    try:
-        session = create_ads_checkout_session(
-            success_url=success_url,
-            cancel_url=cancel_url,
-            client_reference_id=str(request.user.id) if request.user.is_authenticated else "",
-        )
-    except (StripeConfigurationError, StripeRequestError) as exc:
-        logger.error("Sponsor checkout creation failed", error=str(exc), exc_info=True)
-        messages.error(request, "Could not start checkout. Please email rasul@lvtd.dev.")
-        return redirect("repos:search")
-
-    SponsorAdPurchase.objects.get_or_create(stripe_checkout_session_id=session["id"])
-    _track_checkout_started(
-        request,
-        session_id=session["id"],
-        product="sponsor_ads",
-    )
-    return redirect(session["url"])
+def paused_ad_checkout(request):
+    return HttpResponse("Advertising purchases are paused.", status=410)
 
 
 def sponsor_success(request):
@@ -411,73 +369,6 @@ def sponsor_success(request):
             "amount_dollars": purchase.amount_total / 100,
         },
     )
-
-
-@require_POST
-def highlighted_repo_checkout(request):
-    if not highlighted_repo_checkout_configured():
-        messages.error(request, "Highlighted repo checkout is not configured yet.")
-        return redirect("repos:search")
-
-    success_url = (
-        build_absolute_public_url(reverse("highlighted_repo_success"))
-        + "?session_id={CHECKOUT_SESSION_ID}"
-    )
-    cancel_url = build_absolute_public_url(reverse("repos:search"))
-    try:
-        session = create_highlighted_repo_checkout_session(
-            success_url=success_url,
-            cancel_url=cancel_url,
-            client_reference_id=str(request.user.id) if request.user.is_authenticated else "",
-        )
-    except (StripeConfigurationError, StripeRequestError) as exc:
-        logger.error("Highlighted repo checkout creation failed", error=str(exc), exc_info=True)
-        messages.error(request, "Could not start checkout. Please email rasul@lvtd.dev.")
-        return redirect("repos:search")
-
-    HighlightedRepoPurchase.objects.get_or_create(stripe_checkout_session_id=session["id"])
-    _track_checkout_started(
-        request,
-        session_id=session["id"],
-        product="highlighted_repo",
-    )
-    return redirect(session["url"])
-
-
-@login_required
-@require_POST
-def remove_ads_checkout(request):
-    profile, _created = Profile.objects.get_or_create(user=request.user)
-    if profile.remove_ads:
-        messages.success(request, "Ads are already removed for your account.")
-        return redirect("settings")
-
-    if not remove_ads_checkout_configured():
-        messages.error(request, "Remove Ads checkout is not configured yet.")
-        return redirect("settings")
-
-    success_url = (
-        build_absolute_public_url(reverse("settings"))
-        + "?remove_ads=success&session_id={CHECKOUT_SESSION_ID}"
-    )
-    cancel_url = build_absolute_public_url(reverse("settings"))
-    try:
-        session = create_remove_ads_checkout_session(
-            success_url=success_url,
-            cancel_url=cancel_url,
-            client_reference_id=str(request.user.id),
-        )
-    except (StripeConfigurationError, StripeRequestError) as exc:
-        logger.error("Remove Ads checkout creation failed", error=str(exc), exc_info=True)
-        messages.error(request, "Could not start checkout. Please try again shortly.")
-        return redirect("settings")
-
-    _track_checkout_started(
-        request,
-        session_id=session["id"],
-        product="remove_ads",
-    )
-    return redirect(session["url"])
 
 
 def highlighted_repo_success(request):
@@ -640,7 +531,6 @@ class UserSettingsView(LoginRequiredMixin, TemplateView):
             .order_by("repository__full_name")
         )
         context["remove_ads_enabled"] = profile.remove_ads
-        context["remove_ads_checkout_configured"] = remove_ads_checkout_configured()
         mcp_endpoint_url = f"{settings.SITE_URL.rstrip('/')}/mcp"
         context["mcp_agent_setup_prompt"] = (
             "Set up the Browse Awesome MCP server in this AI agent.\n\n"

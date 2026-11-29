@@ -1196,7 +1196,6 @@ class RepositoryDetailView(DetailView):
         context["newsletter_issues"] = self.object.newsletter_issues.filter(
             published_at__isnull=False,
         )[:5]
-        context["hide_side_ad_rails"] = False
         context.update(_repository_newsletter_subscription_context(self.request, self.object))
         return context
 
@@ -1464,5 +1463,4 @@ class AwesomeListDetailView(DetailView):
             and self.request.GET.get("page", "1") in ("", "1")
             else None
         )
-        context["hide_side_ad_rails"] = True
         return context

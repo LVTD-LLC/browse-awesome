@@ -123,26 +123,10 @@ def assert_repository_detail_link(content: str, full_name: str) -> None:
     )
 
 
-def assert_side_ad_rails(content: bytes) -> None:
-    assert b"data-page-ad-shell" in content
+def assert_ad_free_catalog(content: bytes) -> None:
     assert b"data-page-content" in content
-    assert b"max-w-none" in content
-    assert b"xl:col-start-3" in content
-    assert b"xl:col-start-5" in content
-    assert b'data-ad-rail="left"' in content
-    assert b'data-ad-rail="right"' in content
-    assert b"grid-rows-5" in content
-    assert content.count(b'data-ad-slot="global-left-') == 6
-    assert content.count(b'data-ad-slot="global-right-') == 5
-    assert content.count(b"data-ad-slot=") == 11
-    assert content.count(b"data-ad-empty-slot=") == 1
-    assert b'data-ad-empty-slot="global-right-5"' in content
-    assert content.count(b"Your company could be here") == 1
-    assert content.count(b"Get sponsored") == 1
-    assert content.count(b"utm_source=awesome_repos") == 10
-    assert content.count(b"utm_medium=side_ad") == 10
-    assert b"data-sponsor-modal-open" in content
-    assert b'action="/sponsor/checkout/"' in content
+    assert b"data-ad-slot" not in content
+    assert b"data-sponsor-modal-open" not in content
 
 
 @pytest.fixture(autouse=True)
@@ -5490,8 +5474,8 @@ def test_search_page_renders(client):
     assert b"Commit velocity, last 7 days" in content
     assert b"+100" in content
     assert b"+0.1%" in content
-    assert b"Find repositories" in content
-    assert b"Tune results" in content
+    assert b"Search repositories" in content
+    assert b"Filter and sort repositories" in content
     assert b"More filters" in content
     assert b"Any GitHub topic" in content
     assert b"Any detected framework" in content
@@ -5520,7 +5504,7 @@ def test_search_page_renders(client):
     assert b"BSD-3-Clause" in content
     assert b"12 open" in content
     assert_option_label_with_count(content, "web-framework", 1)
-    assert_side_ad_rails(content)
+    assert_ad_free_catalog(content)
     assert response.context["total_lists"] == 1
     assert [awesome_list.id for awesome_list in response.context["awesome_lists"]] == [
         active_list.id
@@ -6959,9 +6943,8 @@ def test_repository_detail_page_renders_performance_history(client, django_user_
     )
 
     assert response.status_code == 200
-    assert response.context["hide_side_ad_rails"] is False
     assert "ui_picker_enabled" not in response.context
-    assert_side_ad_rails(response.content)
+    assert_ad_free_catalog(response.content)
     assert b'data-uidotsh-pick="Repository overview"' not in response.content
     assert b'data-uidotsh-pick="Page navigation"' not in response.content
     assert b'data-uidotsh-pick="Repository updates trigger"' not in response.content
