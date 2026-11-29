@@ -125,8 +125,8 @@ def test_blog_post_renders_markdown_and_frontmatter_metadata(client, blog_posts_
             "keywords": "[Django, repository discovery]",
             "categories": "[Django]",
             "tags": "[pSEO, repository-discovery]",
-            "image": "/static/brand/awesome-repos-social.png",
-            "image_alt": "Awesome repository discovery preview",
+            "image": "https://images.example/django.png",
+            "image_alt": "Featured Django repositories",
         },
         "## Start here\n[Visit](https://example.com)\n<script>alert('x')</script>",
     )
@@ -148,12 +148,10 @@ def test_blog_post_renders_markdown_and_frontmatter_metadata(client, blog_posts_
     assert 'href="https://example.com" rel="noopener noreferrer"' in content
     assert "alert('x')" not in content
     assert 'property="article:published_time" content="2026-07-03T00:00:00+00:00"' in content
-    assert (
-        'property="og:image" content="https://awesome.example/static/brand/awesome-repos-social.png"'
-        in content
-    )
+    assert 'property="og:image" content="https://images.example/django.png"' in content
+    assert 'name="twitter:site" content="@browseawesome"' in content
     assert 'property="og:image:type"' not in content
-    assert "Awesome repository discovery preview" in content
+    assert "Featured Django repositories" in content
     assert '"@type": "BlogPosting"' in content
     assert '"datePublished": "2026-07-03T00:00:00+00:00"' in content
     assert "Django" in content
@@ -270,6 +268,18 @@ def test_blog_post_404s_when_frontmatter_is_invalid(client, blog_posts_dir):
     response = client.get(reverse("blog:post_detail", kwargs={"slug": "invalid-post"}))
 
     assert response.status_code == 404
+
+
+def test_published_posts_validate_before_static_assets_are_collected(settings, tmp_path):
+    settings.DEBUG = False
+    settings.STATIC_ROOT = tmp_path
+    settings.STORAGES = {
+        **settings.STORAGES,
+        "staticfiles": {
+            "BACKEND": "django.contrib.staticfiles.storage.ManifestStaticFilesStorage",
+        },
+    }
+    assert run_checks(app_configs=[django_apps.get_app_config("blog")]) == []
 
 
 def test_blog_frontmatter_check_reports_missing_seo_fields(blog_posts_dir):

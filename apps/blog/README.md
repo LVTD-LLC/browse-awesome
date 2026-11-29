@@ -19,7 +19,7 @@ Optional frontmatter:
 updated_at: 2026-07-04
 author: Rasul Kireev
 author_type: Person
-seo_title: Best Django Repositories - Awesome
+seo_title: Best Django Repositories - Browse Awesome
 meta_description: Find maintained Django repositories from awesome lists.
 keywords:
   - Django
@@ -28,9 +28,9 @@ categories:
   - Django
 tags:
   - pSEO
-canonical_url: https://awesome.lvtd.dev/blog/best-django-repositories/
-image: /static/brand/awesome-repos-social.png
-image_alt: Awesome repository discovery preview
+canonical_url: https://browseawesome.com/blog/best-django-repositories/
+image: https://example.com/images/django-projects.png
+image_alt: The featured Django projects
 robots: index, follow
 ```
 
@@ -39,3 +39,5 @@ draft status or database sync path; keep unfinished posts outside this folder.
 
 `author_type` defaults to `Person`; use `Organization` for an editorial-team
 byline. These are the only accepted values.
+
+Omit `image` and `image_alt` to use the Browse Awesome link card and its description.

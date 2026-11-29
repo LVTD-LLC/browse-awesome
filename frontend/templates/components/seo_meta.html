@@ -1,5 +1,5 @@
 {% load static %}
-{% firstof title "Awesome · Search GitHub Repositories from Awesome Lists" as seo_title %}
+{% firstof title "Browse Awesome · Search GitHub Repositories from Awesome Lists" as seo_title %}
 {% firstof description "Search GitHub repositories discovered across curated awesome lists. Compare stars, freshness, language, topics, stacks, and cross-list recommendations." as seo_description %}
 {% firstof robots "index, follow" as seo_robots %}
 {% firstof canonical_path request.path "/" as seo_path %}
@@ -15,7 +15,7 @@
 <meta name="robots" content="{{ seo_robots }}" />
 <link rel="canonical" href="{{ seo_site_url }}{{ seo_path }}" />
 <meta property="og:type" content="{{ seo_og_type }}" />
-<meta property="og:site_name" content="Awesome" />
+<meta property="og:site_name" content="Browse Awesome" />
 <meta property="og:title" content="{{ seo_og_title }}" />
 <meta property="og:url" content="{{ seo_site_url }}{{ seo_path }}" />
 <meta property="og:description"
@@ -30,11 +30,10 @@
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt"
-      content="{{ og_image_alt|default:'Awesome repository discovery preview' }}" />
+      content="{{ og_image_alt|default:'Browse Awesome — The awesome list index, illustrated with binoculars' }}" />
 <meta property="og:locale" content="en_US" />
 <meta name="twitter:card" content="{{ seo_twitter_card }}" />
-<meta name="twitter:creator" content="@rasulkireev" />
-<meta name="twitter:site" content="@rasulkireev" />
+<meta name="twitter:site" content="@browseawesome" />
 <meta name="twitter:title" content="{{ seo_twitter_title }}" />
 <meta name="twitter:description"
       content="{{ seo_twitter_description|truncatechars:160 }}" />
@@ -45,4 +44,4 @@
           content="{{ seo_site_url }}{% static 'brand/awesome-repos-social.png' %}" />
 {% endif %}
 <meta name="twitter:image:alt"
-      content="{{ og_image_alt|default:'Awesome repository discovery preview' }}" />
+      content="{{ og_image_alt|default:'Browse Awesome — The awesome list index, illustrated with binoculars' }}" />

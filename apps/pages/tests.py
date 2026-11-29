@@ -66,7 +66,7 @@ def test_side_ad_slot_default_sponsor_email():
         },
     )
 
-    assert "mailto:rasul@lvtd.dev?subject=Sponsor%20Awesome" in content
+    assert "mailto:rasul@lvtd.dev?subject=Sponsor%20Browse%20Awesome" in content
 
 
 def test_404_uses_awesome_list_copy(client, settings):
@@ -339,7 +339,29 @@ def test_dashboard_does_not_show_email_confirmation_reminder(client):
     assert response.status_code == 200
     content = response.content.decode()
     assert "Your email is not yet confirmed" not in content
-    assert "Welcome to Awesome" in content
+    assert "Welcome to Browse Awesome" in content
+
+
+@pytest.mark.parametrize(
+    "page_name", ["landing", "repos:search", "blog:post_list", "account_login"]
+)
+def test_site_branding_and_default_social_card(client, page_name):
+    response = client.get(reverse(page_name))
+    assert response.status_code == 200
+    content = response.content.decode()
+    assert 'name="application-name" content="Browse Awesome"' in content
+    assert 'property="og:site_name" content="Browse Awesome"' in content
+    assert 'name="twitter:site" content="@browseawesome"' in content
+    assert 'href="https://x.com/browseawesome"' in content
+    assert "brand/favicon-32.png" in content
+    assert "brand/apple-touch-icon.png" in content
+    assert "brand/awesome-repos-social.png" in content
+
+
+def test_favicon_fallback_redirects_to_static_icon(client):
+    response = client.get("/favicon.ico")
+    assert response.status_code == 302
+    assert response.url == "/static/brand/favicon-32.png"
 
 
 def test_landing_page_shows_github_button_for_anonymous_users(client, settings):
@@ -902,6 +924,6 @@ def test_settings_resend_confirmation_code_confirms_email(client, monkeypatch):
 
 
 def test_mailgun_sender_defaults_are_configurable():
-    assert settings.DEFAULT_FROM_EMAIL == "LVTD LLC from Awesome <rasul@lvtd.dev>"
-    assert settings.SERVER_EMAIL == "Awesome Errors <rasul@lvtd.dev>"
+    assert settings.DEFAULT_FROM_EMAIL == "LVTD LLC from Browse Awesome <rasul@lvtd.dev>"
+    assert settings.SERVER_EMAIL == "Browse Awesome Errors <rasul@lvtd.dev>"
     assert settings.ANYMAIL["MAILGUN_SENDER_DOMAIN"] == "awesome.lvtd.dev"

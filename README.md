@@ -1,19 +1,24 @@
 <p align="center">
-  <img src="frontend/static/brand/awesome-repos-logo.svg" width="360" alt="Awesome logo">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="frontend/static/brand/browse-awesome-logo-reverse.svg">
+    <img src="frontend/static/brand/awesome-repos-logo.svg" width="360" alt="Browse Awesome">
+  </picture>
 </p>
 
 <div align="center">
   <strong>Search and monitor GitHub repositories listed across awesome lists.</strong>
 </div>
 
-## What is Awesome?
+## What is Browse Awesome?
 
-Awesome is a free, open-source discovery tool for GitHub projects that appear in curated
+Browse Awesome is a free, open-source discovery tool for GitHub projects that appear in curated
 awesome lists.
 
-Awesome ingests GitHub awesome-list READMEs, extracts repository links, enriches those
+Browse Awesome ingests GitHub awesome-list READMEs, extracts repository links, enriches those
 repositories with GitHub metadata, and gives people one searchable place to find projects
 that are maintained, relevant, and repeatedly recommended by curators.
+
+Logo files, social graphics, and usage notes are in the [media kit](docs/media-kit/README.md).
 
 ## Why this exists
 
@@ -44,7 +49,7 @@ The goal of this project is to make that ecosystem easier to explore:
 
 ## Project status
 
-Awesome is actively evolving. The product is intended to be used as a hosted free tool,
+Browse Awesome is actively evolving. The product is intended to be used as a hosted free tool,
 not as a self-hosted application, so this README focuses on the project, contribution
 workflow, and local development basics instead of production deployment recipes.
 
@@ -131,7 +136,7 @@ search accepts filters such as `q`, `language`, `list`, `topic`,
 Repository detail responses include dependency-file stack detection, list
 membership, growth history, README content, and similar repositories.
 
-Awesome also exposes a public Streamable HTTP MCP endpoint at `/mcp` so AI
+Browse Awesome also exposes a public Streamable HTTP MCP endpoint at `/mcp` so AI
 agents can use the same repository and awesome-list search surface as the API.
 The MCP server is read-only and does not require authentication. Settings
 includes a copyable setup prompt users can paste into AI agents.

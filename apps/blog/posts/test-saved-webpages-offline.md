@@ -12,8 +12,6 @@ published_at: 2026-10-15T01:25:00+03:00
 updated_at: 2026-10-15T01:25:00+03:00
 author: Browse Awesome editorial team
 author_type: Organization
-image: /static/brand/awesome-repos-social.png
-image_alt: Browse Awesome repository discovery
 categories:
   - Repository evaluation
 tags:

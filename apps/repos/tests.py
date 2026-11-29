@@ -7151,7 +7151,7 @@ def test_repository_badge_svg_renders_shareable_history(client):
     assert response["X-Content-Type-Options"] == "nosniff"
     content = response.content.decode()
     assert content.startswith("<svg")
-    assert "Awesome badge for django/django" in content
+    assert "Browse Awesome badge for django/django" in content
     assert "123.5k" in content
     assert "stars" in content
     assert "1 awesome list" in content

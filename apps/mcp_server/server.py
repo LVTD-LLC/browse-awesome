@@ -12,7 +12,7 @@ def build_mcp_server() -> FastMCP:
     server = FastMCP(
         name="awesome-repos",
         instructions=(
-            "Use these read-only tools to search Awesome data. "
+            "Use these read-only tools to search Browse Awesome data. "
             "This public MCP server does not require authentication."
         ),
         version="0.1.0",

@@ -1,7 +1,7 @@
 {% extends "base_app.html" %}
 {% load socialaccount %}
 {% block meta %}
-    {% include "components/seo_meta.html" with title="Connected accounts · Awesome" description="Manage third-party sign-in providers connected to your Awesome account." robots="noindex, nofollow" canonical_path=request.path twitter_card="summary" %}
+    {% include "components/seo_meta.html" with title="Connected accounts · Browse Awesome" description="Manage third-party sign-in providers connected to your Browse Awesome account." robots="noindex, nofollow" canonical_path=request.path twitter_card="summary" %}
 {% endblock meta %}
 {% block content %}
     <div class="px-4 py-12 mx-auto max-w-3xl sm:px-6 lg:px-8"
@@ -11,7 +11,7 @@
                 <div>
                     <h1 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-100">Connected accounts</h1>
                     <p class="mt-2 text-sm leading-6 text-gray-600 dark:text-gray-300">
-                        Manage third-party sign-in providers connected to your Awesome account.
+                        Manage third-party sign-in providers connected to your Browse Awesome account.
                     </p>
                 </div>
                 <a href="{% url 'settings' %}"

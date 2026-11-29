@@ -125,6 +125,7 @@ DEFAULT_APPS = [
 ]
 
 THIRD_PARTY_APPS = [
+    "ninja",
     "widget_tweaks",
     "anymail",
     "allauth",
@@ -399,13 +400,13 @@ ANYMAIL = {
 }
 DEFAULT_FROM_EMAIL = env(
     "DEFAULT_FROM_EMAIL",
-    default="LVTD LLC from Awesome <rasul@lvtd.dev>",
+    default="LVTD LLC from Browse Awesome <rasul@lvtd.dev>",
 )
 # Keep the project contact address as the default; deployments can override this
 # for a dedicated alert inbox without changing the source default.
 SERVER_EMAIL = env(
     "SERVER_EMAIL",
-    default="Awesome Errors <rasul@lvtd.dev>",
+    default="Browse Awesome Errors <rasul@lvtd.dev>",
 )
 
 if DEBUG:

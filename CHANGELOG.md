@@ -2,6 +2,8 @@
 
 ## 2026-11-29
 
+- Introduce the Browse Awesome binoculars identity across the site, browser icons, and social previews, and link the official X profile.
+
 - Add a tested argument-parsing example to Awesome Python for readers choosing between wrapping a function and declaring a CLI.
 
 ## 2026-11-26

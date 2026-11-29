@@ -7,6 +7,7 @@ from functools import cache
 from io import BytesIO
 from pathlib import Path
 
+from django.conf import settings
 from PIL import Image, ImageDraw, ImageFont
 
 from apps.repos.models import Repository
@@ -16,11 +17,11 @@ OG_IMAGE_HEIGHT = 630
 OG_IMAGE_CACHE_TIMEOUT_SECONDS = 6 * 60 * 60
 OG_IMAGE_HISTORY_DAYS = 30
 
-BACKGROUND = "#F7FBF7"
-CHART_FILL = "#BDEBC7"
+BACKGROUND = "#F5F1E5"
+CHART_FILL = "#E2EDBE"
 GREEN = "#15803D"
 GREEN_DARK = "#166534"
-SLATE = "#0F172A"
+SLATE = "#162D25"
 SLATE_MID = "#334155"
 SLATE_MUTED = "#64748B"
 SLATE_LIGHT = "#94A3B8"
@@ -143,7 +144,7 @@ def build_repository_og_image_data(repository: Repository) -> RepositoryOgImageD
             commit_delta,
             baseline.commit_count if baseline else None,
         ),
-        cache_key=f"awesome:repository-og:{repository.pk}:{cache_digest}",
+        cache_key=f"awesome:repository-og:v2:{repository.pk}:{cache_digest}",
     )
 
 
@@ -185,7 +186,7 @@ def _truncate_to_width(draw: ImageDraw.ImageDraw, text: str, font, max_width: in
 def _wrap_description(draw: ImageDraw.ImageDraw, text: str, font) -> list[str]:
     words = text.split()
     if not words:
-        return ["Repository details on Awesome"]
+        return ["Repository details on Browse Awesome"]
 
     lines: list[str] = []
     word_index = 0
@@ -234,13 +235,11 @@ def _chart_coordinates(data: RepositoryOgImageData) -> list[tuple[float, float]]
     ]
 
 
-def _draw_brand(draw: ImageDraw.ImageDraw) -> None:
-    draw.rounded_rectangle((64, 48, 98, 82), radius=9, fill=SLATE)
-    draw.line((73, 58, 73, 72), fill=WHITE, width=3)
-    for y, width in ((58, 11), (65, 9), (72, 6)):
-        draw.line((78, y, 78 + width, y), fill=WHITE, width=3)
-    draw.regular_polygon((89, 73, 6), n_sides=5, rotation=0, fill=AMBER)
-    draw.text((111, 59), "AWESOME", font=_font(18, bold=True), fill=GREEN)
+@cache
+def _brand_logo() -> Image.Image:
+    path = settings.BASE_DIR / "frontend/static/brand/browse-awesome-logo.png"
+    with Image.open(path) as logo:
+        return logo.convert("RGBA")
 
 
 def _draw_title(draw: ImageDraw.ImageDraw, data: RepositoryOgImageData) -> None:
@@ -348,7 +347,8 @@ def render_repository_og_image(data: RepositoryOgImageData) -> bytes:
             fill=SLATE_LIGHT,
         )
 
-    _draw_brand(draw)
+    logo = _brand_logo()
+    image.paste(logo, (64, 46), logo)
     _draw_title(draw, data)
     _draw_description(draw, data.description)
     _draw_metric(

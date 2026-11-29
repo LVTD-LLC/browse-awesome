@@ -1,7 +1,7 @@
 {% extends "base_app.html" %}
 {% load humanize socialaccount %}
 {% block meta %}
-    {% include "components/seo_meta.html" with title="Settings · Awesome" description="Manage your Awesome account, GitHub imports, and repository update preferences." robots="noindex, nofollow" canonical_path=request.path twitter_card="summary" %}
+    {% include "components/seo_meta.html" with title="Settings · Browse Awesome" description="Manage your Browse Awesome account, GitHub imports, and repository update preferences." robots="noindex, nofollow" canonical_path=request.path twitter_card="summary" %}
 {% endblock meta %}
 {% block content %}
     <div class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
@@ -9,7 +9,7 @@
             <div>
                 <h1 class="text-3xl font-black tracking-tight text-gray-950 dark:text-white">Settings</h1>
                 <p class="app-text-muted mt-3 max-w-2xl text-base leading-7">
-                    Manage the GitHub data Awesome uses for your account and the repository update emails you follow.
+                    Manage the GitHub data Browse Awesome uses for your account and the repository update emails you follow.
                 </p>
             </div>
             <a href="{% url 'repos:search' %}" class="app-button-secondary shrink-0">Browse repositories</a>
@@ -31,7 +31,7 @@
                                     <h2 id="github-settings-heading"
                                         class="text-xl font-bold text-gray-950 dark:text-white">GitHub connection</h2>
                                     <p class="app-text-muted mt-2 max-w-2xl text-sm leading-6">
-                                        GitHub is the account source for Awesome. Connect it to import starred repositories and keep your personal search surface current.
+                                        GitHub is the account source for Browse Awesome. Connect it to import starred repositories and keep your personal search surface current.
                                     </p>
                                 </div>
                             </div>
@@ -188,7 +188,7 @@
                             <h2 id="remove-ads-heading"
                                 class="text-lg font-bold text-gray-950 dark:text-white">Remove ads</h2>
                             <p class="app-text-muted mt-2 text-sm leading-6">
-                                Hide side ads and highlighted repository placements from your Awesome account. One-time purchase.
+                                Hide side ads and highlighted repository placements from your Browse Awesome account. One-time purchase.
                             </p>
                         </div>
                         <span class="inline-flex shrink-0 rounded-full px-3 py-1 text-sm font-semibold {% if remove_ads_enabled %}bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-200{% else %}bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200{% endif %}">
@@ -223,7 +223,7 @@
                             <h2 id="mcp-settings-heading"
                                 class="text-lg font-bold text-gray-950 dark:text-white">MCP for AI agents</h2>
                             <p class="app-text-muted mt-2 text-sm leading-6">
-                                Awesome exposes a read-only MCP server for repository and awesome-list search. Copy this prompt into an AI agent to have it configure the connection.
+                                Browse Awesome exposes a read-only MCP server for repository and awesome-list search. Copy this prompt into an AI agent to have it configure the connection.
                             </p>
                         </div>
                         <span class="inline-flex shrink-0 rounded-full bg-green-50 px-3 py-1 text-sm font-semibold text-green-700 dark:bg-green-950 dark:text-green-200">
@@ -316,7 +316,7 @@
                     <h2 id="delete-account-heading"
                         class="text-lg font-bold text-red-950 dark:text-red-100">Delete account</h2>
                     <p class="mt-2 max-w-2xl text-sm leading-6 text-red-800 dark:text-red-200">
-                        This permanently removes your account and related data from Awesome. This action cannot be undone.
+                        This permanently removes your account and related data from Browse Awesome. This action cannot be undone.
                     </p>
                 </div>
                 <button type="button"
