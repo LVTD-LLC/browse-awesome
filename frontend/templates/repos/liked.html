@@ -4,7 +4,7 @@
     {% include "components/seo_meta.html" with title="Liked repositories · Browse Awesome" description="Review repositories you liked on Browse Awesome." robots="noindex, nofollow" canonical_path=request.path twitter_card="summary" %}
 {% endblock meta %}
 {% block content %}
-    <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+    <section class="w-full py-4">
         <div class="grid gap-6 border-b border-gray-200 pb-8 dark:border-gray-800 lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-end">
             <div>
                 <p class="text-sm font-semibold uppercase tracking-wide text-green-700 dark:text-green-400">Your library</p>
@@ -91,7 +91,6 @@
             </div>
         </div>
         <div class="space-y-3">
-            {% include "components/highlighted_repo_slot.html" %}
             {% for repo in repositories %}
                 {% include "repos/_repository_list_card.html" with disable_like_hx=True %}
             {% empty %}
@@ -128,5 +127,4 @@
             </nav>
         {% endif %}
     </section>
-    {% include "components/highlighted_repo_modal.html" %}
 {% endblock content %}

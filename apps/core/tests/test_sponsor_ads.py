@@ -88,19 +88,6 @@ class TestSponsorAdsCheckout:
         ]
 
     @override_settings(STRIPE_SECRET_KEY="sk_test", STRIPE_AWESOME_ADS_PRICE_ID="price_test")
-    def test_checkout_creates_purchase_and_redirects_to_stripe(self, client, monkeypatch):
-        monkeypatch.setattr(
-            "apps.core.views.create_ads_checkout_session",
-            lambda **kwargs: {"id": "cs_test_123", "url": "https://checkout.stripe.com/c/pay"},
-        )
-
-        response = client.post(reverse("sponsor_checkout"))
-
-        assert response.status_code == 302
-        assert response.url == "https://checkout.stripe.com/c/pay"
-        assert SponsorAdPurchase.objects.filter(stripe_checkout_session_id="cs_test_123").exists()
-
-    @override_settings(STRIPE_SECRET_KEY="sk_test", STRIPE_AWESOME_ADS_PRICE_ID="price_test")
     def test_success_page_still_renders_when_notification_email_fails(
         self,
         client,
@@ -317,7 +304,7 @@ class TestSponsorAdsCheckout:
         with django_assert_num_queries(1):
             assert active_sponsor_ad(None) == {"awesome_sponsor_ad": None}
 
-    def test_active_sponsor_ad_links_to_purchaser_destination(self, client):
+    def test_paused_sponsor_ad_hides_purchaser_destination(self, client):
         SponsorAdPurchase.objects.create(
             stripe_checkout_session_id="cs_test_linked_sponsor",
             status=SponsorAdPurchase.Status.ACTIVE,
@@ -331,7 +318,7 @@ class TestSponsorAdsCheckout:
         response = client.get(reverse("repos:search"))
 
         assert response.status_code == 200
-        assert b'href="https://sponsor.example/product"' in response.content
+        assert b'href="https://sponsor.example/product"' not in response.content
 
     def test_sponsor_details_resubmission_does_not_extend_active_window(self, client, monkeypatch):
         original_details_time = timezone.now() - timedelta(days=3)
@@ -619,31 +606,6 @@ class TestHighlightedRepoCheckout:
         assert captured["data"]["metadata[kind]"] == "highlighted_repo"
         assert captured["data"]["metadata[duration]"] == "7_days"
 
-    @override_settings(
-        STRIPE_SECRET_KEY="sk_test",
-        STRIPE_AWESOME_HIGHLIGHTED_REPO_PRICE_ID="price_highlighted",
-    )
-    def test_highlighted_checkout_creates_purchase_and_redirects_to_stripe(
-        self, client, monkeypatch
-    ):
-        from apps.core.models import HighlightedRepoPurchase
-
-        monkeypatch.setattr(
-            "apps.core.views.create_highlighted_repo_checkout_session",
-            lambda **kwargs: {
-                "id": "cs_test_highlight",
-                "url": "https://checkout.stripe.com/c/pay",
-            },
-        )
-
-        response = client.post(reverse("highlighted_repo_checkout"))
-
-        assert response.status_code == 302
-        assert response.url == "https://checkout.stripe.com/c/pay"
-        assert HighlightedRepoPurchase.objects.filter(
-            stripe_checkout_session_id="cs_test_highlight"
-        ).exists()
-
     def test_highlighted_success_form_saves_active_repo_details(
         self,
         auth_client,
@@ -843,28 +805,6 @@ class TestRemoveAdsCheckout:
         assert captured["data"]["metadata[duration]"] == "lifetime"
         assert captured["data"]["client_reference_id"] == "123"
 
-    @override_settings(
-        STRIPE_SECRET_KEY="sk_test",
-        STRIPE_AWESOME_REMOVE_ADS_PRICE_ID="price_remove_ads",
-    )
-    def test_remove_ads_checkout_redirects_authenticated_user(
-        self, client, django_user_model, monkeypatch
-    ):
-        user = django_user_model.objects.create_user(username="buyer", password="pw")
-        client.force_login(user)
-        monkeypatch.setattr(
-            "apps.core.views.create_remove_ads_checkout_session",
-            lambda **kwargs: {
-                "id": "cs_test_remove_ads",
-                "url": "https://checkout.stripe.com/c/pay",
-            },
-        )
-
-        response = client.post(reverse("remove_ads_checkout"))
-
-        assert response.status_code == 302
-        assert response.url == "https://checkout.stripe.com/c/pay"
-
     @pytest.mark.parametrize(
         "event_type",
         ["checkout.session.completed", "checkout.session.async_payment_succeeded"],
@@ -1025,3 +965,10 @@ class TestRemoveAdsCheckout:
             m.setattr("apps.core.context_processors.cache.get", lambda *args, **kwargs: None)
             assert active_sponsor_ad(request) == {"awesome_sponsor_ad": None}
             assert active_highlighted_repo(request) == {"awesome_highlighted_repo": None}
+
+
+@pytest.mark.parametrize(
+    "route", ["sponsor_checkout", "highlighted_repo_checkout", "remove_ads_checkout"]
+)
+def test_ad_checkouts_are_paused(client, route):
+    assert client.post(reverse(route)).status_code == 410

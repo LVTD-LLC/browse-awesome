@@ -8,6 +8,7 @@
                        value="{{ request.GET.q }}"
                        placeholder="Name, description, language, topic, tag, stack"
                        class="{{ control_class }} min-h-12 text-base"
+                       data-shortcut-search
                        x-ref="repositorySearch" />
             </div>
             {% if show_search_mode %}
@@ -36,11 +37,8 @@
                 </fieldset>
             {% endif %}
         </div>
-        <div>
-            <div class="mb-3 flex items-baseline justify-between gap-3">
-                <div class="text-base font-bold text-gray-950 dark:text-white">Tune results</div>
-                <p class="hidden text-sm text-gray-500 dark:text-gray-400 sm:block">The controls most people need first.</p>
-            </div>
+        <details class="border-y border-gray-200 py-2 dark:border-gray-800" {% if active_repository_filter_count %}open{% endif %}>
+            <summary class="cursor-pointer py-2 text-sm font-semibold">Filter and sort repositories</summary>
             <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
                 {% if show_list_filter %}
                     <div>
@@ -169,353 +167,353 @@
                     </select>
                 </div>
             </div>
-        </div>
-        <details class="group rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-950"
-                 {% if advanced_repository_filters_applied %}open{% endif %}>
-            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 text-left marker:hidden">
-                <span>
-                    <span class="block text-base font-bold text-gray-950 dark:text-white">More filters</span>
-                    <span class="mt-0.5 block text-sm text-gray-500 dark:text-gray-400">Topics, tags, stack, license, files, age, archive status, and growth.</span>
-                </span>
-                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gray-200 text-lg font-semibold text-gray-600 transition group-open:rotate-45 dark:border-gray-700 dark:text-gray-300"
-                      aria-hidden="true">+</span>
-            </summary>
-            <div class="border-t border-gray-200 px-4 py-4 dark:border-gray-800">
-                <div class="grid gap-6 xl:grid-cols-4">
-                    <fieldset class="space-y-4">
-                        <legend class="text-sm font-bold text-gray-950 dark:text-white">Ecosystem</legend>
-                        {% if show_list_filter %}
+            <details class="group rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-950"
+                     {% if advanced_repository_filters_applied %}open{% endif %}>
+                <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 text-left marker:hidden">
+                    <span>
+                        <span class="block text-base font-bold text-gray-950 dark:text-white">More filters</span>
+                        <span class="mt-0.5 block text-sm text-gray-500 dark:text-gray-400">Topics, tags, stack, license, files, age, archive status, and growth.</span>
+                    </span>
+                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gray-200 text-lg font-semibold text-gray-600 transition group-open:rotate-45 dark:border-gray-700 dark:text-gray-300"
+                          aria-hidden="true">+</span>
+                </summary>
+                <div class="border-t border-gray-200 px-4 py-4 dark:border-gray-800">
+                    <div class="grid gap-6 xl:grid-cols-4">
+                        <fieldset class="space-y-4">
+                            <legend class="text-sm font-bold text-gray-950 dark:text-white">Ecosystem</legend>
+                            {% if show_list_filter %}
+                                <div>
+                                    <label for="{{ filter_id_prefix }}-also-in" class="{{ label_class }}">Also in awesome list</label>
+                                    <input id="{{ filter_id_prefix }}-also-in"
+                                           type="text"
+                                           name="also_in"
+                                           value="{{ request.GET.also_in }}"
+                                           list="{{ filter_id_prefix }}-overlap-options"
+                                           maxlength="255"
+                                           placeholder="Choose an additional list slug"
+                                           autocomplete="off"
+                                           aria-describedby="{{ filter_id_prefix }}-overlap-help"
+                                           class="{{ control_class }}" />
+                                    <datalist id="{{ filter_id_prefix }}-overlap-options">
+                                        {% for awesome_list in awesome_lists %}
+                                            {% if not awesome_list.is_disabled and not awesome_list.is_archived %}
+                                                <option value="{{ awesome_list.slug }}" label="{{ awesome_list.name }} — {{ awesome_list.repo_full_name }}"></option>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </datalist>
+                                    <p id="{{ filter_id_prefix }}-overlap-help"
+                                       class="mt-2 text-xs leading-5 text-gray-600 dark:text-gray-400">
+                                        Use the exact slug from these suggestions; an unavailable slug returns no matches. With Awesome list above, results must belong to both lists in this catalog. Shared listing is not proof of independent review or project quality; check each upstream README.
+                                    </p>
+                                </div>
+                            {% endif %}
                             <div>
-                                <label for="{{ filter_id_prefix }}-also-in" class="{{ label_class }}">Also in awesome list</label>
-                                <input id="{{ filter_id_prefix }}-also-in"
+                                <label for="{{ filter_id_prefix }}-topic" class="{{ label_class }}">GitHub topic</label>
+                                <input id="{{ filter_id_prefix }}-topic"
                                        type="text"
-                                       name="also_in"
-                                       value="{{ request.GET.also_in }}"
-                                       list="{{ filter_id_prefix }}-overlap-options"
-                                       maxlength="255"
-                                       placeholder="Choose an additional list slug"
+                                       name="topic"
+                                       value="{{ request.GET.topic }}"
+                                       list="{{ filter_id_prefix }}-topic-options"
+                                       placeholder="Any GitHub topic"
                                        autocomplete="off"
-                                       aria-describedby="{{ filter_id_prefix }}-overlap-help"
                                        class="{{ control_class }}" />
-                                <datalist id="{{ filter_id_prefix }}-overlap-options">
-                                    {% for awesome_list in awesome_lists %}
-                                        {% if not awesome_list.is_disabled and not awesome_list.is_archived %}
-                                            <option value="{{ awesome_list.slug }}" label="{{ awesome_list.name }} — {{ awesome_list.repo_full_name }}"></option>
-                                        {% endif %}
+                                <datalist id="{{ filter_id_prefix }}-topic-options">
+                                    {% for topic in topic_options %}
+                                        <option value="{{ topic.name }}"
+                                                label="{{ topic.name }}{% if topic.count %} ({{ topic.count }}){% endif %}">
+                                            {{ topic.name }}
+                                            {% if topic.count %}({{ topic.count }}){% endif %}
+                                        </option>
                                     {% endfor %}
                                 </datalist>
-                                <p id="{{ filter_id_prefix }}-overlap-help"
+                            </div>
+                            <div>
+                                <label for="{{ filter_id_prefix }}-generated-tag" class="{{ label_class }}">Generated tag</label>
+                                <input id="{{ filter_id_prefix }}-generated-tag"
+                                       type="text"
+                                       name="generated_tag"
+                                       value="{{ request.GET.generated_tag }}"
+                                       list="{{ filter_id_prefix }}-generated-tag-options"
+                                       placeholder="Any generated tag"
+                                       autocomplete="off"
+                                       class="{{ control_class }}" />
+                                <datalist id="{{ filter_id_prefix }}-generated-tag-options">
+                                    {% for tag in generated_tag_options %}
+                                        <option value="{{ tag.name }}"
+                                                label="{{ tag.name }}{% if tag.count %} ({{ tag.count }}){% endif %}">
+                                            {{ tag.name }}
+                                            {% if tag.count %}({{ tag.count }}){% endif %}
+                                        </option>
+                                    {% endfor %}
+                                </datalist>
+                            </div>
+                            <div>
+                                <label for="{{ filter_id_prefix }}-framework" class="{{ label_class }}">Framework or stack</label>
+                                <input id="{{ filter_id_prefix }}-framework"
+                                       type="text"
+                                       name="framework"
+                                       value="{% if request.GET.framework %}{{ request.GET.framework }}{% else %}{{ request.GET.stack }}{% endif %}"
+                                       list="{{ filter_id_prefix }}-framework-options"
+                                       placeholder="Any detected framework"
+                                       autocomplete="off"
+                                       class="{{ control_class }}" />
+                                <datalist id="{{ filter_id_prefix }}-framework-options">
+                                    {% for stack in stack_options %}
+                                        <option value="{{ stack.label }}"
+                                                label="{{ stack.label }}{% if stack.count %} ({{ stack.count }}){% endif %}">
+                                            {{ stack.label }}
+                                            {% if stack.count %}({{ stack.count }}){% endif %}
+                                        </option>
+                                    {% endfor %}
+                                </datalist>
+                            </div>
+                            <div>
+                                <label for="{{ filter_id_prefix }}-package-manager"
+                                       class="{{ label_class }}">Package manager</label>
+                                <input id="{{ filter_id_prefix }}-package-manager"
+                                       type="text"
+                                       name="package_manager"
+                                       value="{{ request.GET.package_manager }}"
+                                       list="{{ filter_id_prefix }}-package-manager-options"
+                                       placeholder="Any package manager"
+                                       autocomplete="off"
+                                       class="{{ control_class }}" />
+                                <datalist id="{{ filter_id_prefix }}-package-manager-options">
+                                    {% for manager in package_manager_options %}
+                                        <option value="{{ manager.label }}"
+                                                label="{{ manager.label }}{% if manager.count %} ({{ manager.count }}){% endif %}">
+                                            {{ manager.label }}
+                                            {% if manager.count %}({{ manager.count }}){% endif %}
+                                        </option>
+                                    {% endfor %}
+                                </datalist>
+                            </div>
+                            <div>
+                                <label for="{{ filter_id_prefix }}-license" class="{{ label_class }}">License label</label>
+                                <input id="{{ filter_id_prefix }}-license"
+                                       type="text"
+                                       name="license"
+                                       value="{{ request.GET.license }}"
+                                       list="{{ filter_id_prefix }}-license-options"
+                                       aria-describedby="{{ filter_id_prefix }}-license-help"
+                                       placeholder="Any label, e.g. MIT"
+                                       autocomplete="off"
+                                       class="{{ control_class }}" />
+                                <datalist id="{{ filter_id_prefix }}-license-options">
+                                    {% for license_name in license_options %}<option value="{{ license_name }}"></option>{% endfor %}
+                                </datalist>
+                                <p id="{{ filter_id_prefix }}-license-help"
                                    class="mt-2 text-xs leading-5 text-gray-600 dark:text-gray-400">
-                                    Use the exact slug from these suggestions; an unavailable slug returns no matches. With Awesome list above, results must belong to both lists in this catalog. Shared listing is not proof of independent review or project quality; check each upstream README.
+                                    Exact stored GitHub label, not a license audit. Verify terms upstream.
+                                    NOASSERTION is unclassified, not permission to reuse.
+                                    <a href="{% url 'blog:post_detail' slug='filter-github-repositories-by-license' %}"
+                                       {% if not is_personal_starred_search %}data-discovery-action="filter_license_guide"{% endif %}
+                                       class="font-semibold text-green-700 underline underline-offset-2 hover:text-green-800 dark:text-green-400 dark:hover:text-green-300">See a worked license-evidence example.</a>
                                 </p>
                             </div>
-                        {% endif %}
-                        <div>
-                            <label for="{{ filter_id_prefix }}-topic" class="{{ label_class }}">GitHub topic</label>
-                            <input id="{{ filter_id_prefix }}-topic"
-                                   type="text"
-                                   name="topic"
-                                   value="{{ request.GET.topic }}"
-                                   list="{{ filter_id_prefix }}-topic-options"
-                                   placeholder="Any GitHub topic"
-                                   autocomplete="off"
-                                   class="{{ control_class }}" />
-                            <datalist id="{{ filter_id_prefix }}-topic-options">
-                                {% for topic in topic_options %}
-                                    <option value="{{ topic.name }}"
-                                            label="{{ topic.name }}{% if topic.count %} ({{ topic.count }}){% endif %}">
-                                        {{ topic.name }}
-                                        {% if topic.count %}({{ topic.count }}){% endif %}
-                                    </option>
-                                {% endfor %}
-                            </datalist>
-                        </div>
-                        <div>
-                            <label for="{{ filter_id_prefix }}-generated-tag" class="{{ label_class }}">Generated tag</label>
-                            <input id="{{ filter_id_prefix }}-generated-tag"
-                                   type="text"
-                                   name="generated_tag"
-                                   value="{{ request.GET.generated_tag }}"
-                                   list="{{ filter_id_prefix }}-generated-tag-options"
-                                   placeholder="Any generated tag"
-                                   autocomplete="off"
-                                   class="{{ control_class }}" />
-                            <datalist id="{{ filter_id_prefix }}-generated-tag-options">
-                                {% for tag in generated_tag_options %}
-                                    <option value="{{ tag.name }}"
-                                            label="{{ tag.name }}{% if tag.count %} ({{ tag.count }}){% endif %}">
-                                        {{ tag.name }}
-                                        {% if tag.count %}({{ tag.count }}){% endif %}
-                                    </option>
-                                {% endfor %}
-                            </datalist>
-                        </div>
-                        <div>
-                            <label for="{{ filter_id_prefix }}-framework" class="{{ label_class }}">Framework or stack</label>
-                            <input id="{{ filter_id_prefix }}-framework"
-                                   type="text"
-                                   name="framework"
-                                   value="{% if request.GET.framework %}{{ request.GET.framework }}{% else %}{{ request.GET.stack }}{% endif %}"
-                                   list="{{ filter_id_prefix }}-framework-options"
-                                   placeholder="Any detected framework"
-                                   autocomplete="off"
-                                   class="{{ control_class }}" />
-                            <datalist id="{{ filter_id_prefix }}-framework-options">
-                                {% for stack in stack_options %}
-                                    <option value="{{ stack.label }}"
-                                            label="{{ stack.label }}{% if stack.count %} ({{ stack.count }}){% endif %}">
-                                        {{ stack.label }}
-                                        {% if stack.count %}({{ stack.count }}){% endif %}
-                                    </option>
-                                {% endfor %}
-                            </datalist>
-                        </div>
-                        <div>
-                            <label for="{{ filter_id_prefix }}-package-manager"
-                                   class="{{ label_class }}">Package manager</label>
-                            <input id="{{ filter_id_prefix }}-package-manager"
-                                   type="text"
-                                   name="package_manager"
-                                   value="{{ request.GET.package_manager }}"
-                                   list="{{ filter_id_prefix }}-package-manager-options"
-                                   placeholder="Any package manager"
-                                   autocomplete="off"
-                                   class="{{ control_class }}" />
-                            <datalist id="{{ filter_id_prefix }}-package-manager-options">
-                                {% for manager in package_manager_options %}
-                                    <option value="{{ manager.label }}"
-                                            label="{{ manager.label }}{% if manager.count %} ({{ manager.count }}){% endif %}">
-                                        {{ manager.label }}
-                                        {% if manager.count %}({{ manager.count }}){% endif %}
-                                    </option>
-                                {% endfor %}
-                            </datalist>
-                        </div>
-                        <div>
-                            <label for="{{ filter_id_prefix }}-license" class="{{ label_class }}">License label</label>
-                            <input id="{{ filter_id_prefix }}-license"
-                                   type="text"
-                                   name="license"
-                                   value="{{ request.GET.license }}"
-                                   list="{{ filter_id_prefix }}-license-options"
-                                   aria-describedby="{{ filter_id_prefix }}-license-help"
-                                   placeholder="Any label, e.g. MIT"
-                                   autocomplete="off"
-                                   class="{{ control_class }}" />
-                            <datalist id="{{ filter_id_prefix }}-license-options">
-                                {% for license_name in license_options %}<option value="{{ license_name }}"></option>{% endfor %}
-                            </datalist>
-                            <p id="{{ filter_id_prefix }}-license-help"
-                               class="mt-2 text-xs leading-5 text-gray-600 dark:text-gray-400">
-                                Exact stored GitHub label, not a license audit. Verify terms upstream.
-                                NOASSERTION is unclassified, not permission to reuse.
-                                <a href="{% url 'blog:post_detail' slug='filter-github-repositories-by-license' %}"
-                                   {% if not is_personal_starred_search %}data-discovery-action="filter_license_guide"{% endif %}
-                                   class="font-semibold text-green-700 underline underline-offset-2 hover:text-green-800 dark:text-green-400 dark:hover:text-green-300">See a worked license-evidence example.</a>
-                            </p>
-                        </div>
-                    </fieldset>
-                    <fieldset class="space-y-4 border-t border-gray-200 pt-5 dark:border-gray-800 xl:border-l xl:border-t-0 xl:pl-6 xl:pt-0">
-                        <legend class="text-sm font-bold text-gray-950 dark:text-white">Files</legend>
-                        <div x-data="{
-                            selected: [{% for file_path in selected_has_file_filters %}'{{ file_path|escapejs }}'{% if not forloop.last %}, {% endif %}{% endfor %}],
-                            pending: '',
-                            addPending() {
-                                const files = this.pending.split(',').map((file) => file.trim()).filter(Boolean);
-                                files.forEach((file) => {
-                                    if (!this.selected.includes(file)) {
-                                        this.selected.push(file);
-                                    }
-                                });
-                                this.pending = '';
-                            },
-                            removeFile(file) {
-                                this.selected = this.selected.filter((item) => item !== file);
-                            },
-                        }">
-                            <label for="{{ filter_id_prefix }}-has-file" class="{{ label_class }}">Has file</label>
-                            <template x-for="file in selected" :key="file">
-                                <input type="hidden" name="has_file" :value="file" />
-                            </template>
-                            <input id="{{ filter_id_prefix }}-has-file"
-                                   type="text"
-                                   name="has_file"
-                                   value="{{ selected_has_file_filters|join:', ' }}"
-                                   list="{{ filter_id_prefix }}-has-file-options"
-                                   placeholder="Any tracked file"
-                                   autocomplete="off"
-                                   class="{{ control_class }} font-mono text-xs sm:text-sm"
-                                   x-model="pending"
-                                   x-on:change="addPending()"
-                                   x-on:blur="addPending()"
-                                   x-on:keydown.enter.prevent="addPending()" />
-                            <datalist id="{{ filter_id_prefix }}-has-file-options">
-                                {% for file_path in has_file_filter_options %}
-                                    <option value="{{ file_path }}">{{ file_path }}</option>
-                                {% endfor %}
-                            </datalist>
-                            <div x-cloak class="mt-2 flex flex-wrap gap-2" x-show="selected.length">
+                        </fieldset>
+                        <fieldset class="space-y-4 border-t border-gray-200 pt-5 dark:border-gray-800 xl:border-l xl:border-t-0 xl:pl-6 xl:pt-0">
+                            <legend class="text-sm font-bold text-gray-950 dark:text-white">Files</legend>
+                            <div x-data="{
+                                selected: [{% for file_path in selected_has_file_filters %}'{{ file_path|escapejs }}'{% if not forloop.last %}, {% endif %}{% endfor %}],
+                                pending: '',
+                                addPending() {
+                                    const files = this.pending.split(',').map((file) => file.trim()).filter(Boolean);
+                                    files.forEach((file) => {
+                                        if (!this.selected.includes(file)) {
+                                            this.selected.push(file);
+                                        }
+                                    });
+                                    this.pending = '';
+                                },
+                                removeFile(file) {
+                                    this.selected = this.selected.filter((item) => item !== file);
+                                },
+                            }">
+                                <label for="{{ filter_id_prefix }}-has-file" class="{{ label_class }}">Has file</label>
                                 <template x-for="file in selected" :key="file">
-                                    <span class="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-green-200 bg-green-50 px-2.5 py-1 font-mono text-xs font-medium text-green-900 dark:border-green-900/70 dark:bg-green-950/40 dark:text-green-100">
-                                        <span x-text="file"></span>
-                                        <button type="button"
-                                                class="inline-flex h-5 w-5 items-center justify-center rounded-full text-green-700 transition hover:bg-green-100 hover:text-green-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 dark:text-green-300 dark:hover:bg-green-900 dark:hover:text-green-100"
-                                                x-bind:aria-label="`Remove ${file} file filter`"
-                                                x-on:click="removeFile(file)">x</button>
-                                    </span>
+                                    <input type="hidden" name="has_file" :value="file" />
                                 </template>
+                                <input id="{{ filter_id_prefix }}-has-file"
+                                       type="text"
+                                       name="has_file"
+                                       value="{{ selected_has_file_filters|join:', ' }}"
+                                       list="{{ filter_id_prefix }}-has-file-options"
+                                       placeholder="Any tracked file"
+                                       autocomplete="off"
+                                       class="{{ control_class }} font-mono text-xs sm:text-sm"
+                                       x-model="pending"
+                                       x-on:change="addPending()"
+                                       x-on:blur="addPending()"
+                                       x-on:keydown.enter.prevent="addPending()" />
+                                <datalist id="{{ filter_id_prefix }}-has-file-options">
+                                    {% for file_path in has_file_filter_options %}
+                                        <option value="{{ file_path }}">{{ file_path }}</option>
+                                    {% endfor %}
+                                </datalist>
+                                <div x-cloak class="mt-2 flex flex-wrap gap-2" x-show="selected.length">
+                                    <template x-for="file in selected" :key="file">
+                                        <span class="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-green-200 bg-green-50 px-2.5 py-1 font-mono text-xs font-medium text-green-900 dark:border-green-900/70 dark:bg-green-950/40 dark:text-green-100">
+                                            <span x-text="file"></span>
+                                            <button type="button"
+                                                    class="inline-flex h-5 w-5 items-center justify-center rounded-full text-green-700 transition hover:bg-green-100 hover:text-green-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 dark:text-green-300 dark:hover:bg-green-900 dark:hover:text-green-100"
+                                                    x-bind:aria-label="`Remove ${file} file filter`"
+                                                    x-on:click="removeFile(file)">x</button>
+                                        </span>
+                                    </template>
+                                </div>
+                                <p class="mt-2 text-xs leading-5 text-gray-500 dark:text-gray-400">Choose a suggestion or use commas to require multiple files.</p>
                             </div>
-                            <p class="mt-2 text-xs leading-5 text-gray-500 dark:text-gray-400">Choose a suggestion or use commas to require multiple files.</p>
-                        </div>
-                    </fieldset>
-                    <fieldset class="space-y-4 border-t border-gray-200 pt-5 dark:border-gray-800 xl:border-l xl:border-t-0 xl:pl-6 xl:pt-0">
-                        <legend class="text-sm font-bold text-gray-950 dark:text-white">Health</legend>
-                        <div>
-                            <label for="{{ filter_id_prefix }}-min-stars" class="{{ label_class }}">Minimum stars</label>
-                            <input id="{{ filter_id_prefix }}-min-stars"
-                                   type="number"
-                                   min="0"
-                                   name="min_stars"
-                                   value="{{ request.GET.min_stars }}"
-                                   placeholder="0"
-                                   class="{{ control_class }}" />
-                        </div>
-                        <div>
-                            <label for="{{ filter_id_prefix }}-min-age-years" class="{{ label_class }}">Repository age</label>
-                            <select id="{{ filter_id_prefix }}-min-age-years"
-                                    name="min_age_years"
-                                    class="{{ control_class }}">
-                                <option value="">Any age</option>
-                                <option value="1"
-                                        {% if request.GET.min_age_years == "1" %}selected{% endif %}>
-                                    1+ years old
-                                </option>
-                                <option value="3"
-                                        {% if request.GET.min_age_years == "3" %}selected{% endif %}>
-                                    3+ years old
-                                </option>
-                                <option value="5"
-                                        {% if request.GET.min_age_years == "5" %}selected{% endif %}>
-                                    5+ years old
-                                </option>
-                                <option value="10"
-                                        {% if request.GET.min_age_years == "10" %}selected{% endif %}>
-                                    10+ years old
-                                </option>
-                            </select>
-                            <p class="mt-2 text-xs leading-5 text-gray-500 dark:text-gray-400">Uses known first-commit dates.</p>
-                        </div>
-                        <div>
-                            <label for="{{ filter_id_prefix }}-archived" class="{{ label_class }}">Archive status</label>
-                            <select id="{{ filter_id_prefix }}-archived"
-                                    name="archived"
-                                    class="{{ control_class }}">
-                                <option value="">Archived or active</option>
-                                <option value="no" {% if request.GET.archived == "no" %}selected{% endif %}>Active only</option>
-                                <option value="yes" {% if request.GET.archived == "yes" %}selected{% endif %}>Archived only</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="{{ filter_id_prefix }}-ai-development" class="{{ label_class }}">AI development signals</label>
-                            <select id="{{ filter_id_prefix }}-ai-development"
-                                    name="ai_development"
-                                    class="{{ control_class }}">
-                                <option value="">Any AI dev signal state</option>
-                                <option value="yes"
-                                        {% if request.GET.ai_development == "yes" %}selected{% endif %}>
-                                    Has AI dev signals
-                                </option>
-                                <option value="no"
-                                        {% if request.GET.ai_development == "no" %}selected{% endif %}>
-                                    No AI dev signals
-                                </option>
-                            </select>
-                        </div>
-                    </fieldset>
-                    <fieldset class="space-y-4 border-t border-gray-200 pt-5 dark:border-gray-800 xl:border-l xl:border-t-0 xl:pl-6 xl:pt-0">
-                        <legend class="text-sm font-bold text-gray-950 dark:text-white">Momentum</legend>
-                        <div>
-                            <label for="{{ filter_id_prefix }}-unmaintained-days"
-                                   class="{{ label_class }}">Unmaintained for</label>
-                            <select id="{{ filter_id_prefix }}-unmaintained-days"
-                                    name="unmaintained_days"
-                                    class="{{ control_class }}">
-                                <option value="">Any maintenance status</option>
-                                <option value="180"
-                                        {% if request.GET.unmaintained_days == "180" %}selected{% endif %}>
-                                    No pushes in 6 months
-                                </option>
-                                <option value="365"
-                                        {% if request.GET.unmaintained_days == "365" %}selected{% endif %}>
-                                    No pushes in 1 year
-                                </option>
-                                <option value="730"
-                                        {% if request.GET.unmaintained_days == "730" %}selected{% endif %}>
-                                    No pushes in 2 years
-                                </option>
-                            </select>
-                        </div>
-                        <div>
-                            <div class="flex items-center gap-1.5">
-                                <label for="{{ filter_id_prefix }}-min-velocity-percent"
-                                       class="{{ label_class }}">Commit velocity</label>
-                                <span class="group/help relative inline-flex">
-                                    <button type="button"
-                                            class="filter-help-trigger"
-                                            aria-label="What does Commit velocity mean?"
-                                            aria-describedby="{{ filter_id_prefix }}-commit-velocity-help">
-                                        <span aria-hidden="true">i</span>
-                                    </button>
-                                    <span id="{{ filter_id_prefix }}-commit-velocity-help"
-                                          role="tooltip"
-                                          class="filter-help-tooltip group-hover/help:opacity-100 group-focus-within/help:opacity-100">
-                                        Filters by observed commit-count growth over the repository's latest {{ recent_repository_growth_days }}-day capture window. Repositories without a recent baseline are excluded.
+                        </fieldset>
+                        <fieldset class="space-y-4 border-t border-gray-200 pt-5 dark:border-gray-800 xl:border-l xl:border-t-0 xl:pl-6 xl:pt-0">
+                            <legend class="text-sm font-bold text-gray-950 dark:text-white">Health</legend>
+                            <div>
+                                <label for="{{ filter_id_prefix }}-min-stars" class="{{ label_class }}">Minimum stars</label>
+                                <input id="{{ filter_id_prefix }}-min-stars"
+                                       type="number"
+                                       min="0"
+                                       name="min_stars"
+                                       value="{{ request.GET.min_stars }}"
+                                       placeholder="0"
+                                       class="{{ control_class }}" />
+                            </div>
+                            <div>
+                                <label for="{{ filter_id_prefix }}-min-age-years" class="{{ label_class }}">Repository age</label>
+                                <select id="{{ filter_id_prefix }}-min-age-years"
+                                        name="min_age_years"
+                                        class="{{ control_class }}">
+                                    <option value="">Any age</option>
+                                    <option value="1"
+                                            {% if request.GET.min_age_years == "1" %}selected{% endif %}>
+                                        1+ years old
+                                    </option>
+                                    <option value="3"
+                                            {% if request.GET.min_age_years == "3" %}selected{% endif %}>
+                                        3+ years old
+                                    </option>
+                                    <option value="5"
+                                            {% if request.GET.min_age_years == "5" %}selected{% endif %}>
+                                        5+ years old
+                                    </option>
+                                    <option value="10"
+                                            {% if request.GET.min_age_years == "10" %}selected{% endif %}>
+                                        10+ years old
+                                    </option>
+                                </select>
+                                <p class="mt-2 text-xs leading-5 text-gray-500 dark:text-gray-400">Uses known first-commit dates.</p>
+                            </div>
+                            <div>
+                                <label for="{{ filter_id_prefix }}-archived" class="{{ label_class }}">Archive status</label>
+                                <select id="{{ filter_id_prefix }}-archived"
+                                        name="archived"
+                                        class="{{ control_class }}">
+                                    <option value="">Archived or active</option>
+                                    <option value="no" {% if request.GET.archived == "no" %}selected{% endif %}>Active only</option>
+                                    <option value="yes" {% if request.GET.archived == "yes" %}selected{% endif %}>Archived only</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="{{ filter_id_prefix }}-ai-development" class="{{ label_class }}">AI development signals</label>
+                                <select id="{{ filter_id_prefix }}-ai-development"
+                                        name="ai_development"
+                                        class="{{ control_class }}">
+                                    <option value="">Any AI dev signal state</option>
+                                    <option value="yes"
+                                            {% if request.GET.ai_development == "yes" %}selected{% endif %}>
+                                        Has AI dev signals
+                                    </option>
+                                    <option value="no"
+                                            {% if request.GET.ai_development == "no" %}selected{% endif %}>
+                                        No AI dev signals
+                                    </option>
+                                </select>
+                            </div>
+                        </fieldset>
+                        <fieldset class="space-y-4 border-t border-gray-200 pt-5 dark:border-gray-800 xl:border-l xl:border-t-0 xl:pl-6 xl:pt-0">
+                            <legend class="text-sm font-bold text-gray-950 dark:text-white">Momentum</legend>
+                            <div>
+                                <label for="{{ filter_id_prefix }}-unmaintained-days"
+                                       class="{{ label_class }}">Unmaintained for</label>
+                                <select id="{{ filter_id_prefix }}-unmaintained-days"
+                                        name="unmaintained_days"
+                                        class="{{ control_class }}">
+                                    <option value="">Any maintenance status</option>
+                                    <option value="180"
+                                            {% if request.GET.unmaintained_days == "180" %}selected{% endif %}>
+                                        No pushes in 6 months
+                                    </option>
+                                    <option value="365"
+                                            {% if request.GET.unmaintained_days == "365" %}selected{% endif %}>
+                                        No pushes in 1 year
+                                    </option>
+                                    <option value="730"
+                                            {% if request.GET.unmaintained_days == "730" %}selected{% endif %}>
+                                        No pushes in 2 years
+                                    </option>
+                                </select>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-1.5">
+                                    <label for="{{ filter_id_prefix }}-min-velocity-percent"
+                                           class="{{ label_class }}">Commit velocity</label>
+                                    <span class="group/help relative inline-flex">
+                                        <button type="button"
+                                                class="filter-help-trigger"
+                                                aria-label="What does Commit velocity mean?"
+                                                aria-describedby="{{ filter_id_prefix }}-commit-velocity-help">
+                                            <span aria-hidden="true">i</span>
+                                        </button>
+                                        <span id="{{ filter_id_prefix }}-commit-velocity-help"
+                                              role="tooltip"
+                                              class="filter-help-tooltip group-hover/help:opacity-100 group-focus-within/help:opacity-100">
+                                            Filters by observed commit-count growth over the repository's latest {{ recent_repository_growth_days }}-day capture window. Repositories without a recent baseline are excluded.
+                                        </span>
                                     </span>
-                                </span>
+                                </div>
+                                <input id="{{ filter_id_prefix }}-min-velocity-percent"
+                                       type="number"
+                                       min="0"
+                                       name="min_velocity_percent"
+                                       value="{{ request.GET.min_velocity_percent }}"
+                                       placeholder="Minimum percent gain"
+                                       class="{{ control_class }}" />
                             </div>
-                            <input id="{{ filter_id_prefix }}-min-velocity-percent"
-                                   type="number"
-                                   min="0"
-                                   name="min_velocity_percent"
-                                   value="{{ request.GET.min_velocity_percent }}"
-                                   placeholder="Minimum percent gain"
-                                   class="{{ control_class }}" />
-                        </div>
-                        <div>
-                            <div class="flex items-center gap-1.5">
-                                <label for="{{ filter_id_prefix }}-min-star-growth-percent"
-                                       class="{{ label_class }}">Star growth</label>
-                                <span class="group/help relative inline-flex">
-                                    <button type="button"
-                                            class="filter-help-trigger"
-                                            aria-label="What does Star growth mean?"
-                                            aria-describedby="{{ filter_id_prefix }}-star-growth-help">
-                                        <span aria-hidden="true">i</span>
-                                    </button>
-                                    <span id="{{ filter_id_prefix }}-star-growth-help"
-                                          role="tooltip"
-                                          class="filter-help-tooltip group-hover/help:opacity-100 group-focus-within/help:opacity-100">
-                                        Filters by observed GitHub star growth over the repository's latest {{ recent_repository_growth_days }}-day capture window. Repositories without a recent baseline are excluded.
+                            <div>
+                                <div class="flex items-center gap-1.5">
+                                    <label for="{{ filter_id_prefix }}-min-star-growth-percent"
+                                           class="{{ label_class }}">Star growth</label>
+                                    <span class="group/help relative inline-flex">
+                                        <button type="button"
+                                                class="filter-help-trigger"
+                                                aria-label="What does Star growth mean?"
+                                                aria-describedby="{{ filter_id_prefix }}-star-growth-help">
+                                            <span aria-hidden="true">i</span>
+                                        </button>
+                                        <span id="{{ filter_id_prefix }}-star-growth-help"
+                                              role="tooltip"
+                                              class="filter-help-tooltip group-hover/help:opacity-100 group-focus-within/help:opacity-100">
+                                            Filters by observed GitHub star growth over the repository's latest {{ recent_repository_growth_days }}-day capture window. Repositories without a recent baseline are excluded.
+                                        </span>
                                     </span>
-                                </span>
+                                </div>
+                                <input id="{{ filter_id_prefix }}-min-star-growth-percent"
+                                       type="number"
+                                       min="0"
+                                       name="min_star_growth_percent"
+                                       value="{% if request.GET.min_star_growth_percent %}{{ request.GET.min_star_growth_percent }}{% else %}{{ request.GET.min_liability_percent }}{% endif %}"
+                                       placeholder="Minimum percent gain"
+                                       class="{{ control_class }}" />
+                                <p class="mt-2 text-xs leading-5 text-gray-500 dark:text-gray-400">
+                                    A smaller starting count can mean a larger percentage.
+                                    <a href="{% url 'blog:post_detail' slug='github-star-growth' %}"
+                                       data-discovery-action="filter_growth_guide"
+                                       class="touch-inline-link font-semibold text-green-700 underline underline-offset-4 dark:text-green-300">Compare star-growth baselines</a> before setting a threshold.
+                                </p>
                             </div>
-                            <input id="{{ filter_id_prefix }}-min-star-growth-percent"
-                                   type="number"
-                                   min="0"
-                                   name="min_star_growth_percent"
-                                   value="{% if request.GET.min_star_growth_percent %}{{ request.GET.min_star_growth_percent }}{% else %}{{ request.GET.min_liability_percent }}{% endif %}"
-                                   placeholder="Minimum percent gain"
-                                   class="{{ control_class }}" />
-                            <p class="mt-2 text-xs leading-5 text-gray-500 dark:text-gray-400">
-                                A smaller starting count can mean a larger percentage.
-                                <a href="{% url 'blog:post_detail' slug='github-star-growth' %}"
-                                   data-discovery-action="filter_growth_guide"
-                                   class="touch-inline-link font-semibold text-green-700 underline underline-offset-4 dark:text-green-300">Compare star-growth baselines</a> before setting a threshold.
-                            </p>
-                        </div>
-                    </fieldset>
+                        </fieldset>
+                    </div>
                 </div>
-            </div>
+            </details>
         </details>
     </div>
 {% endwith %}

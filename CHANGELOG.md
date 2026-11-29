@@ -2,6 +2,8 @@
 
 ## 2026-11-29
 
+- Rebuild discovery around full-width weekly rankings, curated list categories, and recently indexed repositories. Pause ad placements and new advertising purchases.
+
 - Introduce the Browse Awesome binoculars identity across the site, browser icons, and social previews, and link the official X profile.
 
 - Add a tested argument-parsing example to Awesome Python for readers choosing between wrapping a function and declaring a CLI.

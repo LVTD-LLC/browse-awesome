@@ -2,6 +2,7 @@ from allauth.account.views import SignupByPasskeyView, SignupView
 from django.conf import settings
 from django.contrib import messages
 from django.core.cache import cache
+from django.http import Http404
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.views.generic import TemplateView
@@ -9,6 +10,7 @@ from django_q.tasks import async_task
 
 from apps.core.analytics import queue_track_event
 from apps.pages.newsletter import NewsletterForm, enabled
+from apps.repos.models import AwesomeList
 from apps.repos.services import (
     annotate_repository_recent_growth_metrics,
     visible_repository_queryset,
@@ -20,7 +22,12 @@ logger = get_awesome_repos_logger(__name__)
 
 class LandingPageView(TemplateView):
     template_name = "pages/landing-page.html"
-    sample_size = 6
+    sample_size = 10
+    rankings = {
+        "stars": ("Stars gained", "stars_growth_7d"),
+        "commits": ("Commits added", "commits_growth_7d"),
+        "growth": ("Fastest growing", "stars_growth_7d_percent"),
+    }
     legacy_search_param_names = frozenset(
         {
             "q",
@@ -54,43 +61,55 @@ class LandingPageView(TemplateView):
             return redirect(f"{search_url}?{request.GET.urlencode()}")
         return super().dispatch(request, *args, **kwargs)
 
-    def most_committed_repositories(self, repositories):
-        key = f"landing:most-committed:v1:{self.sample_size}"
-        ranked_ids = cache.get(key)
-        if ranked_ids is None:
-            ranked = list(
-                repositories.filter(commits_growth_7d__gt=0).order_by(
-                    "-commits_growth_7d", "-commit_count", "full_name"
-                )[: self.sample_size]
-            )
-            cache.set(key, [repo.pk for repo in ranked], timeout=300)
-            return ranked
-
-        # Reapply catalog visibility and fetch current card data only for the winners.
-        visible = repositories.in_bulk(ranked_ids)
-        return [visible[pk] for pk in ranked_ids if pk in visible]
-
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        repositories = annotate_repository_recent_growth_metrics(
-            visible_repository_queryset()
-        ).prefetch_related("awesome_items__awesome_list")
+        categories = (
+            AwesomeList.objects.filter(is_active=True, is_disabled=False, is_archived=False)
+            .only("slug", "name")
+            .order_by("name", "slug")
+            .in_bulk(field_name="slug")
+        )
+        category_slug = self.request.GET.get("category")
+        category = categories.get(category_slug)
+        if category_slug and category is None:
+            raise Http404("Unknown awesome list")
+        repositories = visible_repository_queryset()
+        if category:
+            repositories = repositories.filter(awesome_items__awesome_list=category)
+
+        ranking = self.request.GET.get("ranking", "stars")
+        if ranking not in self.rankings:
+            ranking = "stars"
+        metric = self.rankings[ranking][1]
+        fields = ("owner", "name", "description", "language", "stars", "created_at")
+        ranked = annotate_repository_recent_growth_metrics(repositories).filter(
+            **{f"{metric}__gt": 0}
+        )
+        key = f"landing:weekly:v1:{category.pk if category else 'all'}:{ranking}:{self.sample_size}"
+        ranked_ids = cache.get(key)
+        if ranked_ids is None:
+            winners = list(
+                ranked.only(*fields).order_by(f"-{metric}", "-stars", "full_name")[
+                    : self.sample_size
+                ]
+            )
+            cache.set(key, [repo.pk for repo in winners], timeout=300)
+        else:
+            visible = ranked.only(*fields).in_bulk(ranked_ids)
+            winners = [visible[pk] for pk in ranked_ids if pk in visible]
+
         context.update(
             {
-                "hide_side_ad_rails": False,
+                "categories": categories.values(),
+                "category": category,
+                "ranking": ranking,
+                "rankings": self.rankings,
+                "ranked_repositories": winners,
+                "recent_repositories": repositories.only(*fields).order_by(
+                    "-created_at", "full_name"
+                )[:5],
                 "newsletter_enabled": enabled(),
                 "newsletter_form": NewsletterForm(),
-                "recent_repositories": list(
-                    repositories.order_by("-created_at", "full_name")[: self.sample_size]
-                ),
-                "most_starred_repositories": list(
-                    repositories.filter(stars_growth_7d__gt=0).order_by(
-                        "-stars_growth_7d",
-                        "-stars",
-                        "full_name",
-                    )[: self.sample_size]
-                ),
-                "most_committed_repositories": self.most_committed_repositories(repositories),
             }
         )
 

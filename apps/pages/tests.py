@@ -1,4 +1,3 @@
-import re
 import time
 from datetime import timedelta
 
@@ -16,42 +15,16 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.core.models import HighlightedRepoPurchase
-from apps.repos.models import Repository, RepositorySnapshot
+from apps.repos.models import AwesomeList, AwesomeListItem, Repository, RepositorySnapshot
 
 pytestmark = pytest.mark.django_db
 
 
-def assert_sponsor_checkout_form_has_csrf(content: str, csrf_value_pattern: str = r'[^"]+'):
-    assert re.search(
-        r'<form\b(?=[^>]*\bmethod="post")(?=[^>]*\baction="/sponsor/checkout/")[^>]*>'
-        r"[\s\S]*?"
-        rf'<input\b(?=[^>]*\btype="hidden")'
-        rf'(?=[^>]*\bname="csrfmiddlewaretoken")(?=[^>]*\bvalue="{csrf_value_pattern}")[^>]*>',
-        content,
-    ), "Sponsor checkout form should render a hidden CSRF input."
-
-
-def assert_standard_ad_layout(content):
-    assert "data-page-ad-shell" in content
+def assert_ad_free_layout(content):
     assert "data-page-content" in content
-    assert "max-w-none" in content
-    assert "xl:col-start-3" in content
-    assert "xl:col-start-5" in content
-    assert 'data-ad-rail="left"' in content
-    assert 'data-ad-rail="right"' in content
-    assert "grid-rows-5" in content
-    assert content.count('data-ad-slot="global-left-') == 6
-    assert content.count('data-ad-slot="global-right-') == 5
-    assert content.count("data-ad-slot=") == 11
-    assert content.count("data-ad-empty-slot=") == 1
-    assert 'data-ad-empty-slot="global-right-5"' in content
-    assert content.count("Your company could be here") == 1
-    assert content.count("Get sponsored") == 1
-    assert content.count("utm_source=awesome_repos") == 10
-    assert content.count("utm_medium=side_ad") == 10
-    assert "data-sponsor-modal-open" in content
-    assert 'action="/sponsor/checkout/"' in content
-    assert_sponsor_checkout_form_has_csrf(content)
+    assert "data-ad-rail" not in content
+    assert "data-sponsor-modal" not in content
+    assert "data-highlighted-repo-modal" not in content
 
 
 def test_side_ad_slot_default_sponsor_email():
@@ -80,127 +53,64 @@ def test_404_uses_awesome_list_copy(client, settings):
     assert "Try the catalog. It has better links." in content
 
 
-@pytest.fixture
-def fresh_commit_ranking():
-    cache.delete("landing:most-committed:v1:6")
-
-
-def test_landing_page_shows_repository_discovery_rows_and_side_ads(client, fresh_commit_ranking):
-    recent_repo = Repository.objects.create(
-        full_name="example/recent",
-        owner="example",
-        name="recent",
-        url="https://github.com/example/recent",
-        description="A newly indexed repository.",
-        stars=12,
-    )
-    starred_repo = Repository.objects.create(
-        full_name="example/starred",
-        owner="example",
-        name="starred",
-        url="https://github.com/example/starred",
-        description="The fastest star growth.",
-        stars=150,
-        commit_count=20,
-    )
-    committed_repo = Repository.objects.create(
-        full_name="example/committed",
-        owner="example",
-        name="committed",
-        url="https://github.com/example/committed",
-        description="The fastest commit growth.",
-        stars=20,
-        commit_count=180,
+def test_landing_categories_and_weekly_rankings(client):
+    cache.clear()
+    collection = AwesomeList.objects.create(
+        name="CLI tools", slug="cli", source_url="https://github.com/example/cli"
     )
     baseline_at = timezone.now() - timedelta(days=6)
-    RepositorySnapshot.objects.create(
-        repository=starred_repo,
-        captured_at=baseline_at,
-        stars=100,
-        commit_count=20,
-    )
-    RepositorySnapshot.objects.create(
-        repository=committed_repo,
-        captured_at=baseline_at,
-        stars=20,
-        commit_count=100,
-    )
 
-    response = client.get(reverse("landing"))
-
-    assert response.status_code == 200
-    assert response.context["hide_side_ad_rails"] is False
-    assert response.context["most_starred_repositories"] == [starred_repo]
-    assert response.context["most_committed_repositories"] == [committed_repo]
-    content = response.content.decode()
-    assert "data-uidotsh-pick" not in content
-    assert "data-uidotsh-option" not in content
-    assert "ui-picker.js" not in content
-    assert content.count("lg:grid-cols-3") == 3
-    assert "Sponsored repository" in content
-    assert "Put your repository in front of curious developers." in content
-    assert "Most starred in the last 7 days" in content
-    assert "Most commits in the last 7 days" in content
-    assert reverse("repos:search") in content
-    assert reverse("repos:list") in content
-    assert reverse("account_signup") in content
-    assert f"{reverse('repos:search')}?sort=stars_growth_7d" in content
-    assert f"{reverse('repos:search')}?sort=commits_growth_7d" in content
-    assert_standard_ad_layout(content)
-    assert recent_repo in response.context["recent_repositories"]
-
-
-def test_landing_page_shows_six_repositories_per_discovery_row(client, fresh_commit_ranking):
-    repositories = [
-        Repository.objects.create(
-            full_name=f"example/repository-{index}",
+    def project(name, baseline, gain, commits, *, in_category=True, captured_at=baseline_at):
+        repo = Repository.objects.create(
+            full_name=f"example/{name}",
             owner="example",
-            name=f"repository-{index}",
-            url=f"https://github.com/example/repository-{index}",
-            stars=index,
-            commit_count=index,
+            name=name,
+            url=f"https://github.com/example/{name}",
+            stars=baseline + gain,
+            commit_count=40 + commits,
         )
-        for index in range(7)
-    ]
-    RepositorySnapshot.objects.bulk_create(
-        [
-            RepositorySnapshot(
-                repository=repository,
-                captured_at=timezone.now() - timedelta(days=6),
-                stars=0,
-                commit_count=0,
-            )
-            for repository in repositories
-        ]
-    )
+        RepositorySnapshot.objects.create(
+            repository=repo, captured_at=captured_at, stars=baseline, commit_count=40
+        )
+        if in_category:
+            AwesomeListItem.objects.create(awesome_list=collection, repository=repo)
+        return repo
 
+    popular = project("popular", 100, 50, 1)
+    rising = project("rising", 5, 15, 9)
+    outside = project("outside", 50, 1000, 1000, in_category=False)
+    project("expired", 5, 2000, 2000, captured_at=timezone.now() - timedelta(days=8))
+    zero = project("from-zero", 0, 1, 0)
+    url = reverse("landing")
+    global_page = client.get(url)
+    assert global_page.context["ranked_repositories"][0] == outside
+    for metric, expected in (
+        ("stars", [popular, rising, zero]),
+        ("commits", [rising, popular]),
+        ("growth", [rising, popular]),
+    ):
+        response = client.get(url, {"category": "cli", "ranking": metric})
+        assert response.context["ranked_repositories"] == expected
+        assert outside not in response.context["recent_repositories"]
+        assert b'value="cli" selected' in response.content
+        assert b'name="list" value="cli"' in response.content
+        assert_ad_free_layout(response.content.decode())
+
+    popular.is_awesome_list_candidate = True
+    popular.save()
+    assert client.get(url, {"category": "cli"}).context["ranked_repositories"] == [rising, zero]
+    collection.is_active = False
+    collection.save()
+    assert client.get(url, {"category": "cli"}).status_code == 404
+    cache.clear()
+
+
+def test_landing_explains_missing_history_and_links_to_catalog(client):
+    cache.clear()
     response = client.get(reverse("landing"))
-
     assert response.status_code == 200
-    assert {
-        key: len(response.context[key])
-        for key in (
-            "recent_repositories",
-            "most_starred_repositories",
-            "most_committed_repositories",
-        )
-    } == {
-        "recent_repositories": 6,
-        "most_starred_repositories": 6,
-        "most_committed_repositories": 6,
-    }
-    assert repositories[0] not in response.context["recent_repositories"]
-    assert repositories[-1] in response.context["recent_repositories"]
-
-    expected = list(reversed(repositories[1:]))
-    assert response.context["most_committed_repositories"] == expected
-    Repository.objects.filter(pk=repositories[0].pk).update(commit_count=1000)
-    Repository.objects.filter(pk=expected[0].pk).update(is_awesome_list_candidate=True)
-    assert client.get(reverse("landing")).context["most_committed_repositories"] == expected[1:]
-    cache.delete("landing:most-committed:v1:6")
-    assert (
-        client.get(reverse("landing")).context["most_committed_repositories"][0] == repositories[0]
-    )
+    assert b"No recorded gains" in response.content
+    assert reverse("repos:search").encode() in response.content
 
 
 def test_landing_page_preserves_legacy_root_search_queries(client):
@@ -246,7 +156,7 @@ def test_landing_page_handles_authenticated_user_without_profile(
     assert queued_tasks == []
 
 
-def test_landing_page_features_active_sponsored_repository(client):
+def test_landing_page_omits_active_sponsored_repository(client):
     cache.clear()
     HighlightedRepoPurchase.objects.create(
         stripe_checkout_session_id="cs_landing_highlight",
@@ -261,10 +171,8 @@ def test_landing_page_features_active_sponsored_repository(client):
 
     assert response.status_code == 200
     content = response.content.decode()
-    assert "example/featured" in content
-    assert "A featured repository for the landing page." in content
-    assert 'href="https://github.com/example/featured"' in content
-    assert "View repository" in content
+    assert "example/featured" not in content
+    assert_ad_free_layout(content)
     cache.clear()
 
 
@@ -377,7 +285,6 @@ def test_landing_page_shows_github_button_for_anonymous_users(client, settings):
     assert "Search awesome repositories" in content
     assert "Browse awesome lists" in content
     # GitHub is the sole auth entry point; the old email-based buttons are gone.
-    assert "Continue with GitHub" in content
     assert "/accounts/github/login/" in content
     assert "Start for Free" not in content
 
@@ -444,14 +351,14 @@ def test_public_nav_shows_personal_repository_links_for_authenticated_users(clie
     assert f'href="{reverse("repos:liked")}"' in content
 
 
-def test_public_pages_use_standard_ad_layout(client):
+def test_public_pages_use_ad_free_layout(client):
     response = client.get(reverse("repos:search"))
 
     assert response.status_code == 200
-    assert_standard_ad_layout(response.content.decode())
+    assert_ad_free_layout(response.content.decode())
 
 
-def test_app_pages_use_standard_ad_layout(client):
+def test_app_pages_use_ad_free_layout(client):
     user = get_user_model().objects.create_user(
         username="layoutuser",
         email="layoutuser@example.com",
@@ -462,7 +369,7 @@ def test_app_pages_use_standard_ad_layout(client):
     response = client.get(reverse("home"))
 
     assert response.status_code == 200
-    assert_standard_ad_layout(response.content.decode())
+    assert_ad_free_layout(response.content.decode())
 
 
 def test_settings_shows_email_confirmation_without_passkey_controls(client):

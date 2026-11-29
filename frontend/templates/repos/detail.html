@@ -20,8 +20,8 @@
                class="touch-inline-link text-sm text-green-700 hover:underline dark:text-green-300">&larr; Back to search</a>
         </div>
 
-        <header data-repository-summary class="overflow-hidden rounded-2xl bg-white text-gray-950 shadow-sm ring-1 ring-gray-200 dark:bg-gray-950 dark:text-white dark:ring-gray-800">
-              <div class="grid gap-8 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start">
+        <header data-repository-summary class="border-y border-gray-200 bg-white text-gray-950 dark:border-gray-800 dark:bg-gray-950 dark:text-white">
+              <div class="grid gap-8 py-5 sm:py-7 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start">
                 <div class="min-w-0">
                   <div class="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-gray-600 dark:text-gray-300">
                     <span>{{ repository.host|default:"github" }}</span>
@@ -34,7 +34,7 @@
                       <span>Not archived</span>
                     {% endif %}
                   </div>
-                  <h1 class="mt-4 break-words text-3xl font-black tracking-tight sm:text-5xl">{{ repository.full_name }}</h1>
+                  <h1 class="mt-4 break-words text-3xl font-semibold tracking-tight sm:text-5xl">{{ repository.full_name }}</h1>
                   <p class="mt-4 max-w-3xl break-words text-base leading-7 text-gray-600 dark:text-gray-300 sm:text-lg">
                     {{ repository.description|default:"No description." }}
                   </p>
@@ -62,8 +62,7 @@
                     {% endif %}
                   </div>
                 </div>
-                <div class="rounded-2xl bg-gray-50 p-4 ring-1 ring-gray-200 dark:bg-white/5 dark:ring-white/10">
-                  <p class="text-xs font-bold uppercase tracking-[0.16em] text-gray-500 dark:text-gray-400">Quick read</p>
+                <div class="border-t border-gray-200 pt-3 lg:border-l lg:border-t-0 lg:pl-5 dark:border-gray-800">
                   <dl class="mt-4 grid grid-cols-2 gap-4">
                     <div>
                       <dt class="text-xs text-gray-500 dark:text-gray-400">Stars</dt>
@@ -82,6 +81,36 @@
                       <dd class="mt-1 text-xl font-black tabular-nums">{% if repository.commit_count != None %}{{ repository.commit_count|intcomma }}{% else %}n/a{% endif %}</dd>
                     </div>
                   </dl>
+                </div>
+              </div>
+              <div class="flex flex-col gap-3 border-t border-gray-200 py-4 dark:border-white/10 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex flex-wrap items-center gap-2">
+                  {% include "repos/_repository_like_button.html" with repository=repository %}
+                  {% include "repos/_repository_starred_badge.html" with repository=repository %}
+                  <button type="button"
+                          data-repository-updates-modal-open
+                          class="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-green-700 px-4 text-sm font-bold text-white shadow-sm transition hover:bg-green-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:bg-green-500 dark:text-green-950 dark:hover:bg-green-400 dark:focus-visible:ring-green-300 dark:focus-visible:ring-offset-gray-950">
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>
+                    Follow updates
+                  </button>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <a href="{% url 'compare_repositories' %}?first={{ repository.full_name|urlencode }}"
+                     data-discovery-action="repository_compare"
+                     class="inline-flex min-h-11 items-center justify-center rounded-md bg-white px-4 text-sm font-bold text-green-700 ring-1 ring-green-300 transition hover:bg-green-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 dark:bg-white/10 dark:text-green-200 dark:ring-green-300/30 dark:hover:bg-green-950/40">Compare this repository</a>
+                  {% if user.is_superuser %}
+                    <form method="post" action="{% url 'repos:repo_rescan' owner=repository.owner name=repository.name %}">
+                      {% csrf_token %}
+                      <button type="submit" class="inline-flex min-h-11 items-center justify-center rounded-md bg-white px-4 text-sm font-bold text-green-700 ring-1 ring-green-300 transition hover:bg-green-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 dark:bg-white/10 dark:text-green-200 dark:ring-green-300/30 dark:hover:bg-green-950/40">Rescan repo</button>
+                    </form>
+                  {% endif %}
+                  {% if repository.readme_url %}
+                    <a href="{{ repository.readme_url }}" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center justify-center rounded-md bg-white px-4 text-sm font-bold text-gray-800 ring-1 ring-gray-300 transition hover:bg-gray-100 dark:bg-white/10 dark:text-white dark:ring-white/20 dark:hover:bg-white/15">README</a>
+                  {% endif %}
+                  {% if repository.homepage_url and repository.homepage_url != repository.url %}
+                    <a href="{{ repository.homepage_url }}" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center justify-center rounded-md bg-white px-4 text-sm font-bold text-gray-800 ring-1 ring-gray-300 transition hover:bg-gray-100 dark:bg-white/10 dark:text-white dark:ring-white/20 dark:hover:bg-white/15">Open website</a>
+                  {% endif %}
+                  <a href="{{ repository.url }}" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center justify-center rounded-md bg-green-700 px-5 text-sm font-bold text-white shadow-sm transition hover:bg-green-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:bg-green-500 dark:text-green-950 dark:hover:bg-green-400 dark:focus-visible:ring-green-300 dark:focus-visible:ring-offset-gray-950">View on GitHub <span class="ml-2" aria-hidden="true">&nearr;</span></a>
                 </div>
               </div>
               <section class="border-t border-gray-200 bg-gray-50/60 px-5 py-5 dark:border-white/10 dark:bg-white/[0.02] sm:px-7" aria-labelledby="repository-activity-heading">
@@ -207,36 +236,6 @@
                      class="font-semibold text-green-700 underline underline-offset-4 dark:text-green-300">repository shortlisting checklist</a>.
                 </p>
               </section>
-              <div class="flex flex-col gap-3 border-t border-gray-200 bg-gray-50/70 px-5 py-4 dark:border-white/10 dark:bg-white/[0.03] sm:flex-row sm:items-center sm:justify-between sm:px-7">
-                <div class="flex flex-wrap items-center gap-2">
-                  {% include "repos/_repository_like_button.html" with repository=repository %}
-                  {% include "repos/_repository_starred_badge.html" with repository=repository %}
-                  <button type="button"
-                          data-repository-updates-modal-open
-                          class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-green-700 px-4 text-sm font-bold text-white shadow-sm transition hover:bg-green-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:bg-green-500 dark:text-green-950 dark:hover:bg-green-400 dark:focus-visible:ring-green-300 dark:focus-visible:ring-offset-gray-950">
-                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>
-                    Follow updates
-                  </button>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                  <a href="{% url 'compare_repositories' %}?first={{ repository.full_name|urlencode }}"
-                     data-discovery-action="repository_compare"
-                     class="inline-flex min-h-11 items-center justify-center rounded-full bg-white px-4 text-sm font-bold text-green-700 ring-1 ring-green-300 transition hover:bg-green-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 dark:bg-white/10 dark:text-green-200 dark:ring-green-300/30 dark:hover:bg-green-950/40">Compare this repository</a>
-                  {% if user.is_superuser %}
-                    <form method="post" action="{% url 'repos:repo_rescan' owner=repository.owner name=repository.name %}">
-                      {% csrf_token %}
-                      <button type="submit" class="inline-flex min-h-11 items-center justify-center rounded-full bg-white px-4 text-sm font-bold text-green-700 ring-1 ring-green-300 transition hover:bg-green-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 dark:bg-white/10 dark:text-green-200 dark:ring-green-300/30 dark:hover:bg-green-950/40">Rescan repo</button>
-                    </form>
-                  {% endif %}
-                  {% if repository.readme_url %}
-                    <a href="{{ repository.readme_url }}" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center justify-center rounded-full bg-white px-4 text-sm font-bold text-gray-800 ring-1 ring-gray-300 transition hover:bg-gray-100 dark:bg-white/10 dark:text-white dark:ring-white/20 dark:hover:bg-white/15">README</a>
-                  {% endif %}
-                  {% if repository.homepage_url and repository.homepage_url != repository.url %}
-                    <a href="{{ repository.homepage_url }}" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center justify-center rounded-full bg-white px-4 text-sm font-bold text-gray-800 ring-1 ring-gray-300 transition hover:bg-gray-100 dark:bg-white/10 dark:text-white dark:ring-white/20 dark:hover:bg-white/15">Open website</a>
-                  {% endif %}
-                  <a href="{{ repository.url }}" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center justify-center rounded-full bg-green-700 px-5 text-sm font-bold text-white shadow-sm transition hover:bg-green-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:bg-green-500 dark:text-green-950 dark:hover:bg-green-400 dark:focus-visible:ring-green-300 dark:focus-visible:ring-offset-gray-950">View on GitHub <span class="ml-2" aria-hidden="true">&nearr;</span></a>
-                </div>
-              </div>
             </header>
 
         {% include "repos/_newsletter_subscription_card.html" with newsletter_card_heading_id="repository-detail-subscribe-heading" newsletter_card_title="Follow repository updates" newsletter_modal=True %}
