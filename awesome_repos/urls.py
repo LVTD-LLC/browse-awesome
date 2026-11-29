@@ -17,7 +17,8 @@ Including another URLconf
 from django.conf import settings
 from django.contrib import admin
 from django.contrib.sitemaps.views import sitemap
-from django.http import HttpResponse
+from django.http import HttpResponse, HttpResponseRedirect
+from django.templatetags.static import static
 from django.urls import include, path
 from django.views.decorators.cache import cache_page
 from django.views.generic import TemplateView
@@ -27,6 +28,10 @@ from apps.pages.views import AccountSignupByPasskeyView, AccountSignupView
 from awesome_repos.sitemaps import configured_sitemap_index, sitemaps
 
 handler404 = "apps.pages.error_views.page_not_found"
+
+
+def favicon(_request):
+    return HttpResponseRedirect(static("brand/favicon-32.png"))
 
 
 def robots_txt(_request):
@@ -61,6 +66,7 @@ urlpatterns += [
     path("uses", TemplateView.as_view(template_name="pages/uses.html"), name="uses"),
     path("api/", include("apps.api.urls")),
     path("blog/", include("apps.blog.urls")),
+    path("favicon.ico", favicon, name="favicon"),
     path("robots.txt", robots_txt, name="robots_txt"),
     path("indexnow-key.txt", indexnow_key, name="indexnow_key"),
     path("", include("apps.repos.urls")),

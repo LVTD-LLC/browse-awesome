@@ -1,7 +1,7 @@
 {% extends "base_landing.html" %}
 {% load humanize %}
 {% block meta %}
-    {% with meta_title=repository.full_name|add:" updates · Awesome" %}
+    {% with meta_title=repository.full_name|add:" updates · Browse Awesome" %}
         {% include "components/seo_meta.html" with title=meta_title description=newsletter_list_meta_description canonical_path=request.path og_type="article" %}
     {% endwith %}
 {% endblock meta %}
@@ -81,7 +81,7 @@
     },
     "isPartOf": {
       "@type": "WebSite",
-      "name": "Awesome",
+      "name": "Browse Awesome",
       "url": "{{ site_url }}/"
     }
   }

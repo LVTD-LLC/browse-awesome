@@ -8,12 +8,7 @@
         <meta name="viewport"
               content="width=device-width, initial-scale=1, shrink-to-fit=no" />
         <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-        <!-- Other meta stuff -->
-        <link rel="apple-touch-icon"
-              href="{% static 'brand/apple-touch-icon.png' %}" />
-        <link rel="icon"
-              type="image/svg+xml"
-              href="{% static 'brand/awesome-repos-mark.svg' %}" />
+        {% include "components/brand_icons.html" %}
         {% block meta %}
             {% include "components/seo_meta.html" %}
         {% endblock meta %}
@@ -80,6 +75,7 @@
             </main>
             <footer class="bg-white dark:bg-gray-950">
                 <div class="px-6 py-12 mx-auto max-w-[104rem] md:flex md:items-center md:justify-between lg:px-8">
+                    <a href="https://x.com/browseawesome" rel="me" class="touch-inline-link text-sm text-gray-600 hover:underline dark:text-gray-300">Browse Awesome on X</a>
                     <div class="mt-8 md:mt-0">
                         <p class="text-xs leading-5 text-center text-gray-500 dark:text-gray-400">
                             &copy; {% now "Y" %}
@@ -96,8 +92,10 @@
     {
       "@context": "https://schema.org",
       "@type": "WebSite",
-      "name": "Awesome",
+      "name": "Browse Awesome",
       "description": "Search GitHub repositories discovered across curated awesome lists.",
+      "alternateName": "Awesome",
+      "sameAs": ["https://x.com/browseawesome"],
       "thumbnailUrl": "{{ site_url }}{% static 'brand/awesome-repos-social.png' %}",
       "url": "{{ site_url }}/",
       "publisher": {

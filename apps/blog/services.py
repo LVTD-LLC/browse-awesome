@@ -17,8 +17,10 @@ from django.utils.html import strip_tags
 
 from apps.blog.markdown import render_blog_markdown
 
-BLOG_TITLE = "Awesome Blog"
-BLOG_DESCRIPTION = "Research notes, repository discovery guides, and product updates from Awesome."
+BLOG_TITLE = "Browse Awesome Blog"
+BLOG_DESCRIPTION = (
+    "Research notes, repository discovery guides, and product updates from Browse Awesome."
+)
 BLOG_DEFAULT_AUTHOR = "Rasul Kireev"
 BLOG_PUBLISHER_NAME = "LVTD LLC"
 BLOG_SLUG_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]*$")
@@ -50,7 +52,7 @@ class BlogPost:
     categories: tuple[str, ...]
     tags: tuple[str, ...]
     canonical_url: str
-    image_url: str
+    image: str
     image_alt: str
     robots: str
     reading_time_minutes: int
@@ -58,6 +60,11 @@ class BlogPost:
 
     def get_absolute_url(self):
         return reverse("blog:post_detail", kwargs={"slug": self.slug})
+
+    @property
+    def image_url(self) -> str:
+        # Content validation also runs before collectstatic has built the manifest.
+        return build_absolute_public_url(self.image) if self.image else default_blog_image_url()
 
     @property
     def display_title(self) -> str:
@@ -130,13 +137,6 @@ def _coerce_list(value) -> tuple[str, ...]:
     else:
         values = [value]
     return tuple(item for item in (_coerce_string(item) for item in values) if item)
-
-
-def _absolute_public_url(value: str) -> str:
-    url = _coerce_string(value)
-    if not url:
-        return default_blog_image_url()
-    return build_absolute_public_url(url)
 
 
 def _reading_time_minutes(rendered_html: str) -> int:
@@ -213,6 +213,11 @@ def load_blog_post(source_path: Path, content_dir: Path | None = None) -> BlogPo
     if author_type not in {"Person", "Organization"}:
         raise BlogPostValidationError(f"{source_path}: author_type must be Person or Organization.")
 
+    image = _coerce_string(metadata.get("image"))
+    image_alt = _coerce_string(metadata.get("image_alt"))
+    if not image and not image_alt:
+        image_alt = "Browse Awesome — The awesome list index, illustrated with binoculars"
+
     return BlogPost(
         slug=slug,
         title=_coerce_string(metadata.get("title")),
@@ -229,9 +234,8 @@ def load_blog_post(source_path: Path, content_dir: Path | None = None) -> BlogPo
         categories=_coerce_list(metadata.get("categories")),
         tags=_coerce_list(metadata.get("tags")),
         canonical_url=build_absolute_public_url(canonical_url),
-        image_url=_absolute_public_url(metadata.get("image")),
-        image_alt=_coerce_string(metadata.get("image_alt"))
-        or "Awesome repository discovery preview",
+        image=image,
+        image_alt=image_alt,
         robots=_coerce_string(metadata.get("robots")) or "index, follow",
         reading_time_minutes=_reading_time_minutes(html),
         source_path=source_path,
@@ -296,7 +300,10 @@ def blog_post_schema(post: BlogPost) -> dict:
         "publisher": {
             "@type": "Organization",
             "name": BLOG_PUBLISHER_NAME,
-            "logo": {"@type": "ImageObject", "url": default_blog_image_url()},
+            "logo": {
+                "@type": "ImageObject",
+                "url": build_absolute_public_url(static("brand/apple-touch-icon.png")),
+            },
         },
         "articleBody": _plain_text_from_html(post.html),
         "mainEntityOfPage": {"@type": "WebPage", "@id": post.canonical_url},
@@ -557,7 +564,10 @@ def blog_index_schema(posts: list[BlogPost]) -> dict:
         "publisher": {
             "@type": "Organization",
             "name": BLOG_PUBLISHER_NAME,
-            "logo": {"@type": "ImageObject", "url": default_blog_image_url()},
+            "logo": {
+                "@type": "ImageObject",
+                "url": build_absolute_public_url(static("brand/apple-touch-icon.png")),
+            },
         },
         "blogPost": [
             {

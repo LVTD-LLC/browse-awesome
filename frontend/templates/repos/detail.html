@@ -2,8 +2,8 @@
 {% load humanize static repo_stack_tags %}
 {% block meta %}
     {% url 'repos:repo_og_image' owner=repository.owner name=repository.name as repository_og_image_path %}
-    {% with meta_title=repository.full_name|add:" · Awesome" meta_description=repository.description|default:"GitHub repository details, metadata, topics, stack signals, and awesome-list mentions indexed by Awesome." %}
-        {% include "components/seo_meta.html" with title=meta_title description=meta_description robots="noindex, follow" canonical_path=repository.get_absolute_url og_type="article" og_image_path=repository_og_image_path og_image_alt=repository.full_name|add:" repository activity on Awesome" %}
+    {% with meta_title=repository.full_name|add:" · Browse Awesome" meta_description=repository.description|default:"GitHub repository details, metadata, topics, stack signals, and awesome-list mentions indexed by Browse Awesome." %}
+        {% include "components/seo_meta.html" with title=meta_title description=meta_description robots="noindex, follow" canonical_path=repository.get_absolute_url og_type="article" og_image_path=repository_og_image_path og_image_alt=repository.full_name|add:" repository activity on Browse Awesome" %}
     {% endwith %}
 {% endblock meta %}
 {% block extra_head %}
@@ -552,7 +552,7 @@
     "@context": "https://schema.org",
     "@type": "SoftwareSourceCode",
     "name": "{{ repository.full_name|escapejs }}",
-    "description": "{{ repository.description|default:'GitHub repository indexed by Awesome.'|truncatechars:300|escapejs }}",
+    "description": "{{ repository.description|default:'GitHub repository indexed by Browse Awesome.'|truncatechars:300|escapejs }}",
     "codeRepository": "{{ repository.url|escapejs }}",
     "programmingLanguage": "{{ repository.language|default:''|escapejs }}",
     "url": "{{ site_url }}{{ repository.get_absolute_url }}"

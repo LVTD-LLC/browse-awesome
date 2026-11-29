@@ -1,7 +1,7 @@
 {% extends "base_landing.html" %}
 {% load humanize %}
 {% block meta %}
-    {% with meta_title=issue.title|add:" · Awesome" %}
+    {% with meta_title=issue.title|add:" · Browse Awesome" %}
         {% include "components/seo_meta.html" with title=meta_title description=newsletter_issue_meta_description canonical_path=request.path og_type="article" %}
     {% endwith %}
 {% endblock meta %}
@@ -75,7 +75,7 @@
     "mainEntityOfPage": "{{ site_url }}{{ issue.get_absolute_url }}",
     "author": {
       "@type": "Organization",
-      "name": "Awesome"
+      "name": "Browse Awesome"
     },
     "publisher": {
       "@type": "Organization",

@@ -199,7 +199,7 @@ def build_absolute_public_url(path: str) -> str:
 
 def _checkout_email_lines(purchase):
     return [
-        "Someone just bought one month of ads on Awesome.",
+        "Someone just bought one month of ads on Browse Awesome.",
         "",
         f"Buyer email: {purchase.buyer_email or 'Unknown'}",
         f"Buyer name: {purchase.buyer_name or 'Unknown'}",
@@ -226,7 +226,7 @@ def notify_sponsor_payment(purchase):
 
     try:
         send_mail(
-            subject="Awesome ad purchase paid",
+            subject="Browse Awesome ad purchase paid",
             message="\n".join(_checkout_email_lines(purchase)),
             from_email=settings.DEFAULT_FROM_EMAIL,
             recipient_list=[settings.AWESOME_ADS_NOTIFY_EMAIL],
@@ -241,7 +241,7 @@ def notify_sponsor_payment(purchase):
 
 def _highlighted_repo_email_lines(purchase):
     return [
-        "Someone just bought a 7-day highlighted repository placement on Awesome.",
+        "Someone just bought a 7-day highlighted repository placement on Browse Awesome.",
         "",
         f"Buyer email: {purchase.buyer_email or 'Unknown'}",
         f"Buyer name: {purchase.buyer_name or 'Unknown'}",
@@ -268,7 +268,7 @@ def notify_highlighted_repo_payment(purchase):
 
     try:
         send_mail(
-            subject="Awesome highlighted repo purchase paid",
+            subject="Browse Awesome highlighted repo purchase paid",
             message="\n".join(_highlighted_repo_email_lines(purchase)),
             from_email=settings.DEFAULT_FROM_EMAIL,
             recipient_list=[settings.AWESOME_ADS_NOTIFY_EMAIL],
@@ -643,12 +643,12 @@ class UserSettingsView(LoginRequiredMixin, TemplateView):
         context["remove_ads_checkout_configured"] = remove_ads_checkout_configured()
         mcp_endpoint_url = f"{settings.SITE_URL.rstrip('/')}/mcp"
         context["mcp_agent_setup_prompt"] = (
-            "Set up the Awesome MCP server in this AI agent.\n\n"
+            "Set up the Browse Awesome MCP server in this AI agent.\n\n"
             "Use Streamable HTTP with this configuration:\n"
             "- Server name: awesome\n"
             f"- Endpoint URL: {mcp_endpoint_url}\n"
             "- Authentication: none required\n\n"
-            "After setup, use the Awesome tools to search GitHub repositories and "
+            "After setup, use the Browse Awesome tools to search GitHub repositories and "
             "awesome lists."
         )
         if self.request.GET.get("remove_ads") == "success":

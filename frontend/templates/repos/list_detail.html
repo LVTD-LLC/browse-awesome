@@ -1,7 +1,7 @@
 {% extends "base_landing.html" %}
 {% load humanize repo_stack_tags static %}
 {% block meta %}
-    {% with meta_title=awesome_list.name|add:" · Awesome" meta_description=awesome_list.description|default:"Activity, repository coverage, topics, and indexed GitHub projects for this awesome list." %}
+    {% with meta_title=awesome_list.name|add:" · Browse Awesome" meta_description=awesome_list.description|default:"Activity, repository coverage, topics, and indexed GitHub projects for this awesome list." %}
         {% include "components/seo_meta.html" with title=meta_title description=meta_description canonical_path=awesome_list.get_absolute_url og_type="article" %}
     {% endwith %}
 {% endblock meta %}
@@ -367,11 +367,11 @@
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     "name": "{{ awesome_list.name|escapejs }}",
-    "description": "{{ awesome_list.description|default:'Awesome-list repository collection indexed by Awesome.'|truncatechars:300|escapejs }}",
+    "description": "{{ awesome_list.description|default:'Awesome-list repository collection indexed by Browse Awesome.'|truncatechars:300|escapejs }}",
     "url": "{{ site_url }}{{ awesome_list.get_absolute_url }}",
     "isPartOf": {
       "@type": "WebSite",
-      "name": "Awesome",
+      "name": "Browse Awesome",
       "url": "{{ site_url }}/"
     }
   }

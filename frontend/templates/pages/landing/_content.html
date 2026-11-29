@@ -2,12 +2,7 @@
 <div class="pb-16">
     <header class="mx-auto max-w-4xl px-2 pb-12 pt-14 text-center sm:pt-20">
         <div class="inline-flex items-center gap-3 text-lg font-semibold text-gray-500 dark:text-gray-400">
-            <img src="{% static 'brand/awesome-repos-mark.svg' %}"
-                 alt=""
-                 width="34"
-                 height="34"
-                 class="size-8 shrink-0" />
-            <p>Awesome</p>
+            {% include "components/brand_logo.html" %}
         </div>
         <h1 class="mx-auto mt-8 max-w-[24ch] text-balance text-4xl font-semibold tracking-tight text-gray-950 dark:text-white sm:text-6xl">
             Find the repositories worth watching.

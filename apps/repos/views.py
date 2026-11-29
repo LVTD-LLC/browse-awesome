@@ -1009,7 +1009,7 @@ class UserStarredRepositorySearchView(LoginRequiredMixin, ListView):
         context["search_title"] = "Search your starred repositories."
         context["search_description"] = (
             "Filter the public repositories imported from your GitHub stars by the same "
-            "metadata used across Awesome."
+            "metadata used across Browse Awesome."
         )
         context["total_repositories_label"] = "Starred repos"
         context["total_lists_label"] = "Matching awesome lists"

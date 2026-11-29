@@ -1,7 +1,7 @@
 {% extends "base_landing.html" %}
 {% load humanize %}
 {% block meta %}
-    {% include "components/seo_meta.html" with title="Repository Development Updates · Awesome" description=updates_meta_description canonical_path=request.path %}
+    {% include "components/seo_meta.html" with title="Repository Development Updates · Browse Awesome" description=updates_meta_description canonical_path=request.path %}
 {% endblock meta %}
 {% block content %}
     <section class="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
@@ -11,7 +11,7 @@
                 <div>
                     <h1 class="text-4xl font-black tracking-tight text-gray-950 dark:text-white">Open-source development updates</h1>
                     <p class="mt-3 max-w-3xl text-base leading-7 text-gray-600 dark:text-gray-300">
-                        Follow generated weekly and monthly summaries for repositories tracked by Awesome. Each archive includes public RSS feeds and signed-in email subscriptions.
+                        Follow generated weekly and monthly summaries for repositories tracked by Browse Awesome. Each archive includes public RSS feeds and signed-in email subscriptions.
                     </p>
                 </div>
                 <a href="{% url 'repos:search' %}" class="app-button-secondary shrink-0">Find repositories</a>
@@ -98,7 +98,7 @@
     "url": "{{ site_url }}{% url 'repos:updates_index' %}",
     "isPartOf": {
       "@type": "WebSite",
-      "name": "Awesome",
+      "name": "Browse Awesome",
       "url": "{{ site_url }}/"
     }
   }

@@ -118,7 +118,7 @@ def _repository_history_badge_svg(
     )
     full_name = _truncate_text(repository.full_name, 34)
     awesome_list_count = _awesome_list_count(repository)
-    title = f"Awesome badge for {repository.full_name}"
+    title = f"Browse Awesome badge for {repository.full_name}"
     description = (
         f"{repository.full_name} has {_format_full_number(current_value)} {metric_label} "
         f"and appears in {awesome_list_count} awesome {_pluralize('list', awesome_list_count)}."
@@ -246,10 +246,10 @@ def _render_badge_svg(
             f'height="{BADGE_HEIGHT - 1}" rx="19.5" fill="none" stroke="{border}" />'
         ),
         f'  <g font-family="{FONT_FAMILY}">',
-        f'    <rect x="28" y="24" width="88" height="28" rx="14" fill="{accent_soft}" />',
+        f'    <rect x="28" y="24" width="138" height="28" rx="14" fill="{accent_soft}" />',
         (
-            '    <text x="72" y="43" text-anchor="middle" font-size="13" '
-            f'font-weight="700" fill="{accent_text}">Awesome</text>'
+            '    <text x="97" y="43" text-anchor="middle" font-size="13" '
+            f'font-weight="700" fill="{accent_text}">Browse Awesome</text>'
         ),
         (
             '    <text x="28" y="80" font-size="25" font-weight="800" '

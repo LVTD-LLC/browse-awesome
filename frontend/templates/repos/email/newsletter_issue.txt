@@ -6,5 +6,5 @@
 
 {{ issue.content_markdown }}
 
-Read on Awesome: {{ issue_url }}
+Read on Browse Awesome: {{ issue_url }}
 Unsubscribe: {{ unsubscribe_url }}

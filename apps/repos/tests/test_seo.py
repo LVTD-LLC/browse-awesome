@@ -27,7 +27,7 @@ def test_public_search_page_has_complete_seo_metadata(client):
 
     assert response.status_code == 200
     content = response_text(response)
-    assert "<title>Search Awesome Repositories · Awesome</title>" in content
+    assert "<title>Search Awesome Repositories · Browse Awesome</title>" in content
     assert (
         '<meta name="description" content="Search names, descriptions, topics, tags, and '
         'stacks, then tune results by ecosystem, freshness, health, and cross-list signal." />'
@@ -35,7 +35,10 @@ def test_public_search_page_has_complete_seo_metadata(client):
     )
     assert '<meta name="robots" content="index, follow" />' in content
     assert '<link rel="canonical" href="https://testserver/repos/" />' in content
-    assert '<meta property="og:title" content="Search Awesome Repositories · Awesome" />' in content
+    assert (
+        '<meta property="og:title" content="Search Awesome Repositories · Browse Awesome" />'
+        in content
+    )
     assert '<meta name="twitter:card" content="summary_large_image" />' in content
     assert '<meta name="keywords"' not in content
 
@@ -55,7 +58,7 @@ def test_repository_detail_has_page_specific_metadata_and_schema(client):
 
     assert response.status_code == 200
     content = response_text(response)
-    assert "<title>django/django · Awesome</title>" in content
+    assert "<title>django/django · Browse Awesome</title>" in content
     assert (
         '<meta name="description" content="The Web framework for perfectionists with deadlines." />'
         in content
@@ -70,7 +73,7 @@ def test_repository_detail_has_page_specific_metadata_and_schema(client):
     )
     assert (
         '<meta property="og:image:alt"\n'
-        '      content="django/django repository activity on Awesome" />' in content
+        '      content="django/django repository activity on Browse Awesome" />' in content
     )
     assert (
         '<meta name="twitter:image" '
@@ -133,7 +136,7 @@ def test_awesome_list_detail_has_page_specific_metadata_and_schema(client):
 
     assert response.status_code == 200
     content = response_text(response)
-    assert "<title>Awesome Django · Awesome</title>" in content
+    assert "<title>Awesome Django · Browse Awesome</title>" in content
     assert '<meta name="description" content="Curated Django packages and resources." />' in content
     assert '<link rel="canonical" href="https://testserver/lists/awesome-django/" />' in content
     assert '"@type": "CollectionPage"' in content
@@ -466,7 +469,7 @@ def test_repository_update_list_has_repository_specific_seo_description(client):
 
     assert response.status_code == 200
     content = response_text(response)
-    assert "<title>django/django updates · Awesome</title>" in content
+    assert "<title>django/django updates · Browse Awesome</title>" in content
     assert (
         '<meta name="description" content="django/django development updates with generated '
         'weekly and monthly commit summaries, RSS feeds, and email subscriptions." />' in content
@@ -504,7 +507,7 @@ def test_repository_update_detail_has_unique_seo_description(client):
 
     assert response.status_code == 200
     content = response_text(response)
-    assert "<title>Django weekly update · Awesome</title>" in content
+    assert "<title>Django weekly update · Browse Awesome</title>" in content
     assert (
         '<meta name="description" content="Read the django/django weekly development update '
         'for 2026-05-25 to 2026-05-31, summarizing 3 commits." />' in content

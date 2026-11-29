@@ -1,6 +1,6 @@
 ---
 version: alpha
-name: "Awesome"
+name: "Browse Awesome"
 description: "Default SaaS design system for Awesome. Replace these tokens and notes as the product identity matures."
 colors:
   primary: "#15803D"
@@ -212,6 +212,10 @@ This file is the project-level design source of truth for humans and AI coding a
 The default style is intentionally generic for a modern Django SaaS product: clean, trustworthy, accessible, and easy to customize after generation. Treat this as a starting point, not a permanent brand identity.
 
 When the product direction is clearer, update this file before making broad UI changes. Keep the tokens and prose aligned so different agents and tools produce consistent interfaces.
+
+## Brand identity
+
+The binoculars mark pairs a round lens with a four-point glint. Use the horizontal logo on wide surfaces and the square lime icon for small placements. Use the paper wordmark on dark surfaces. Brand artwork uses deep green (`#162D25`), paper (`#F5F1E5`), and lime (`#D5F36A`). The [media kit](docs/media-kit/README.md) includes the source artwork and social exports.
 
 ## Colors
 

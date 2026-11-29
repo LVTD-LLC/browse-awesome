@@ -513,3 +513,11 @@ def test_staff_api_auth_accepts_staff_and_superuser_profiles():
             objects.select_related.return_value.get.return_value = regular_profile
             response = auth_class().authenticate(HttpRequest(), api_key)
         assert response is None
+
+
+@pytest.mark.django_db
+def test_api_docs_use_the_site_brand(client):
+    response = client.get("/api/docs")
+    assert response.status_code == 200
+    assert b"<title>Browse Awesome API</title>" in response.content
+    assert b"brand/awesome-repos-mark.svg" in response.content
