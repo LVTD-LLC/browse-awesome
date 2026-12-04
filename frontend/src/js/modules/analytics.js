@@ -47,6 +47,7 @@
     ["repository_growth_guide", "repository_growth_guide"],
     ["filter_growth_guide", "filter_growth_guide"],
     ["empty_search_across_catalog", "empty_search_across_catalog"],
+    ["empty_split_language", "empty_split_language"],
     ["empty_keep_search", "empty_keep_search"],
     ["empty_reset_filters", "empty_reset_filters"],
     ["empty_browse_lists", "empty_browse_lists"],

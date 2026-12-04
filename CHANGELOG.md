@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-05
+
+- Offer a same-list retry when an empty keyword search ends in a language indexed in that collection.
+
 ## 2026-11-29
 
 - Rebuild discovery around full-width weekly rankings, curated list categories, and recently indexed repositories. Pause ad placements and new advertising purchases.

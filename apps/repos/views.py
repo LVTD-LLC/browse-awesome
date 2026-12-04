@@ -1431,6 +1431,26 @@ class AwesomeListDetailView(DetailView):
                     for value in values
                 ]
             )
+            params = context["params"]
+            words = params.get("q", "").split()
+            if len(words) > 1 and not params.get("language") and params.get("mode") != "semantic":
+                language = next(
+                    (
+                        item
+                        for item in context["languages"]
+                        if item.casefold() == words[-1].casefold()
+                    ),
+                    None,
+                )
+                if language:
+                    retry = params.copy()
+                    retry["q"] = " ".join(words[:-1])
+                    retry["language"] = language
+                    context["language_retry"] = {
+                        "language": language,
+                        "query": retry["q"],
+                        "url": f"{self.object.get_absolute_url()}?{retry.urlencode()}",
+                    }
             context["search_across_catalog_url"] = f"{reverse('repos:search')}?{refinements}"
         context["show_bookmark_discovery"] = (
             self.object.repo_full_name == "awesome-selfhosted/awesome-selfhosted"

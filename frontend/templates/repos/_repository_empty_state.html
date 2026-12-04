@@ -36,6 +36,13 @@
         </p>
     {% endif %}
     <div class="mt-5 flex flex-wrap gap-3">
+        {% if language_retry %}
+            <a href="{{ language_retry.url }}"
+               data-discovery-action="empty_split_language"
+               class="inline-flex min-h-11 items-center justify-center rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-900 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-100 dark:hover:bg-gray-800">
+                Try “{{ language_retry.query }}” in this list with the {{ language_retry.language }} filter
+            </a>
+        {% endif %}
         {% if search_across_catalog_url %}
             <a href="{{ search_across_catalog_url }}"
                data-discovery-action="empty_search_across_catalog"
