@@ -1,18 +1,20 @@
 ---
-title: "Open-source ElevenLabs alternatives: local TTS and voice cloning on GitHub (November 2026)"
-seo_title: Open-Source ElevenLabs Alternatives (November 2026)
+title: "Best open-source ElevenLabs alternatives (2026): local TTS and voice cloning"
+seo_title: Best Open-Source ElevenLabs Alternatives (2026) — Updated Monthly
 description: >-
-  Open-source ElevenLabs alternatives you can run locally in November 2026: voice
-  studios, text-to-speech and voice-cloning models, speech-to-text, voice agents and
-  music generation, with GitHub growth data and honest license and maintenance checks.
-meta_description: Open-source ElevenLabs alternatives for local TTS, voice cloning and speech to text, with November 2026 GitHub growth, licenses and which projects are retired.
+  Open-source ElevenLabs alternatives you can run locally: voice studios,
+  text-to-speech and voice-cloning models, speech-to-text, voice agents and music
+  generation, with GitHub growth data and honest license and maintenance checks.
+  Refreshed monthly from Browse Awesome snapshots.
+meta_description: Open-source ElevenLabs alternatives for local TTS, voice cloning and speech to text, with licenses and retired projects. Refreshed monthly.
+edition: November 2026
 published_at: 2026-12-06T16:00:00+03:00
-updated_at: 2026-12-06T16:00:00+03:00
+updated_at: 2026-12-06T18:00:00+03:00
 author: Browse Awesome Team
 author_type: Organization
 heading_anchors: true
 categories:
-  - Monthly reports
+  - Best of
   - Open-source AI
 tags:
   - Text to speech
@@ -65,9 +67,15 @@ faq:
       on an NVIDIA GPU. For a ready-made app, Meetily transcribes meetings on your device.
 ---
 
-**Short answer:** the open-source ElevenLabs alternative most people are installing right now is **VoiceStudio**, a fully local voice cloning, dubbing and dictation app that gained about 24,000 GitHub stars in November 2026. **Voicebox** has a similar feature set, with MIT-licensed source (its packaged apps ship under GPL-3.0). If you want a model rather than an app, **VoxCPM** and **Qwen3-TTS** are Apache-2.0 and both clone voices. Two projects still recommended in many lists need a warning: **Chatterbox is retired**, and **Microsoft removed the VibeVoice TTS code**.
+**Short answer:** the open-source ElevenLabs alternative most people are installing right now is **VoiceStudio**, a fully local voice cloning, dubbing and dictation app that gained about 24,000 GitHub stars in the latest edition (November 2026 data). **Voicebox** has a similar feature set, with MIT-licensed source (its packaged apps ship under GPL-3.0). If you want a model rather than an app, **VoxCPM** and **Qwen3-TTS** are Apache-2.0 and both clone voices. Two projects still recommended in many lists need a warning: **Chatterbox is retired**, and **Microsoft removed the VibeVoice TTS code**.
 
-Most "ElevenLabs alternative" lists repeat the same names without checking whether the projects are still maintained or what their licenses allow. We tracked GitHub growth for every voice project on [Awesome Opensource AI](/lists/awesome-opensource-ai/) during November 2026, then read each README, license and release page on December 6. Below are 12 projects for local TTS, voice cloning, speech to text, voice agents and music, grouped by job, with the caveats you'd want before shipping anything built on them.
+Most "ElevenLabs alternative" lists repeat the same names without checking whether the projects are still maintained or what their licenses allow. We tracked GitHub growth for every voice project on [Awesome Opensource AI](/lists/awesome-opensource-ai/) for the latest edition (November 2026 data), then read each README, license and release page on December 6. Below are 12 projects for local TTS, voice cloning, speech to text, voice agents and music, grouped by job, with the caveats you'd want before shipping anything built on them.
+
+## What changed in this edition
+
+- **First edition (November 2026 data).** This page replaces our monthly open-source AI tools report and is now refreshed every month at this URL. From the next update, this section lists new entries, repositories that dropped out and the biggest movers.
+- **Chatterbox is retired.** Resemble AI's README says it has been no longer maintained since August 2026, though GitHub doesn't mark it archived.
+- **VibeVoice's TTS code is gone.** Microsoft removed it in September 2025 after misuse; speech recognition is what remains active. ACE-Step 1.5 also moved to the ACE-Music organization.
 
 **Quick picks by job**
 
@@ -106,7 +114,7 @@ These are desktop apps that bundle several open models behind one interface, the
 
 **Best for:** creators who want voice cloning, dubbing, narration and dictation on their own hardware · **Language:** Python · **License:** AGPL-3.0 · **Latest release:** v0.5.8 (Nov 12, 2026)
 
-VoiceStudio's repo description calls it "the open-source, fully-local ElevenLabs alternative," and it grew from 96,980 to 120,990 stars in November, the biggest gain of any voice project we tracked. It clones a voice from a reference recording, designs a new voice from a text description, translates and dubs video, and handles dictation, transcription and audiobook or story narration. The default engine is k2-fsa/OmniVoice, and a Model Manager lets you download other engines only when you need them. It also exposes a local API, an MCP server, reusable recipes and watch folders, and runs on macOS (Apple Silicon), Windows, Linux, Docker, Android and iOS (preview). It also appears in our [trending AI tools roundup](/blog/trending-open-source-ai-tools-november-2026/).
+VoiceStudio's repo description calls it "the open-source, fully-local ElevenLabs alternative," and it grew from 96,980 to 120,990 stars in November, the biggest gain of any voice project we tracked. It clones a voice from a reference recording, designs a new voice from a text description, translates and dubs video, and handles dictation, transcription and audiobook or story narration. The default engine is k2-fsa/OmniVoice, and a Model Manager lets you download other engines only when you need them. It also exposes a local API, an MCP server, reusable recipes and watch folders, and runs on macOS (Apple Silicon), Windows, Linux, Docker, Android and iOS (preview). It also appears in our [best open-source AI tools](/best/open-source-ai-tools/) guide.
 
 **Install:** `curl -fsSL https://voicestudio.sh/install | sh` on macOS or Linux, `irm https://voicestudio.sh/install.ps1 | iex` on Windows, or `brew tap debpalash/tap && brew install --cask debpalash/tap/voicestudio`
 
@@ -130,7 +138,7 @@ If you're building your own product, you'll want a model and a Python API rather
 
 **Best for:** self-hosted, commercially usable TTS, voice design or voice cloning · **Language:** Python · **License:** Apache-2.0 · **Latest release:** 2.0.3 (May 11, 2026)
 
-VoxCPM is a tokenizer-free TTS model that generates continuous speech representations instead of discrete audio tokens. VoxCPM2 is a 2B model built on MiniCPM-4, trained on over 2 million hours of speech, with 30 languages plus several Chinese dialects and 48kHz output. It can design a voice from a text description, clone one from a short clip with optional style control, or do "ultimate cloning" from reference audio plus its transcript. It ships a Python API, CLI, Gradio demo, streaming output and SFT/LoRA fine-tuning, and serves an OpenAI-compatible `/v1/audio/speech` endpoint through Nano-vLLM-VoxCPM or vLLM-Omni. It gained 2,701 stars at a 30-day pace (+6.8%), the most of any model in this post.
+VoxCPM is a tokenizer-free TTS model that generates continuous speech representations instead of discrete audio tokens. VoxCPM2 is a 2B model built on MiniCPM-4, trained on over 2 million hours of speech, with 30 languages plus several Chinese dialects and 48kHz output. It can design a voice from a text description, clone one from a short clip with optional style control, or do "ultimate cloning" from reference audio plus its transcript. It ships a Python API, CLI, Gradio demo, streaming output and SFT/LoRA fine-tuning, and serves an OpenAI-compatible `/v1/audio/speech` endpoint through Nano-vLLM-VoxCPM or vLLM-Omni. It gained 2,701 stars at a 30-day pace (+6.8%), the most of any model on this page.
 
 **Install:** `pip install voxcpm`
 
@@ -202,7 +210,7 @@ Open-LLM-VTuber is a hands-free voice chat companion with a Live2D avatar, avail
 
 **Best for:** generating full songs with lyrics on your own GPU or Mac · **Language:** Python · **License:** MIT · **Latest release:** v0.1.8 (May 18, 2026)
 
-The repository has moved from the ace-step organization to [ACE-Music/ACE-Step-1.5](https://github.com/ACE-Music/ACE-Step-1.5), so use the new address. ACE-Step 1.5 pairs a language model "planner" that writes structure, lyrics and captions with a diffusion transformer that renders the audio. It makes songs from 10 seconds to 10 minutes in 50+ lyric languages, with controls for BPM, key and style, plus covers, section repainting, stem separation and LoRA training. It runs on CUDA, ROCm, Intel XPU, Apple MLX/MPS and CPU, and grew 8.2% in November (+1,121 stars at a 30-day pace), the fastest percentage growth of any model in this post.
+The repository has moved from the ace-step organization to [ACE-Music/ACE-Step-1.5](https://github.com/ACE-Music/ACE-Step-1.5), so use the new address. ACE-Step 1.5 pairs a language model "planner" that writes structure, lyrics and captions with a diffusion transformer that renders the audio. It makes songs from 10 seconds to 10 minutes in 50+ lyric languages, with controls for BPM, key and style, plus covers, section repainting, stem separation and LoRA training. It runs on CUDA, ROCm, Intel XPU, Apple MLX/MPS and CPU, and grew 8.2% in November (+1,121 stars at a 30-day pace), the fastest percentage growth of any model on this page.
 
 **Install:** `git clone https://github.com/ACE-Music/ACE-Step-1.5.git && cd ACE-Step-1.5 && uv sync && uv run acestep` (portable packages for Windows and macOS also offered)
 
@@ -240,11 +248,11 @@ Only clone a voice when you have the speaker's permission, and keep a record of 
 
 Browse Awesome stores periodic snapshots of every repository it indexes. For each repository we took the snapshot closest to November 1, 2026 and the one closest to December 1, 2026, kept pairs at least 18 days apart, and scaled star and commit changes to a 30-day pace. Windows ran between October 16 and December 5, so "per 30 days" figures aren't raw monthly counts.
 
-The pool is the 582 repositories with usable November snapshots on [Awesome Opensource AI](/lists/awesome-opensource-ai/), excluding forks, archived repositories, awesome lists, and repositories already covered in our [AI agent series](/blog/trending-open-source-ai-agents-november-2026/). We left out cactus-compute/cactus because its star and commit counts jumped when another repository was merged into it mid-month. Project details were read from each repository on December 6, 2026; benchmark and quality claims are the projects' own. Before adopting any of these, run through our [repository shortlisting checklist](/blog/how-to-shortlist-github-repositories/).
+The pool is the 582 repositories with usable November snapshots on [Awesome Opensource AI](/lists/awesome-opensource-ai/), excluding forks, archived repositories, awesome lists, and repositories already covered in our [AI agent guides](/best/open-source-ai-agents/). We left out cactus-compute/cactus because its star and commit counts jumped when another repository was merged into it mid-month. Project details were read from each repository on December 6, 2026; benchmark and quality claims are the projects' own. Before adopting any of these, run through our [repository shortlisting checklist](/blog/how-to-shortlist-github-repositories/). We repeat this every month and update the page in place.
 
-## More from the November 2026 open-source AI series
+## More open-source AI tool guides
 
-- [Trending open-source AI tools on GitHub](/blog/trending-open-source-ai-tools-november-2026/)
-- [Local LLM tools worth running in 2026](/blog/local-llm-tools-november-2026/)
-- [Underrated open-source AI tools under 10,000 stars](/blog/underrated-open-source-ai-tools-november-2026/)
-- [New open-source AI tools of 2026](/blog/new-open-source-ai-tools-november-2026/)
+- [Best open-source AI tools on GitHub](/best/open-source-ai-tools/)
+- [Best local LLM tools](/best/local-llm-tools/)
+- [Underrated open-source AI tools under 10,000 stars](/best/underrated-open-source-ai-tools/)
+- [New open-source AI tools of 2026](/best/new-open-source-ai-tools/)

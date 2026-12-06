@@ -1,18 +1,20 @@
 ---
-title: "Trending open-source AI tools on GitHub: November 2026"
-seo_title: Trending Open-Source AI Tools on GitHub (November 2026)
+title: "Best open-source AI tools on GitHub (2026)"
+seo_title: Best Open-Source AI Tools on GitHub (2026) — Updated Monthly
 description: >-
-  The open-source AI projects that gained the most GitHub stars in November
-  2026, from local voice cloning and HTML-to-video to a free LLM API router,
-  with what each one does, how to install it, and the caveats to check first.
-meta_description: The open-source AI tools that gained the most GitHub stars in November 2026, with install commands, licenses and honest caveats for each.
+  The open-source AI tools gaining the most GitHub stars, from local voice
+  cloning and HTML-to-video to a free LLM API router, with what each one does,
+  how to install it, and the caveats to check first. Refreshed monthly from
+  Browse Awesome snapshots.
+meta_description: The open-source AI tools gaining the most GitHub stars, with install commands, licenses and caveats. Refreshed monthly from Browse Awesome snapshots.
+edition: November 2026
 published_at: 2026-12-06T16:00:00+03:00
-updated_at: 2026-12-06T16:00:00+03:00
+updated_at: 2026-12-06T18:00:00+03:00
 author: Browse Awesome Team
 author_type: Organization
 heading_anchors: true
 categories:
-  - Monthly reports
+  - Best of
   - Open-source AI
 tags:
   - GitHub star growth
@@ -63,7 +65,7 @@ faq:
       your own GPU, Comfy-Org/ComfyUI is the node-based engine most people use.
   - question: What is the best open-source AI tool for local voice cloning?
     answer: >-
-      In our November data, debpalash/VoiceStudio was the fastest-growing local voice
+      In the November 2026 edition, debpalash/VoiceStudio was the fastest-growing local voice
       app: it does voice cloning, dubbing, dictation and narration on macOS, Windows,
       Linux and mobile. Its default OmniVoice weights are non-commercial, so check the
       model license before paid work, and only clone voices with the owner's
@@ -76,9 +78,15 @@ faq:
       Stars measure attention, not quality.
 ---
 
-**Short answer:** The open-source AI projects that gained the most GitHub stars in November 2026 were a reverse-engineering toolkit for coding agents (morluto/rea), a local voice cloning studio (debpalash/VoiceStudio), an HTML-to-video framework from HeyGen (heygen-com/hyperframes), and a router that pools free LLM API tiers (tashfeenahmed/freellmapi). Behind them: scraping and browser tools for agents, AI tutors and learning repos, and ComfyUI, still adding thousands of stars a month at almost 150,000.
+**Short answer:** In the latest edition (November 2026 data), the open-source AI projects gaining the most GitHub stars were a reverse-engineering toolkit for coding agents (morluto/rea), a local voice cloning studio (debpalash/VoiceStudio), an HTML-to-video framework from HeyGen (heygen-com/hyperframes), and a router that pools free LLM API tiers (tashfeenahmed/freellmapi). Behind them: scraping and browser tools for agents, AI tutors and learning repos, and ComfyUI, still adding thousands of stars a month at almost 150,000.
 
-This report covers the 582 open-source AI repositories on [Awesome Opensource AI](/lists/awesome-opensource-ai/) with usable November snapshots. For each project you get what it does, who it's for, how to install it, and what to check before you adopt it. We read every README and release page on December 6, 2026; growth numbers come from our own repository snapshots.
+This page covers the 582 open-source AI repositories on [Awesome Opensource AI](/lists/awesome-opensource-ai/) with usable November snapshots. For each project you get what it does, who it's for, how to install it, and what to check before you adopt it. We read every README and release page on December 6, 2026; growth numbers come from our own repository snapshots.
+
+## What changed in this edition
+
+- **First edition (November 2026 data).** This page replaces our monthly open-source AI tools report and is now refreshed every month at this URL. From the next update, this section lists new entries, repositories that dropped out and the biggest movers.
+- **Claude Code skill packs are left out.** Four big gainers (Nutlope/hallmark, mvanhorn/last30days-skill, Panniantong/Agent-Reach and JuliusBrussee/caveman) are coding-agent add-ons, so they live in our [best open-source AI agents](/best/open-source-ai-agents/) guide instead.
+- **Three high-growth repos were excluded.** tt-a1i/archify for affiliate links to API resellers, p-e-w/heretic because it was archived on November 28, 2026, and cactus-compute/cactus because a mid-month repository merge inflated its counts.
 
 **Quick picks by job**
 
@@ -93,7 +101,7 @@ This report covers the 582 open-source AI repositories on [Awesome Opensource AI
 - **Generate images and video with local models:** [Comfy-Org/ComfyUI](#comfy-orgcomfyui-the-node-graph-engine-for-local-image-and-video-generation)
 - **Self-hosted AI code review on pull requests:** [The-PR-Agent/pr-agent](#the-pr-agentpr-agent-self-hosted-ai-pull-request-review)
 
-## The open-source AI repos that gained the most stars
+## Rising this month: the open-source AI repos that gained the most stars
 
 | # | Repository | Stars (end) | Gained per 30 days | Growth |
 | --- | --- | --- | --- | --- |
@@ -124,7 +132,7 @@ Absolute gains favor big repositories. Dividing by the starting count shows whic
 | 5 | [HKUDS/DeepTutor](https://github.com/HKUDS/DeepTutor) | 52,966 → 64,609 | 22.0% |
 | 6 | [The-PR-Agent/pr-agent](https://github.com/The-PR-Agent/pr-agent) | 13,851 → 16,782 | 21.2% |
 
-**Where are the Claude Code skills?** Four of the month's biggest gainers on this list were Claude Code and coding-agent skill packs: Nutlope/hallmark (+19,698 per 30 days), mvanhorn/last30days-skill (+12,197), Panniantong/Agent-Reach (+8,983) and JuliusBrussee/caveman (+7,475). We left them out to keep this report about AI tools rather than add-ons for coding agents. Our [trending AI agent repos report](/blog/trending-open-source-ai-agents-november-2026/) covers that space: skills, memory plugins and harnesses.
+**Where are the Claude Code skills?** Four of the month's biggest gainers on this list were Claude Code and coding-agent skill packs: Nutlope/hallmark (+19,698 per 30 days), mvanhorn/last30days-skill (+12,197), Panniantong/Agent-Reach (+8,983) and JuliusBrussee/caveman (+7,475). We left them out to keep this page about AI tools rather than add-ons for coding agents. Our [best open-source AI agents guide](/best/open-source-ai-agents/) covers that space: skills, memory plugins and harnesses.
 
 **What we left out.** tt-a1i/archify (+9,689 per 30 days) would have ranked eighth, but its README is full of affiliate links to discounted Claude and OpenAI API resellers. p-e-w/heretic (+5,863) was archived by its author on November 28, 2026.
 
@@ -134,7 +142,7 @@ Absolute gains favor big repositories. Dividing by the starting count shows whic
 
 **Best for:** developers and security researchers who want a coding agent to inspect binaries, apps or websites and explain how features work · **Language:** TypeScript · **License:** MIT · **Latest release:** rea-agents-7.0.0 (Nov 30, 2026)
 
-REA connects a coding agent to reverse-engineering tools over MCP, and offers the same steps as a CLI. It can inspect native binaries (through Hopper, Ghidra, IDA or Kuna), JavaScript and Electron apps, .NET assemblies, Android apps, firmware, websites and recorded network activity. Each conclusion comes back with its evidence and stated unknowns, and analysis runs locally. It added +69,103 stars at a 30-day pace, the largest gain in this report, and the repository lists 488 contributors and 4,378 closed issues.
+REA connects a coding agent to reverse-engineering tools over MCP, and offers the same steps as a CLI. It can inspect native binaries (through Hopper, Ghidra, IDA or Kuna), JavaScript and Electron apps, .NET assemblies, Android apps, firmware, websites and recorded network activity. Each conclusion comes back with its evidence and stated unknowns, and analysis runs locally. It added +69,103 stars at a 30-day pace, the largest gain on this page, and the repository lists 488 contributors and 4,378 closed issues.
 
 **Install:** `npx rea-agents setup`
 
@@ -144,7 +152,7 @@ REA connects a coding agent to reverse-engineering tools over MCP, and offers th
 
 **Best for:** creators who want voice cloning, video dubbing, narration and dictation on their own hardware · **Language:** Python · **License:** AGPL-3.0 · **Latest release:** v0.5.8 (Nov 12, 2026)
 
-VoiceStudio is a desktop and mobile app that clones a voice from a reference recording, designs a voice from a text description, translates and dubs video, transcribes, and narrates audiobooks. The default engine is k2-fsa/OmniVoice, and a Model Manager downloads only the engines you pick. It also exposes a local API, an MCP server and watch folders. It gained +24,009 stars per 30 days and has 179 contributors. We compare it with other local TTS projects in our [open-source ElevenLabs alternatives guide](/blog/open-source-elevenlabs-alternatives-november-2026/).
+VoiceStudio is a desktop and mobile app that clones a voice from a reference recording, designs a voice from a text description, translates and dubs video, transcribes, and narrates audiobooks. The default engine is k2-fsa/OmniVoice, and a Model Manager downloads only the engines you pick. It also exposes a local API, an MCP server and watch folders. It gained +24,009 stars per 30 days and has 179 contributors. We compare it with other local TTS projects in our [open-source ElevenLabs alternatives guide](/best/open-source-elevenlabs-alternatives/).
 
 **Install:** `curl -fsSL https://voicestudio.sh/install | sh` on macOS and Linux; on Windows, `irm https://voicestudio.sh/install.ps1 | iex`
 
@@ -164,7 +172,7 @@ HyperFrames renders HTML, CSS, JavaScript, media and seekable animations (GSAP, 
 
 **Best for:** individual developers who want to pool many providers' free tiers behind one OpenAI-compatible API · **Language:** TypeScript · **License:** MIT · **Latest release:** v0.16.66 (Dec 5, 2026)
 
-If you're looking for a free LLM API, this is the project most people starred in November. FreeLLMAPI is a self-hosted router: you add your own provider keys (stored AES-256-GCM encrypted in SQLite), and it picks a model per request, fails over on rate limits or errors, and tracks per-key usage to stay under each free cap. Beyond chat completions it serves embeddings, images, speech and transcription, plus Anthropic Messages, Gemini and Ollama-style APIs so Claude Code, Codex CLI and Gemini CLI can point at it. It had the highest percentage growth here, 34.3% per 30 days, and 155 contributors.
+If you're looking for a free LLM API, this is the project most people starred in the November 2026 data. FreeLLMAPI is a self-hosted router: you add your own provider keys (stored AES-256-GCM encrypted in SQLite), and it picks a model per request, fails over on rate limits or errors, and tracks per-key usage to stay under each free cap. Beyond chat completions it serves embeddings, images, speech and transcription, plus Anthropic Messages, Gemini and Ollama-style APIs so Claude Code, Codex CLI and Gemini CLI can point at it. It had the highest percentage growth here, 34.3% per 30 days, and 155 contributors.
 
 **Install:** `curl -fsSL https://freellmapi.co/install.sh | bash` (sets up a Docker container), then open `http://localhost:3001` and add provider keys.
 
@@ -262,24 +270,25 @@ PR-Agent posts LLM reviews as PR comments. Commands like `/describe`, `/review` 
 
 ## Takeaways
 
-- **Local voice is the breakout category.** VoiceStudio added +24,009 stars at a 30-day pace, more than any project except rea. Read the model licenses: the app is AGPL, but its default voice weights are non-commercial. More options are in our [ElevenLabs alternatives guide](/blog/open-source-elevenlabs-alternatives-november-2026/).
+- **Local voice is the breakout category.** VoiceStudio added +24,009 stars at a 30-day pace, more than any project except rea. Read the model licenses: the app is AGPL, but its default voice weights are non-commercial. More options are in our [ElevenLabs alternatives guide](/best/open-source-elevenlabs-alternatives/).
 - **AI video is being built as code.** HyperFrames (+16,860) treats video as HTML that coding agents can write, while ComfyUI keeps growing as the engine for open video models like Wan and HunyuanVideo.
-- **Developers want free model access.** freellmapi had the highest percentage growth of the 13 (34.3%). Pooling free tiers is useful for experiments, but the project itself warns against production use. If you want to avoid API limits entirely, see our [local LLM tools roundup](/blog/local-llm-tools-november-2026/).
+- **Developers want free model access.** freellmapi had the highest percentage growth of the 13 (34.3%). Pooling free tiers is useful for experiments, but the project itself warns against production use. If you want to avoid API limits entirely, see our [local LLM tools roundup](/best/local-llm-tools/).
 - **Learning repos are a large share of attention.** ai-engineering-from-scratch, minimind and DeepTutor together added more than 25,000 stars per 30 days. Several of the newest high-growth repos here (rea, VoiceStudio, freellmapi) passed 60,000 stars within eight months of creation, so check contributors, issues and releases as well as stars.
 
 ## How we measured this
 
 Browse Awesome stores periodic snapshots of every repository it indexes. For each repository we took the snapshot closest to November 1, 2026 and the one closest to December 1, 2026, kept pairs at least 18 days apart, and scaled the change to a 30-day pace. Windows ran between October 16 and December 5, so every "per 30 days" figure is a pace, not a raw count. Star counts in the tables are from the end of each window.
 
-The pool is the 582 repositories with usable November snapshots on [Awesome Opensource AI](/lists/awesome-opensource-ai/), excluding forks, archived repositories, awesome lists, and repositories already covered in our [AI agent series](/blog/trending-open-source-ai-agents-november-2026/). We left out cactus-compute/cactus because its star and commit counts jumped when another repository was merged into it mid-month. Project details, licenses, releases, contributor and closed-issue counts were read from each repository on December 6, 2026. Benchmark claims are the projects' own.
+The pool is the 582 repositories with usable November snapshots on [Awesome Opensource AI](/lists/awesome-opensource-ai/), excluding forks, archived repositories, awesome lists, and repositories already covered in our [AI agent guides](/best/open-source-ai-agents/). We left out cactus-compute/cactus because its star and commit counts jumped when another repository was merged into it mid-month. Project details, licenses, releases, contributor and closed-issue counts were read from each repository on December 6, 2026. Benchmark claims are the projects' own. We repeat this every month and update the page in place.
 
 Stars measure attention, not quality. Before you adopt anything, run through our [repository shortlisting checklist](/blog/how-to-shortlist-github-repositories/).
 
-## More from the November 2026 open-source AI series
+## More open-source AI tool guides
 
-- [Local LLM tools worth running in 2026](/blog/local-llm-tools-november-2026/)
-- [Open-source ElevenLabs alternatives and local TTS](/blog/open-source-elevenlabs-alternatives-november-2026/)
-- [Underrated open-source AI tools under 10,000 stars](/blog/underrated-open-source-ai-tools-november-2026/)
-- [New open-source AI tools of 2026](/blog/new-open-source-ai-tools-november-2026/)
+- [Best local LLM tools](/best/local-llm-tools/)
+- [Best open-source ElevenLabs alternatives and local TTS](/best/open-source-elevenlabs-alternatives/)
+- [Underrated open-source AI tools under 10,000 stars](/best/underrated-open-source-ai-tools/)
+- [New open-source AI tools of 2026](/best/new-open-source-ai-tools/)
+- [Best open-source AI agents on GitHub](/best/open-source-ai-agents/)
 
 Browse the full catalog on [Awesome Opensource AI](/lists/awesome-opensource-ai/), or sort any list by star growth in [repository search](/repos/).

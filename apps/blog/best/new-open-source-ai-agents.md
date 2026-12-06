@@ -1,18 +1,19 @@
 ---
-title: "New AI agent repos of 2026 that are already growing: November update"
-seo_title: New Open-Source AI Agent Repos of 2026 (Nov Update)
+title: "New open-source AI agents of 2026"
+seo_title: New Open-Source AI Agents of 2026 — Updated Monthly
 description: >-
-  Open-source AI agent repositories created between May and July 2026 that were
-  still gaining stars or shipping heavily in November, with what each one does,
-  how to try it, and the license and maturity caveats to check.
-meta_description: New open-source AI agent tools created in mid-2026 that kept growing in November, including agent harnesses, agent search and connector gateways.
+  Open-source AI agent repositories created in 2026 that are still gaining stars
+  or shipping heavily, with what each one does, how to try it, and the license
+  and maturity caveats to check. Refreshed monthly from Browse Awesome snapshots.
+meta_description: New open-source AI agent tools of 2026 that keep growing, including agent harnesses, agent search and connector gateways. Refreshed monthly.
+edition: November 2026
 published_at: 2026-12-06T11:00:00+03:00
-updated_at: 2026-12-06T15:00:00+03:00
+updated_at: 2026-12-06T18:00:00+03:00
 author: Browse Awesome Team
 author_type: Organization
 heading_anchors: true
 categories:
-  - Monthly reports
+  - Best of
   - AI agents
 tags:
   - New repositories
@@ -38,7 +39,7 @@ faq:
   - question: What new open-source AI agent tools launched in 2026?
     answer: >-
       Among repositories created between May and July 2026 on the agent lists Browse Awesome
-      tracks, the ones still growing in November were xerj-org/xerj (a local search engine and
+      tracks, the ones still growing in the November 2026 edition were xerj-org/xerj (a local search engine and
       MCP server for agents), openai/codex-security, EverMind-AI/Raven, langchain-ai/openwiki,
       kirodotdev/KiroCrew, busabase/busabase, truefoundry/trueforge, oomol-lab/open-connector
       and strukto-ai/mirage.
@@ -46,7 +47,7 @@ faq:
     answer: >-
       A harness is the runtime that turns a model into a working agent: the tool loop, MCP tools,
       skills, sandboxing, approvals and context management. truefoundry/trueforge and
-      EverMind-AI/Raven are two new open-source harnesses in this report; Raven also orchestrates
+      EverMind-AI/Raven are two new open-source harnesses on this page; Raven also orchestrates
       other coding agents.
   - question: How do I let an AI agent use Gmail, Slack or GitHub without giving it my credentials?
     answer: >-
@@ -56,9 +57,15 @@ faq:
       service.
 ---
 
-**Short answer:** the breakout new AI agent repository of 2026 is [xerj](#xerj-orgxerj-a-local-search-engine-for-coding-agents), a local search engine and MCP server for coding agents created on June 30 that passed 23,000 stars by December 1. Most of the other newcomers still growing in November are **infrastructure for agents**: harnesses, connector gateways, documentation generators, and a virtual terminal.
+**Short answer:** the breakout new AI agent repository of 2026 is [xerj](#xerj-orgxerj-a-local-search-engine-for-coding-agents), a local search engine and MCP server for coding agents created on June 30 that passed 23,000 stars by December 1. In the latest edition (November 2026 data), most of the other newcomers still growing are **infrastructure for agents**: harnesses, connector gateways, documentation generators, and a virtual terminal.
 
-Most repositories created in a given month don't survive the next one. Every project here was created between May and July 2026, and each was still gaining at least 100 stars or shipping at least 200 commits per 30 days by November. We read each README, license and release page to explain what they do and what to check before using them. This is part of the [November 2026 AI agent series](/blog/trending-open-source-ai-agents-november-2026/).
+Most repositories created in a given month don't survive the next one. Every project here was created between May and July 2026, and each was still gaining at least 100 stars or shipping at least 200 commits per 30 days in the latest window (November 2026 data). We read each README, license and release page to explain what they do and what to check before using them. This is part of our [best open-source AI agents](/best/open-source-ai-agents/) guides.
+
+## What changed in this edition
+
+- **First edition (November 2026 data).** This page replaces our monthly open-source AI agents report and is now refreshed every month at this URL. From the next update, this section lists new entries, repositories that dropped out and the biggest movers.
+- **Left out:** Human-Agent-Society/reef, the only tracked agent repository created in August or later to clear our activity bar, isn't ranked because its star count fell from 7,746 to 7,563.
+- **License check:** oomol-lab/open-connector releases after v1.9.4 use a modified Apache-2.0 license that requires a commercial agreement for hosted connector services, and xerj's Query-1 model ships only in proprietary release binaries.
 
 | Repository | Created | Stars (end) | Gained per 30 days |
 | --- | --- | --- | --- |
@@ -128,7 +135,7 @@ TrueForge runs the agent loop for you: model calls, MCP tools, skills, sandboxin
 
 ### kirodotdev/KiroCrew: a persistent, self-improving workspace
 
-KiroCrew, created July 16 by the Kiro team, recorded more than 8,000 commits at a 30-day pace, more than any other newcomer, which likely reflects automated activity. It keeps sessions, memory, schedules and checkpoints across restarts. See its full write-up in our [development activity report](/blog/open-source-ai-coding-agents-november-2026/).
+KiroCrew, created July 16 by the Kiro team, recorded more than 8,000 commits at a 30-day pace, more than any other newcomer, which likely reflects automated activity. It keeps sessions, memory, schedules and checkpoints across restarts. See its full write-up in our [development activity ranking](/best/open-source-ai-coding-agents/).
 
 ## Infrastructure for agents
 
@@ -144,7 +151,7 @@ An open-source alternative to Composio and Pipedream. The gateway stores API key
 
 ### strukto-ai/mirage and busabase/busabase
 
-[strukto-ai/mirage](https://github.com/strukto-ai/mirage), created May 6, is a virtual terminal that mounts S3, Slack, Gmail, GitHub and other services as one filesystem for agents, with a policy engine on every command. It recorded about 2,000 commits at a 30-day pace; full details are in the [development activity report](/blog/open-source-ai-coding-agents-november-2026/). [busabase/busabase](https://github.com/busabase/busabase), created June 23, gives agents and people a shared database where every agent write is a reviewable change request; see the [hidden gems roundup](/blog/underrated-open-source-ai-agents-november-2026/).
+[strukto-ai/mirage](https://github.com/strukto-ai/mirage), created May 6, is a virtual terminal that mounts S3, Slack, Gmail, GitHub and other services as one filesystem for agents, with a policy engine on every command. It recorded about 2,000 commits at a 30-day pace; full details are in the [development activity ranking](/best/open-source-ai-coding-agents/). [busabase/busabase](https://github.com/busabase/busabase), created June 23, gives agents and people a shared database where every agent write is a reviewable change request; see the [hidden gems roundup](/best/underrated-open-source-ai-agents/).
 
 ## One that didn't make the table
 
@@ -154,10 +161,10 @@ Only one tracked agent repository created in August or later cleared our activit
 
 Browse Awesome stores periodic snapshots of every repository it indexes. For each repository we took the snapshot closest to November 1, 2026 and the one closest to December 1, 2026, kept pairs at least 18 days apart, and compared star and commit counts. Most windows ran November 1 to December 1; others ran as early as October 18 or as late as December 3, so every "per 30 days" figure scales the observed change to a 30-day pace.
 
-"Created" is the repository creation date GitHub reports; a repository can be created long before its first public release. The pool is the 378 repositories with usable November snapshots from [Awesome Agent Harness](/lists/awesome-agent-harness/), [Awesome Harness Engineering](/lists/awesome-harness-engineering/), [Awesome CLI Coding Agents](/lists/awesome-cli-coding-agents/), [Awesome Agents](/lists/awesome-agents/) and [Awesome Claws](/lists/awesome-claws/), excluding forks, archived repositories and awesome lists. Project details were read from each repository on December 6, 2026; benchmark figures are the projects' own claims.
+"Created" is the repository creation date GitHub reports; a repository can be created long before its first public release. The pool is the 378 repositories with usable November snapshots from [Awesome Agent Harness](/lists/awesome-agent-harness/), [Awesome Harness Engineering](/lists/awesome-harness-engineering/), [Awesome CLI Coding Agents](/lists/awesome-cli-coding-agents/), [Awesome Agents](/lists/awesome-agents/) and [Awesome Claws](/lists/awesome-claws/), excluding forks, archived repositories and awesome lists. Project details were read from each repository on December 6, 2026; benchmark figures are the projects' own claims. We repeat this every month and update the page in place.
 
-## More from the November 2026 AI agent series
+## More open-source AI agent guides
 
-- [Trending AI agent repos on GitHub](/blog/trending-open-source-ai-agents-november-2026/)
-- [Most actively developed open-source AI agents](/blog/open-source-ai-coding-agents-november-2026/)
-- [Underrated open-source AI agent tools under 2,500 stars](/blog/underrated-open-source-ai-agents-november-2026/)
+- [Best open-source AI agents on GitHub](/best/open-source-ai-agents/)
+- [Most actively developed open-source AI agents](/best/open-source-ai-coding-agents/)
+- [Underrated open-source AI agent tools under 2,500 stars](/best/underrated-open-source-ai-agents/)

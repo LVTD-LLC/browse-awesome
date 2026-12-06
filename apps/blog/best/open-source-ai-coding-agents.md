@@ -1,18 +1,20 @@
 ---
-title: "The most actively developed open-source AI agents: November 2026"
-seo_title: Most Active Open-Source AI Agents on GitHub (Nov 2026)
+title: "Best open-source AI coding agents (2026): the most actively developed"
+seo_title: Best Open-Source AI Coding Agents (2026) — Updated Monthly
 description: >-
-  The open-source AI agent and coding agent repositories that shipped the most
-  commits in November 2026, what each one does, how to install it, and which
-  ones work as open-source alternatives to Claude Code.
-meta_description: The open-source AI agents with the most commits in November 2026, which ones work as Claude Code alternatives, and what to check before you adopt one.
+  The open-source AI agent and coding agent repositories shipping the most
+  commits, what each one does, how to install it, and which ones work as
+  open-source alternatives to Claude Code. Refreshed monthly from Browse Awesome
+  snapshots.
+meta_description: The open-source AI coding agents with the most commits, which ones work as Claude Code alternatives, and what to check first. Refreshed monthly.
+edition: November 2026
 published_at: 2026-12-06T11:00:00+03:00
-updated_at: 2026-12-06T15:00:00+03:00
+updated_at: 2026-12-06T18:00:00+03:00
 author: Browse Awesome Team
 author_type: Organization
 heading_anchors: true
 categories:
-  - Monthly reports
+  - Best of
   - AI agents
 tags:
   - Repository activity
@@ -48,9 +50,9 @@ faq:
       (MIT, works with OpenAI, Anthropic, Google and other providers). NousResearch/hermes-agent
       is a self-hosted agent you can reach from chat apps, tinyhumansai/openhuman is a
       lightweight Rust harness, and Muvon/octomind is a single-binary agent built for CI.
-  - question: Which open-source AI agent had the most commits in November 2026?
+  - question: Which open-source AI agents have the most commits right now?
     answer: >-
-      NousResearch/hermes-agent recorded about 18,000 commits at a 30-day pace, followed by
+      In the November 2026 edition, NousResearch/hermes-agent recorded about 18,000 commits at a 30-day pace, followed by
       openclaw/openclaw at about 11,500 and kirodotdev/KiroCrew at about 8,400. Counts this high
       usually include automated or agent-generated commits.
   - question: Are high commit counts a sign of a healthy project?
@@ -60,24 +62,30 @@ faq:
       releases, and test the project on a small real task before relying on it.
   - question: How do I reduce Claude Code's context window and token usage?
     answer: >-
-      Two projects in this report target that directly. mksglu/context-mode keeps large tool output
+      Two projects on this page target that directly. mksglu/context-mode keeps large tool output
       in a local SQLite index and returns only what the agent asks for, and
       tirth8205/code-review-graph serves a graph of the code a change can affect so the agent
       reads only relevant files. Both quote their own token savings in their READMEs.
 ---
 
-**Short answer:** In November 2026, the busiest open-source AI agents on GitHub were self-hosted, always-on agents: [Hermes Agent](#1-nousresearchhermes-agent-a-self-hosted-agent-that-writes-its-own-skills), [OpenClaw](#2-openclawopenclaw-a-personal-assistant-you-reach-from-chat-apps) and [Kiro Crew](#3-kirodotdevkirocrew-a-persistent-workspace-for-unattended-work). Several of the most active codebases had fewer than 6,000 stars, so commit activity surfaces projects that star rankings miss.
+**Short answer:** The busiest open-source AI agents on GitHub are self-hosted, always-on agents. In the latest edition (November 2026 data), the leaders were [Hermes Agent](#1-nousresearchhermes-agent-a-self-hosted-agent-that-writes-its-own-skills), [OpenClaw](#2-openclawopenclaw-a-personal-assistant-you-reach-from-chat-apps) and [Kiro Crew](#3-kirodotdevkirocrew-a-persistent-workspace-for-unattended-work). Several of the most active codebases had fewer than 6,000 stars, so commit activity surfaces projects that star rankings miss.
 
-Stars tell you where attention went. Commits tell you where work happened. This post ranks the 378 agent repositories Browse Awesome tracks by commits added in November, then explains what each project is, who it's for, and what to check before you adopt it. The [star growth report](/blog/trending-open-source-ai-agents-november-2026/) covers the attention side.
+Stars tell you where attention went. Commits tell you where work happened. This page ranks the 378 agent repositories Browse Awesome tracks by commits added over the latest monthly window, then explains what each project is, who it's for, and what to check before you adopt it. The [star growth ranking](/best/open-source-ai-agents/) covers the attention side.
+
+## What changed in this edition
+
+- **First edition (November 2026 data).** This page replaces our monthly open-source AI agents report and is now refreshed every month at this URL. From the next update, this section lists new entries, repositories that dropped out and the biggest movers.
+- **High commit counts aren't all human work.** kirodotdev/KiroCrew's commit history roughly doubled in five weeks, and razzant/ouroboros commits to its own code; both likely include automated activity.
+- **License check:** mksglu/context-mode uses the Elastic License 2.0 (source-available, not OSI open source), tinyhumansai/openhuman is GPL-3.0, and Agenta-AI/agenta's `ee/` directory isn't MIT.
 
 ## Looking for an open-source alternative to Claude Code?
 
-Several projects below, plus one from our hidden gems post, are coding agents or agent harnesses you can run with your own model keys:
+Several projects below, plus one from our hidden gems guide, are coding agents or agent harnesses you can run with your own model keys:
 
 - **[earendil-works/pi](#8-earendil-workspi-a-minimal-hackable-coding-agent-and-sdk):** a minimal terminal coding agent and the TypeScript SDK it's built from. Closest to a drop-in harness you can extend.
 - **[NousResearch/hermes-agent](#1-nousresearchhermes-agent-a-self-hosted-agent-that-writes-its-own-skills):** a self-hosted agent with persistent memory that you can reach from Telegram, Slack or a terminal.
 - **[tinyhumansai/openhuman](#7-tinyhumansaiopenhuman-a-lightweight-agent-harness-in-rust):** a Rust harness and desktop assistant built to run many agents on little hardware.
-- **[Muvon/octomind](/blog/underrated-open-source-ai-agents-november-2026/):** a single-binary, model-agnostic coding agent designed to run unattended in CI.
+- **[Muvon/octomind](/best/underrated-open-source-ai-agents/):** a single-binary, model-agnostic coding agent designed to run unattended in CI.
 
 None of them is a feature-for-feature copy of Claude Code. Pi deliberately leaves out sub-agents and plan mode, for example. Pick based on where you want the agent to run and how much you want to customize it.
 
@@ -148,7 +156,7 @@ A self-hostable workspace where a team builds agents by chatting with them, shar
 
 ### 6. paperclipai/paperclip
 
-Paperclip, a dashboard for running many agents like a company, is one of the few projects near the top of both rankings: about 9,000 stars and 2,600 commits at a 30-day pace. See its full write-up in the [star growth report](/blog/trending-open-source-ai-agents-november-2026/).
+Paperclip, a dashboard for running many agents like a company, is one of the few projects near the top of both rankings: about 9,000 stars and 2,600 commits at a 30-day pace. See its full write-up in the [star growth ranking](/best/open-source-ai-agents/).
 
 ### 7. tinyhumansai/openhuman: a lightweight agent harness in Rust
 
@@ -164,7 +172,7 @@ OpenHuman is an agent harness compiled into a single Rust process, available as 
 
 **Best for:** developers who want a coding agent they can read, extend and embed · **Language:** TypeScript · **License:** MIT · **Latest release:** v1.8.0 (Dec 3, 2026)
 
-Pi is a small terminal coding agent plus the libraries it's built from: a unified API across OpenAI, Anthropic, Google and other providers, an agent runtime, a durable conversation runtime, and a terminal UI library. You run it interactively, in JSON mode, over RPC or through the SDK, and extend it with packages of skills, prompts and extensions. Other projects in this series, including OpenClaw, Scion and Paperclip, support it as a backend.
+Pi is a small terminal coding agent plus the libraries it's built from: a unified API across OpenAI, Anthropic, Google and other providers, an agent runtime, a durable conversation runtime, and a terminal UI library. You run it interactively, in JSON mode, over RPC or through the SDK, and extend it with packages of skills, prompts and extensions. Other projects in these guides, including OpenClaw, Scion and Paperclip, support it as a backend.
 
 **Install:** `curl -fsSL https://pi.dev/install.sh | sh` or `npm install -g --ignore-scripts @earendil-works/pi-coding-agent`, then run `pi`
 
@@ -239,10 +247,10 @@ OpenAdapt wraps computer-use agents with checks: it verifies the target record b
 
 Browse Awesome stores periodic snapshots of every repository it indexes. For each repository we took the snapshot closest to November 1, 2026 and the one closest to December 1, 2026, kept pairs at least 18 days apart, and compared star and commit counts. Most windows ran November 1 to December 1; others ran as early as October 18 or as late as December 3, so every "per 30 days" figure scales the observed change to a 30-day pace.
 
-Commit counts are the commits on each repository's default branch, read from the GitHub API at capture time. They can include merges, generated commits and automated releases. The pool is the 378 repositories with usable November snapshots from [Awesome Agent Harness](/lists/awesome-agent-harness/), [Awesome Harness Engineering](/lists/awesome-harness-engineering/), [Awesome CLI Coding Agents](/lists/awesome-cli-coding-agents/), [Awesome Agents](/lists/awesome-agents/) and [Awesome Claws](/lists/awesome-claws/), excluding forks, archived repositories and awesome lists. Project details were read from each repository on December 6, 2026; benchmark figures are the projects' own claims.
+Commit counts are the commits on each repository's default branch, read from the GitHub API at capture time. They can include merges, generated commits and automated releases. The pool is the 378 repositories with usable November snapshots from [Awesome Agent Harness](/lists/awesome-agent-harness/), [Awesome Harness Engineering](/lists/awesome-harness-engineering/), [Awesome CLI Coding Agents](/lists/awesome-cli-coding-agents/), [Awesome Agents](/lists/awesome-agents/) and [Awesome Claws](/lists/awesome-claws/), excluding forks, archived repositories and awesome lists. Project details were read from each repository on December 6, 2026; benchmark figures are the projects' own claims. We repeat this every month and update the page in place.
 
-## More from the November 2026 AI agent series
+## More open-source AI agent guides
 
-- [Trending AI agent repos on GitHub](/blog/trending-open-source-ai-agents-november-2026/): the biggest star gainers, including the top Claude Code skills
-- [Underrated open-source AI agent tools under 2,500 stars](/blog/underrated-open-source-ai-agents-november-2026/)
-- [New AI agent repos of 2026 that are already growing](/blog/new-open-source-ai-agents-november-2026/)
+- [Best open-source AI agents on GitHub](/best/open-source-ai-agents/): the biggest star gainers, including the top Claude Code skills
+- [Underrated open-source AI agent tools under 2,500 stars](/best/underrated-open-source-ai-agents/)
+- [New AI agent repos of 2026 that are already growing](/best/new-open-source-ai-agents/)

@@ -66,6 +66,7 @@ urlpatterns += [
     path("uses", TemplateView.as_view(template_name="pages/uses.html"), name="uses"),
     path("api/", include("apps.api.urls")),
     path("blog/", include("apps.blog.urls")),
+    path("best/", include("apps.blog.best_urls")),
     path("favicon.ico", favicon, name="favicon"),
     path("robots.txt", robots_txt, name="robots_txt"),
     path("indexnow-key.txt", indexnow_key, name="indexnow_key"),

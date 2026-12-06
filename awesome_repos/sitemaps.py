@@ -8,7 +8,7 @@ from django.db.models import Max, Q
 from django.template.response import TemplateResponse
 from django.urls import reverse
 
-from apps.blog.services import list_blog_posts
+from apps.blog.services import list_best_pages, list_blog_posts
 from apps.repos.discovery import (
     REPOSITORY_FILE_DISCOVERY_UPDATED_AT,
     repository_discovery_files,
@@ -94,6 +94,7 @@ class StaticViewSitemap(ConfiguredDomainSitemap):
             "repos:list",
             "repos:request_list",
             "blog:post_list",
+            "best:page_list",
             "uses",
             "privacy_policy",
             "terms_of_service",
@@ -197,6 +198,17 @@ class BlogPostSitemap(ConfiguredDomainSitemap):
         return item.updated_at
 
 
+class BestPageSitemap(ConfiguredDomainSitemap):
+    changefreq = "monthly"
+    priority = 0.8
+
+    def items(self):
+        return list_best_pages()
+
+    def lastmod(self, item):
+        return item.updated_at
+
+
 class RepositoryUpdatesSitemap(ConfiguredDomainSitemap):
     changefreq = "weekly"
     priority = 0.6
@@ -276,6 +288,7 @@ sitemaps = {
     # Keep RepositorySitemap available for a future deliberate, selective reintroduction.
     "awesome_lists": AwesomeListSitemap,
     "blog_posts": BlogPostSitemap,
+    "best_pages": BestPageSitemap,
     "repository_updates": RepositoryUpdatesSitemap,
     "repository_update_issues": RepositoryNewsletterIssueSitemap,
 }

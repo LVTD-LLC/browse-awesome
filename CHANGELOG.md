@@ -2,6 +2,7 @@
 
 ## 2026-12-06
 
+- Move the AI agent and open-source AI tool reports to evergreen `/best/` guides that are refreshed monthly at the same URL, with an updated date, data edition, a "What changed in this edition" section, a `/best/` index and sitemap section. Every earlier `/blog/` URL for these reports redirects permanently to its guide.
 - Publish the first monthly category report: a four-part November 2026 series on AI agent repositories covering star growth, commit activity, hidden gems, and newcomers.
 - Rewrite the November 2026 AI agent series around how people search (open-source AI agents, Claude Code skills and memory, Claude Code alternatives), with a researched write-up, install command, license and caveats for every featured repository.
 - Keep wide blog tables inside a horizontal scroll area on small screens instead of widening the page.

@@ -1,19 +1,20 @@
 ---
-title: "Local LLM tools worth running in 2026: November update"
-seo_title: Best Local LLM Tools on GitHub (November 2026)
+title: "Best local LLM tools (2026): Ollama, Open WebUI and alternatives"
+seo_title: Best Local LLM Tools on GitHub (2026) — Updated Monthly
 description: >-
-  What a local LLM is, what you need to run one, and the 16 open-source local LLM
-  tools on GitHub worth knowing in November 2026: model runners, chat UIs, private
-  document assistants, low-VRAM and CPU engines, fine-tuning kits and servers, ranked
-  by development activity.
-meta_description: What a local LLM is and which tool to start with, plus 16 open-source local LLM tools on GitHub ranked by commits, with install notes and caveats.
+  What a local LLM is, what you need to run one, and the open-source local LLM
+  tools on GitHub worth knowing: model runners, chat UIs, private document
+  assistants, low-VRAM and CPU engines, fine-tuning kits and servers, ranked by
+  development activity and refreshed monthly from Browse Awesome snapshots.
+meta_description: The best local LLM tools on GitHub, from Ollama to Open WebUI, ranked by commits with install notes. Refreshed monthly from Browse Awesome snapshots.
+edition: November 2026
 published_at: 2026-12-06T16:00:00+03:00
-updated_at: 2026-12-06T16:00:00+03:00
+updated_at: 2026-12-06T18:00:00+03:00
 author: Browse Awesome Team
 author_type: Organization
 heading_anchors: true
 categories:
-  - Monthly reports
+  - Best of
   - Open-source AI
 tags:
   - Local LLM
@@ -77,7 +78,13 @@ faq:
 
 **Short answer:** a **local LLM** is a language model you download and run on your own machine instead of calling a cloud API, so your prompts and files stay with you. What you need is mostly memory: the bigger the model, the more RAM or GPU VRAM it takes, though some tools below trade speed for running large models on small hardware. **Start with [Ollama](#ollamaollama-the-default-way-to-run-open-models-locally)** to run models, and add **[Open WebUI](#open-webuiopen-webui-a-self-hosted-chatgpt-style-interface)** if you want a ChatGPT-style chat page in your browser.
 
-After that, the right tool depends on your hardware and your job. Below are 16 open-source local LLM projects from the [Awesome Opensource AI](/lists/awesome-opensource-ai/) list that were growing or actively developed in November 2026, grouped by job. It's part of our [November 2026 open-source AI series](/blog/trending-open-source-ai-tools-november-2026/).
+After that, the right tool depends on your hardware and your job. Below are 16 open-source local LLM projects from the [Awesome Opensource AI](/lists/awesome-opensource-ai/) list that were growing or actively developed in the latest edition (November 2026 data), grouped by job. It's part of our [best open-source AI tools](/best/open-source-ai-tools/) guides.
+
+## What changed in this edition
+
+- **First edition (November 2026 data).** This page replaces our monthly open-source AI tools report and is now refreshed every month at this URL. From the next update, this section lists new entries, repositories that dropped out and the biggest movers.
+- **Three projects recorded no commits in the window:** microsoft/BitNet, khoj-ai/khoj and GeeeekExplorer/nano-vllm. Khoj's team now promotes a new project called Pipali, so check activity before you adopt it.
+- **cactus-compute/cactus was left out** because its star and commit counts jumped when another repository was merged into it mid-month.
 
 ## Which local LLM tool should you use?
 
@@ -120,7 +127,7 @@ Commits show a project is moving, not that it's better. Three projects recorded 
 
 **Best for:** anyone who wants to download and run open models locally, or plug them into coding agents and apps · **Language:** Go · **License:** MIT · **Latest release:** v0.40.21 (Dec 4, 2026)
 
-Ollama downloads and runs open models such as Gemma, Qwen, DeepSeek, gpt-oss, Kimi, GLM and MiniMax with commands like `ollama run gemma4`. It serves them through a REST API on localhost:11434, with official Python and JavaScript libraries, and `ollama launch` connects local models to tools such as Claude Code, Codex, Copilot CLI and OpenClaw. It runs on macOS, Windows, Linux and Docker, with llama.cpp as its backend. It gained 3,165 stars at a 30-day pace (1.7%), the most of any tool in this post.
+Ollama downloads and runs open models such as Gemma, Qwen, DeepSeek, gpt-oss, Kimi, GLM and MiniMax with commands like `ollama run gemma4`. It serves them through a REST API on localhost:11434, with official Python and JavaScript libraries, and `ollama launch` connects local models to tools such as Claude Code, Codex, Copilot CLI and OpenClaw. It runs on macOS, Windows, Linux and Docker, with llama.cpp as its backend. It gained 3,165 stars at a 30-day pace (1.7%), the most of any tool on this page.
 
 **Install:** `curl -fsSL https://ollama.com/install.sh | sh` on macOS or Linux, `irm https://ollama.com/install.ps1 | iex` on Windows, or the `ollama/ollama` Docker image
 
@@ -140,7 +147,7 @@ Unsloth started as a fine-tuning library and now ships a desktop app, a web UI c
 
 **Best for:** Apple Silicon users running local models for coding agents like Claude Code, Codex or OpenCode · **Language:** Python · **License:** Apache-2.0 · **Latest release:** v0.8.5 (Dec 4, 2026)
 
-oMLX is an MLX-based inference server you manage from the macOS menu bar. It uses continuous batching and a two-tier KV cache in RAM and on SSD, so earlier context stays reusable across requests, which helps long coding-agent sessions. It serves LLMs, vision models, embeddings and rerankers through an OpenAI-compatible API on localhost:8000. Created in February 2026, it reached 23,886 stars after gaining 807 at a 30-day pace (3.5%); it's also in our [new open-source AI tools of 2026](/blog/new-open-source-ai-tools-november-2026/) roundup.
+oMLX is an MLX-based inference server you manage from the macOS menu bar. It uses continuous batching and a two-tier KV cache in RAM and on SSD, so earlier context stays reusable across requests, which helps long coding-agent sessions. It serves LLMs, vision models, embeddings and rerankers through an OpenAI-compatible API on localhost:8000. Created in February 2026, it reached 23,886 stars after gaining 807 at a 30-day pace (3.5%); it's also in our [new open-source AI tools of 2026](/best/new-open-source-ai-tools/) roundup.
 
 **Install:** download the `.dmg` from Releases, or `brew tap jundot/omlx https://github.com/jundot/omlx && brew install jundot/omlx/omlx && omlx start`
 
@@ -202,7 +209,7 @@ Khoj answers questions from the web and your own documents, including PDF, Markd
 
 **Best for:** running or fine-tuning very large open models on a single small GPU when slow generation is acceptable · **Language:** Jupyter Notebook · **License:** Apache-2.0 · **Latest release:** v4.0.1 (Nov 23, 2026)
 
-AirLLM splits a model into its layers, saves them to disk, and loads one layer at a time onto the GPU during inference, so large models run without quantization, distillation or pruning. The README says 70B models run on 4 GB of VRAM, DeepSeek-V3 (671B) on about 12 GB and Kimi K3 on under 4 GB, with optional 4-bit and 8-bit compression to speed up loading. It gained 2,491 stars at a 30-day pace (6.2%), the fourth-largest gain in this post.
+AirLLM splits a model into its layers, saves them to disk, and loads one layer at a time onto the GPU during inference, so large models run without quantization, distillation or pruning. The README says 70B models run on 4 GB of VRAM, DeepSeek-V3 (671B) on about 12 GB and Kimi K3 on under 4 GB, with optional 4-bit and 8-bit compression to speed up loading. It gained 2,491 stars at a 30-day pace (6.2%), the fourth-largest gain on this page.
 
 **Install:** `pip install airllm`
 
@@ -212,7 +219,7 @@ AirLLM splits a model into its layers, saves them to disk, and loads one layer a
 
 **Best for:** tinkerers and researchers who want to run a 2.78T-parameter model on ordinary hardware and accept very slow output · **Language:** C · **License:** Apache-2.0 · **Latest release:** v2.0.0 (Nov 15, 2026)
 
-This is a portable C99 inference engine for Moonshot AI's Kimi K3 with no BLAS, no framework and no GPU. It keeps a dense trunk in RAM and streams 1.45 TB of 4-bit routed experts from disk on each step, so it runs in about 8 GB of RAM; more RAM only makes it faster, and the README says the output is identical at every memory size. It was the fastest-growing project in this post by percentage, from 9,076 to 12,548 stars (+2,893 at a 30-day pace, 31.9%), and it's also in our [new open-source AI tools of 2026](/blog/new-open-source-ai-tools-november-2026/) roundup.
+This is a portable C99 inference engine for Moonshot AI's Kimi K3 with no BLAS, no framework and no GPU. It keeps a dense trunk in RAM and streams 1.45 TB of 4-bit routed experts from disk on each step, so it runs in about 8 GB of RAM; more RAM only makes it faster, and the README says the output is identical at every memory size. It was the fastest-growing project on this page by percentage, from 9,076 to 12,548 stars (+2,893 at a 30-day pace, 31.9%), and it's also in our [new open-source AI tools of 2026](/best/new-open-source-ai-tools/) roundup.
 
 **Install:** `git clone https://github.com/FareedKhan-dev/kimi-k3-in-c.git && cd kimi-k3-in-c && make -j && make test`, then `./scripts/k3-doctor.sh` and `HF_TOKEN=... ./scripts/download-model.sh ~/k3model`
 
@@ -258,7 +265,7 @@ LlamaFactory fine-tunes and serves open models such as Llama, Qwen3, DeepSeek, G
 
 **Best for:** home-lab and local AI users who run several models and want one OpenAI- or Anthropic-compatible endpoint that loads them on demand · **Language:** Go · **License:** MIT · **Latest release:** v279 (Dec 4, 2026)
 
-llama-swap is a single Go binary that sits in front of local inference servers such as llama.cpp, vLLM or stable-diffusion.cpp and starts or stops them based on the model named in each request. It exposes OpenAI-compatible endpoints and the Anthropic messages API. It can auto-unload idle models, run several at once, and show requests and logs in a web UI. It gained 248 stars at a 30-day pace (4.1%); our [underrated open-source AI tools](/blog/underrated-open-source-ai-tools-november-2026/) post covers it too.
+llama-swap is a single Go binary that sits in front of local inference servers such as llama.cpp, vLLM or stable-diffusion.cpp and starts or stops them based on the model named in each request. It exposes OpenAI-compatible endpoints and the Anthropic messages API. It can auto-unload idle models, run several at once, and show requests and logs in a web UI. It gained 248 stars at a 30-day pace (4.1%); our [underrated open-source AI tools](/best/underrated-open-source-ai-tools/) page covers it too.
 
 **Install:** `brew tap mostlygeek/llama-swap && brew install llama-swap && llama-swap --config path/to/config.yaml --listen localhost:8080` (also Docker images, WinGet, MacPorts and release binaries)
 
@@ -268,7 +275,7 @@ llama-swap is a single Go binary that sits in front of local inference servers s
 
 **Best for:** deploying vision, speech and LLM models on Intel CPUs, GPUs and NPUs · **Language:** C++ · **License:** Apache-2.0 · **Latest release:** 2026.5.0 (Nov 30, 2026)
 
-OpenVINO converts and optimizes models from PyTorch, TensorFlow, ONNX, PaddlePaddle, Keras and JAX, then runs them on x86 and ARM CPUs, Intel integrated and discrete GPUs, and Intel NPUs. It has Python, C++ and Node.js APIs and integrations with Hugging Face Optimum Intel, vLLM and ONNX Runtime. It had the second-highest percentage growth in this post, from 11,031 to 13,180 stars (+1,612 at a 30-day pace, 14.6%), and about 440 commits per 30 days.
+OpenVINO converts and optimizes models from PyTorch, TensorFlow, ONNX, PaddlePaddle, Keras and JAX, then runs them on x86 and ARM CPUs, Intel integrated and discrete GPUs, and Intel NPUs. It has Python, C++ and Node.js APIs and integrations with Hugging Face Optimum Intel, vLLM and ONNX Runtime. It had the second-highest percentage growth on this page, from 11,031 to 13,180 stars (+1,612 at a 30-day pace, 14.6%), and about 440 commits per 30 days.
 
 **Install:** `pip install -U openvino`
 
@@ -286,13 +293,13 @@ Nano-vLLM is a from-scratch reimplementation of the vLLM inference engine in abo
 
 ## How we measured this
 
-Browse Awesome stores periodic snapshots of every repository it indexes. For each repository we took the snapshot closest to November 1, 2026 and the one closest to December 1, 2026, kept pairs at least 18 days apart, and scaled star and commit changes to a 30-day pace; windows ran between October 16 and December 5. The pool is the 582 repositories with usable November snapshots on [Awesome Opensource AI](/lists/awesome-opensource-ai/), excluding forks, archived repositories, awesome lists, and repositories already covered in our [AI agent series](/blog/trending-open-source-ai-agents-november-2026/). We left out cactus-compute/cactus because its star and commit counts jumped when another repository was merged into it mid-month.
+Browse Awesome stores periodic snapshots of every repository it indexes. For each repository we took the snapshot closest to November 1, 2026 and the one closest to December 1, 2026, kept pairs at least 18 days apart, and scaled star and commit changes to a 30-day pace; windows ran between October 16 and December 5. The pool is the 582 repositories with usable November snapshots on [Awesome Opensource AI](/lists/awesome-opensource-ai/), excluding forks, archived repositories, awesome lists, and repositories already covered in our [AI agent guides](/best/open-source-ai-agents/). We left out cactus-compute/cactus because its star and commit counts jumped when another repository was merged into it mid-month.
 
-Project details were read from each repository on December 6, 2026; benchmark and hardware claims are the projects' own. Before adopting any of these tools, run it through our [repository shortlisting checklist](/blog/how-to-shortlist-github-repositories/).
+Project details were read from each repository on December 6, 2026; benchmark and hardware claims are the projects' own. Before adopting any of these tools, run it through our [repository shortlisting checklist](/blog/how-to-shortlist-github-repositories/). We repeat this every month and update the page in place.
 
-## More from the November 2026 open-source AI series
+## More open-source AI tool guides
 
-- [Trending open-source AI tools on GitHub](/blog/trending-open-source-ai-tools-november-2026/)
-- [Open-source ElevenLabs alternatives and local TTS](/blog/open-source-elevenlabs-alternatives-november-2026/)
-- [Underrated open-source AI tools under 10,000 stars](/blog/underrated-open-source-ai-tools-november-2026/)
-- [New open-source AI tools of 2026](/blog/new-open-source-ai-tools-november-2026/)
+- [Best open-source AI tools on GitHub](/best/open-source-ai-tools/)
+- [Best open-source ElevenLabs alternatives and local TTS](/best/open-source-elevenlabs-alternatives/)
+- [Underrated open-source AI tools under 10,000 stars](/best/underrated-open-source-ai-tools/)
+- [New open-source AI tools of 2026](/best/new-open-source-ai-tools/)

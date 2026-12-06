@@ -2,12 +2,16 @@ from django.http import Http404
 from django.shortcuts import redirect, render
 
 from apps.blog.services import (
+    BEST_DESCRIPTION,
+    BEST_TITLE,
     BLOG_DESCRIPTION,
     BLOG_TITLE,
-    LEGACY_BLOG_SLUGS,
+    LEGACY_BLOG_TO_BEST_SLUGS,
     BlogPostNotFound,
     BlogPostValidationError,
     archive_testing_schema,
+    best_index_schema,
+    best_index_url,
     blog_breadcrumb_schema,
     blog_index_schema,
     blog_index_url,
@@ -17,9 +21,11 @@ from apps.blog.services import (
     django_history_html,
     django_history_outline,
     django_history_schema,
+    get_best_page,
     get_blog_post,
     json_ld,
     license_discovery_schema,
+    list_best_pages,
     list_blog_posts,
     mcp_discovery_schema,
     repository_roundup_schema,
@@ -44,8 +50,8 @@ def post_list(request):
 
 
 def post_detail(request, slug):
-    if slug in LEGACY_BLOG_SLUGS:
-        return redirect("blog:post_detail", slug=LEGACY_BLOG_SLUGS[slug], permanent=True)
+    if slug in LEGACY_BLOG_TO_BEST_SLUGS:
+        return redirect("best:page_detail", slug=LEGACY_BLOG_TO_BEST_SLUGS[slug], permanent=True)
     try:
         post = get_blog_post(slug)
     except (BlogPostNotFound, BlogPostValidationError) as exc:
@@ -81,5 +87,41 @@ def post_detail(request, slug):
                 if post.faq or post.featured_repositories
                 else json_ld(blog_breadcrumb_schema(post))
             ),
+        },
+    )
+
+
+def best_list(request):
+    pages = list_best_pages()
+    return render(
+        request,
+        "blog/best_list.html",
+        {
+            "best_title": BEST_TITLE,
+            "best_description": BEST_DESCRIPTION,
+            "pages": pages,
+            "canonical_url": best_index_url(),
+            "og_image_url": default_blog_image_url(),
+            "schema_json": json_ld(best_index_schema(pages)),
+        },
+    )
+
+
+def best_detail(request, slug):
+    try:
+        page = get_best_page(slug)
+    except (BlogPostNotFound, BlogPostValidationError) as exc:
+        raise Http404("Page not found") from exc
+
+    return render(
+        request,
+        "blog/post_detail.html",
+        {
+            "post": page,
+            "history_outline": [],
+            "post_html": page.html,
+            "canonical_url": page.canonical_url,
+            "schema_json": json_ld(blog_post_schema(page)),
+            "supplementary_schema_json": json_ld(repository_roundup_schema(page)),
         },
     )
