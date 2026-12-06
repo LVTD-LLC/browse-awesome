@@ -27,8 +27,13 @@
 {% endblock meta %}
 {% block content %}
     <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
-        <a href="{% url 'blog:post_list' %}"
-           class="text-sm font-semibold text-green-700 hover:underline dark:text-green-300">← All posts</a>
+        {% if post.is_best_page %}
+            <a href="{% url 'best:page_list' %}"
+               class="text-sm font-semibold text-green-700 hover:underline dark:text-green-300">← All guides</a>
+        {% else %}
+            <a href="{% url 'blog:post_list' %}"
+               class="text-sm font-semibold text-green-700 hover:underline dark:text-green-300">← All posts</a>
+        {% endif %}
         <header class="mt-6 border-b border-gray-200 pb-8 dark:border-gray-800">
             {% if post.categories %}
                 <div class="flex flex-wrap gap-2">
@@ -38,7 +43,13 @@
                 </div>
             {% endif %}
             <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-500 dark:text-gray-400">
-                <time datetime="{{ post.published_at|date:'Y-m-d' }}">{{ post.published_at|date:"M d, Y" }}</time>
+                {% if post.is_best_page %}
+                    <span>Updated <time datetime="{{ post.updated_at|date:'Y-m-d' }}">{{ post.updated_at|date:"M d, Y" }}</time></span>
+                    {% if post.edition %}<span>Data: {{ post.edition }}</span>{% endif %}
+                    <span>Refreshed monthly</span>
+                {% else %}
+                    <time datetime="{{ post.published_at|date:'Y-m-d' }}">{{ post.published_at|date:"M d, Y" }}</time>
+                {% endif %}
                 <span>{{ post.reading_time_minutes }} min read</span>
                 <span>{{ post.author }}</span>
             </div>

@@ -41,3 +41,13 @@ draft status or database sync path; keep unfinished posts outside this folder.
 byline. These are the only accepted values.
 
 Omit `image` and `image_alt` to use the Browse Awesome link card and its description.
+
+## Evergreen `/best/` guides
+
+Ranked repository guides live in `apps/blog/best` and are public at
+`/best/{filename-slug}/`. They use the same frontmatter as blog posts plus
+`edition` (the data month of the current ranking, e.g. `November 2026`).
+Refresh a guide in place each month: update the data, the "What changed in this
+edition" section, `edition` and `updated_at`. Do not create a new dated URL.
+When a guide replaces an older blog URL, add it to `LEGACY_BLOG_TO_BEST_SLUGS`
+in `services.py` so the old URL redirects permanently.

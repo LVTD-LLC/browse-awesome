@@ -10,9 +10,10 @@ from django.urls import reverse
 
 from apps.blog.markdown import render_blog_markdown
 from apps.blog.services import (
-    LEGACY_BLOG_SLUGS,
+    LEGACY_BLOG_TO_BEST_SLUGS,
     BlogPostValidationError,
     blog_post_schema,
+    get_best_page,
     get_blog_post,
     json_ld,
     list_blog_posts,
@@ -623,26 +624,29 @@ def _schema_blocks(content):
     ]
 
 
-@pytest.mark.parametrize(
-    "slug",
-    [
-        "trending-open-source-ai-agents-november-2026",
-        "open-source-ai-coding-agents-november-2026",
-        "underrated-open-source-ai-agents-november-2026",
-        "new-open-source-ai-agents-november-2026",
-        "trending-open-source-ai-tools-november-2026",
-        "local-llm-tools-november-2026",
-        "open-source-elevenlabs-alternatives-november-2026",
-        "underrated-open-source-ai-tools-november-2026",
-        "new-open-source-ai-tools-november-2026",
-    ],
-)
-def test_ai_agent_report_renders_scrollable_tables_faq_and_item_list(client, slug):
-    post = get_blog_post(slug)
+BEST_PAGE_SLUGS = [
+    "open-source-ai-agents",
+    "open-source-ai-coding-agents",
+    "underrated-open-source-ai-agents",
+    "new-open-source-ai-agents",
+    "open-source-ai-tools",
+    "local-llm-tools",
+    "open-source-elevenlabs-alternatives",
+    "underrated-open-source-ai-tools",
+    "new-open-source-ai-tools",
+]
+
+
+@pytest.mark.parametrize("slug", BEST_PAGE_SLUGS)
+def test_best_page_renders_scrollable_tables_faq_and_item_list(client, slug):
+    post = get_best_page(slug)
     response = client.get(post.get_absolute_url())
     content = response_text(response)
 
+    assert post.get_absolute_url() == f"/best/{slug}/"
     assert response.status_code == 200
+    assert post.edition and "Refreshed monthly" in content
+    assert "november-2026" not in post.content
     assert "blog-prose" in content and "[&_table]:overflow-x-auto" in content
     assert "Frequently asked questions" in content
     assert post.faq and post.featured_repositories
@@ -684,10 +688,39 @@ def test_blog_rejects_malformed_faq_and_repositories(blog_posts_dir):
         get_blog_post("bad-roundup")
 
 
-@pytest.mark.parametrize("old_slug,new_slug", sorted(LEGACY_BLOG_SLUGS.items()))
-def test_legacy_ai_agent_slugs_permanently_redirect(client, old_slug, new_slug):
+@pytest.mark.parametrize("old_slug,new_slug", sorted(LEGACY_BLOG_TO_BEST_SLUGS.items()))
+def test_retired_blog_slugs_permanently_redirect_to_best_pages(client, old_slug, new_slug):
     response = client.get(f"/blog/{old_slug}/")
 
     assert response.status_code == 301
-    assert response["Location"] == f"/blog/{new_slug}/"
-    assert get_blog_post(new_slug)
+    assert response["Location"] == f"/best/{new_slug}/"
+    assert get_best_page(new_slug)
+
+
+def test_best_index_lists_every_page_and_links_breadcrumbs(client):
+    response = client.get(reverse("best:page_list"))
+    content = response_text(response)
+
+    assert response.status_code == 200
+    for slug in BEST_PAGE_SLUGS:
+        assert f'href="/best/{slug}/"' in content
+    detail = response_text(client.get("/best/open-source-ai-agents/"))
+    graph = next(block for block in _schema_blocks(detail) if "@graph" in block)["@graph"]
+    breadcrumbs = next(node for node in graph if node["@type"] == "BreadcrumbList")
+    assert breadcrumbs["itemListElement"][1]["item"].endswith("/best/")
+    article = next(block for block in _schema_blocks(detail) if block.get("@type") == "Article")
+    assert article["dateModified"]
+
+
+def test_best_pages_are_in_sitemap_and_not_in_blog_index(client):
+    sitemap = response_text(client.get("/sitemap-best_pages.xml"))
+    blog_index = response_text(client.get(reverse("blog:post_list")))
+
+    for slug in BEST_PAGE_SLUGS:
+        assert f"/best/{slug}/</loc>" in sitemap
+        assert f'href="/best/{slug}/"' not in blog_index
+    assert 'href="/best/"' in blog_index
+
+
+def test_unknown_best_page_404s(client):
+    assert client.get("/best/does-not-exist/").status_code == 404

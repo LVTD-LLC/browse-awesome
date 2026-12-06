@@ -18,13 +18,29 @@ from django.utils.html import strip_tags
 from apps.blog.markdown import render_blog_markdown
 
 BLOG_TITLE = "Browse Awesome Blog"
+BEST_TITLE = "Best open-source projects on GitHub"
+BEST_DESCRIPTION = (
+    "Evergreen, monthly-refreshed guides to the best open-source repositories by category, "
+    "built from Browse Awesome star and commit snapshots and a hands-on read of every project."
+)
 
-# Retired slugs that permanently redirect to their current post.
-LEGACY_BLOG_SLUGS = {
-    "ai-agent-github-repos-november-2026": "trending-open-source-ai-agents-november-2026",
-    "most-active-ai-agent-repos-november-2026": "open-source-ai-coding-agents-november-2026",
-    "hidden-gem-ai-agent-repos-november-2026": "underrated-open-source-ai-agents-november-2026",
-    "new-ai-agent-repos-november-2026": "new-open-source-ai-agents-november-2026",
+# Retired blog slugs that permanently redirect to an evergreen /best/ page.
+LEGACY_BLOG_TO_BEST_SLUGS = {
+    # First-generation November 2026 slugs.
+    "ai-agent-github-repos-november-2026": "open-source-ai-agents",
+    "most-active-ai-agent-repos-november-2026": "open-source-ai-coding-agents",
+    "hidden-gem-ai-agent-repos-november-2026": "underrated-open-source-ai-agents",
+    "new-ai-agent-repos-november-2026": "new-open-source-ai-agents",
+    # Keyword slugs used before the move to evergreen /best/ pages.
+    "trending-open-source-ai-agents-november-2026": "open-source-ai-agents",
+    "open-source-ai-coding-agents-november-2026": "open-source-ai-coding-agents",
+    "underrated-open-source-ai-agents-november-2026": "underrated-open-source-ai-agents",
+    "new-open-source-ai-agents-november-2026": "new-open-source-ai-agents",
+    "trending-open-source-ai-tools-november-2026": "open-source-ai-tools",
+    "local-llm-tools-november-2026": "local-llm-tools",
+    "open-source-elevenlabs-alternatives-november-2026": "open-source-elevenlabs-alternatives",
+    "underrated-open-source-ai-tools-november-2026": "underrated-open-source-ai-tools",
+    "new-open-source-ai-tools-november-2026": "new-open-source-ai-tools",
 }
 BLOG_DESCRIPTION = (
     "Research notes, repository discovery guides, and product updates from Browse Awesome."
@@ -67,9 +83,15 @@ class BlogPost:
     source_path: Path
     faq: tuple[tuple[str, str], ...] = ()
     featured_repositories: tuple[str, ...] = ()
+    section: str = "blog"
+    edition: str = ""
+
+    @property
+    def is_best_page(self) -> bool:
+        return self.section == "best"
 
     def get_absolute_url(self):
-        return reverse("blog:post_detail", kwargs={"slug": self.slug})
+        return section_detail_url(self.section, self.slug)
 
     @property
     def image_url(self) -> str:
@@ -91,6 +113,20 @@ class BlogPost:
 
 def get_blog_posts_dir() -> Path:
     return Path(getattr(settings, "BLOG_POSTS_DIR", settings.BASE_DIR / "apps" / "blog" / "posts"))
+
+
+def get_best_pages_dir() -> Path:
+    return Path(getattr(settings, "BEST_PAGES_DIR", settings.BASE_DIR / "apps" / "blog" / "best"))
+
+
+def section_detail_url(section: str, slug: str) -> str:
+    if section == "best":
+        return reverse("best:page_detail", kwargs={"slug": slug})
+    return reverse("blog:post_detail", kwargs={"slug": slug})
+
+
+def _section_dir(section: str) -> Path:
+    return get_best_pages_dir() if section == "best" else get_blog_posts_dir()
 
 
 def build_absolute_public_url(path: str) -> str:
@@ -223,8 +259,10 @@ def _split_frontmatter(source_path: Path) -> tuple[dict, str]:
     raise BlogPostValidationError(f"{source_path}: frontmatter block is not closed.")
 
 
-def load_blog_post(source_path: Path, content_dir: Path | None = None) -> BlogPost:
-    content_dir = (content_dir or get_blog_posts_dir()).resolve()
+def load_blog_post(
+    source_path: Path, content_dir: Path | None = None, section: str = "blog"
+) -> BlogPost:
+    content_dir = (content_dir or _section_dir(section)).resolve()
     source_path = source_path.resolve()
     _validate_source_path(source_path, content_dir)
 
@@ -243,9 +281,8 @@ def load_blog_post(source_path: Path, content_dir: Path | None = None) -> BlogPo
         if metadata.get("updated_at")
         else published_at
     )
-    canonical_url = _coerce_string(metadata.get("canonical_url")) or reverse(
-        "blog:post_detail",
-        kwargs={"slug": slug},
+    canonical_url = _coerce_string(metadata.get("canonical_url")) or section_detail_url(
+        section, slug
     )
 
     html = render_blog_markdown(
@@ -285,46 +322,57 @@ def load_blog_post(source_path: Path, content_dir: Path | None = None) -> BlogPo
         featured_repositories=_coerce_repositories(
             metadata.get("featured_repositories"), source_path
         ),
+        section=section,
+        edition=_coerce_string(metadata.get("edition")),
     )
 
 
-def list_blog_posts() -> list[BlogPost]:
-    content_dir = get_blog_posts_dir().resolve()
+def list_blog_posts(section: str = "blog") -> list[BlogPost]:
+    content_dir = _section_dir(section).resolve()
     if not content_dir.exists():
         return []
 
     posts = []
     for path in content_dir.glob("*.md"):
         try:
-            posts.append(load_blog_post(path, content_dir=content_dir))
+            posts.append(load_blog_post(path, content_dir=content_dir, section=section))
         except (BlogPostNotFound, BlogPostValidationError):
             # The blog.E001 system check reports invalid posts before deploy.
             pass
     return sorted(posts, key=lambda post: (post.published_at, post.slug), reverse=True)
 
 
-def get_blog_post(slug: str) -> BlogPost:
+def list_best_pages() -> list[BlogPost]:
+    return sorted(list_blog_posts("best"), key=lambda page: page.title)
+
+
+def get_blog_post(slug: str, section: str = "blog") -> BlogPost:
     if not is_blog_slug(slug):
         raise BlogPostNotFound
 
-    content_dir = get_blog_posts_dir().resolve()
+    content_dir = _section_dir(section).resolve()
     source_path = (content_dir / f"{slug}.md").resolve()
-    return load_blog_post(source_path, content_dir=content_dir)
+    return load_blog_post(source_path, content_dir=content_dir, section=section)
+
+
+def get_best_page(slug: str) -> BlogPost:
+    return get_blog_post(slug, section="best")
 
 
 def iter_blog_post_validation_errors() -> list[BlogPostValidationError]:
     errors = []
-    content_dir = get_blog_posts_dir().resolve()
-    if not content_dir.exists():
-        return errors
+    for section in ("blog", "best"):
+        content_dir = _section_dir(section).resolve()
+        if not content_dir.exists():
+            continue
 
-    for source_path in content_dir.glob("*.md"):
-        try:
-            load_blog_post(source_path, content_dir=content_dir)
-        except BlogPostValidationError as exc:
-            errors.append(exc)
-        except BlogPostNotFound:
-            pass
+        for source_path in content_dir.glob("*.md"):
+            try:
+                load_blog_post(source_path, content_dir=content_dir, section=section)
+            except BlogPostValidationError as exc:
+                errors.append(exc)
+            except BlogPostNotFound:
+                pass
     return errors
 
 
@@ -332,10 +380,14 @@ def blog_index_url() -> str:
     return build_absolute_public_url(reverse("blog:post_list"))
 
 
+def best_index_url() -> str:
+    return build_absolute_public_url(reverse("best:page_list"))
+
+
 def blog_post_schema(post: BlogPost) -> dict:
     schema = {
         "@context": "https://schema.org",
-        "@type": "BlogPosting",
+        "@type": "Article" if post.is_best_page else "BlogPosting",
         "headline": post.title,
         "description": post.seo_description,
         "image": post.image_url,
@@ -416,7 +468,7 @@ def blog_breadcrumb_schema(post: BlogPost) -> dict:
             for position, (name, url) in enumerate(
                 (
                     ("Home", build_absolute_public_url(reverse("landing"))),
-                    ("Blog", blog_index_url()),
+                    ("Best", best_index_url()) if post.is_best_page else ("Blog", blog_index_url()),
                     (post.title, post.canonical_url),
                 ),
                 start=1,
@@ -670,6 +722,29 @@ def blog_index_schema(posts: list[BlogPost]) -> dict:
             }
             for post in posts
         ],
+    }
+
+
+def best_index_schema(pages: list[BlogPost]) -> dict:
+    return {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": BEST_TITLE,
+        "description": BEST_DESCRIPTION,
+        "url": best_index_url(),
+        "mainEntity": {
+            "@type": "ItemList",
+            "numberOfItems": len(pages),
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": position,
+                    "name": page.title,
+                    "url": page.canonical_url,
+                }
+                for position, page in enumerate(pages, start=1)
+            ],
+        },
     }
 
 

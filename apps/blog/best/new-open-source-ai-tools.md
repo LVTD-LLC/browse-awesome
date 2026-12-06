@@ -1,18 +1,20 @@
 ---
-title: "New open-source AI tools of 2026 that are already growing: November update"
-seo_title: New Open-Source AI Tools of 2026 (November Update)
+title: "New open-source AI tools of 2026"
+seo_title: New Open-Source AI Tools of 2026 — Updated Monthly
 description: >-
-  Open-source AI tools created on GitHub in 2026 that were still gaining stars or
-  shipping code in November, from a reverse-engineering toolkit and a local voice
-  studio to a trillion-parameter model on one CPU, with install commands and caveats.
-meta_description: 14 new open-source AI tools created in 2026 that kept growing in November, with what each does, how to install it, and the caveats to check first.
+  Open-source AI tools created on GitHub in 2026 that are still gaining stars or
+  shipping code, from a reverse-engineering toolkit and a local voice studio to a
+  trillion-parameter model on one CPU, with install commands and caveats.
+  Refreshed monthly from Browse Awesome snapshots.
+meta_description: New open-source AI tools created in 2026 that keep growing, with install commands and caveats. Refreshed monthly from Browse Awesome snapshots.
+edition: November 2026
 published_at: 2026-12-06T16:00:00+03:00
-updated_at: 2026-12-06T16:00:00+03:00
+updated_at: 2026-12-06T18:00:00+03:00
 author: Browse Awesome Team
 author_type: Organization
 heading_anchors: true
 categories:
-  - Monthly reports
+  - Best of
   - Open-source AI
 tags:
   - New repositories
@@ -61,9 +63,15 @@ faq:
       limits. Our repository shortlisting checklist walks through these checks.
 ---
 
-**Short answer:** the new open-source AI tools of 2026 that kept growing in November are led by **morluto/rea**, a reverse-engineering toolkit for coding agents, **VoiceStudio**, a local ElevenLabs alternative, **HyperFrames**, which turns HTML into video, and **FreeLLMAPI**, a router over free LLM tiers. Behind them are smaller tools for model routing, local inference, fine-tuning, agent workspaces and everyday AI apps.
+**Short answer:** in the latest edition (November 2026 data), the new open-source AI tools of 2026 that kept growing are led by **morluto/rea**, a reverse-engineering toolkit for coding agents, **VoiceStudio**, a local ElevenLabs alternative, **HyperFrames**, which turns HTML into video, and **FreeLLMAPI**, a router over free LLM tiers. Behind them are smaller tools for model routing, local inference, fine-tuning, agent workspaces and everyday AI apps.
 
-New AI tools appear on GitHub every day, and most stop growing within weeks. This list keeps only the ones that didn't. To qualify, a repository had to be **created on GitHub in 2026** and still be gaining **at least 150 stars or adding at least 30 commits per 30 days in November**. Fourteen made it. We read every README, license and release page, and each entry lists what to check before you install it. This is part of our [November 2026 open-source AI series](/blog/trending-open-source-ai-tools-november-2026/).
+New AI tools appear on GitHub every day, and most stop growing within weeks. This list keeps only the ones that didn't. To qualify, a repository had to be **created on GitHub in 2026** and still be gaining **at least 150 stars or adding at least 30 commits per 30 days in the measured month**. Fourteen made it in the latest edition. We read every README, license and release page, and each entry lists what to check before you install it. This is part of our [best open-source AI tools](/best/open-source-ai-tools/) guides.
+
+## What changed in this edition
+
+- **First edition (November 2026 data).** This page replaces our monthly open-source AI tools report and is now refreshed every month at this URL. From the next update, this section lists new entries, repositories that dropped out and the biggest movers.
+- **Three breakouts outran their track record.** rea, VoiceStudio and FreeLLMAPI passed 60,000 stars within eight months of creation, so read the caveats under each entry.
+- **jev-chat/jev-chat-jarvis is the newest entry** (created September 21, 2026) but recorded no new commits during the window; cactus-compute/cactus was left out because a mid-month repository merge inflated its counts.
 
 **Quick picks by job**
 
@@ -76,7 +84,7 @@ New AI tools appear on GitHub every day, and most stop growing within weeks. Thi
 - **An agent workspace with a full audit trail:** [apache/maka](#apachemaka-an-agent-workspace-that-records-everything)
 - **A daily AI-filtered news digest:** [Thysrael/Horizon](#thysraelhorizon-a-personal-ai-news-briefing)
 
-## The 14 new AI repos of 2026 still growing in November
+## The 14 new AI repos of 2026 still growing
 
 Ordered by stars gained at a 30-day pace.
 
@@ -101,13 +109,13 @@ In percentage terms the fastest growers were FreeLLMAPI (34.3%), kimi-k3-in-c (3
 
 ## The four breakout repos of 2026
 
-These four gained the most stars of any new AI repository we track. Each has a longer write-up in our [trending open-source AI tools report](/blog/trending-open-source-ai-tools-november-2026/), so the entries here are short.
+These four gained the most stars of any new AI repository we track. Each has a longer write-up in our [best open-source AI tools guide](/best/open-source-ai-tools/), so the entries here are short.
 
 ### morluto/rea: reverse engineering for coding agents
 
 **Best for:** letting a coding agent inspect binaries, apps or websites and explain how a feature works · **Language:** TypeScript · **License:** MIT · **Latest release:** rea-agents-7.0.0 (Nov 30, 2026)
 
-REA connects a coding agent to reverse-engineering tools over MCP or a CLI, covering native binaries, JavaScript and Electron apps, .NET assemblies, Android apps, firmware and websites, and it returns the evidence behind each conclusion. It reached about 485,000 stars within eight months of creation, gaining 69,103 at a 30-day pace in November, and the GitHub API showed 488 contributors and 4,378 closed issues on December 6. More in the [hub post](/blog/trending-open-source-ai-tools-november-2026/).
+REA connects a coding agent to reverse-engineering tools over MCP or a CLI, covering native binaries, JavaScript and Electron apps, .NET assemblies, Android apps, firmware and websites, and it returns the evidence behind each conclusion. It reached about 485,000 stars within eight months of creation, gaining 69,103 at a 30-day pace in November, and the GitHub API showed 488 contributors and 4,378 closed issues on December 6. More in the [hub page](/best/open-source-ai-tools/).
 
 **Install:** `npx rea-agents setup`
 
@@ -117,7 +125,7 @@ REA connects a coding agent to reverse-engineering tools over MCP or a CLI, cove
 
 **Best for:** voice cloning, dubbing, narration and dictation on your own hardware · **Language:** Python · **License:** AGPL-3.0 · **Latest release:** v0.5.8 (Nov 12, 2026)
 
-VoiceStudio is a desktop and mobile app for voice cloning, voice design from a text description, video dubbing, transcription and audiobook narration, with a Model Manager for picking engines and a local API and MCP server. It gained 24,009 stars at a 30-day pace. We compare it with other local voice tools in our [open-source ElevenLabs alternatives post](/blog/open-source-elevenlabs-alternatives-november-2026/).
+VoiceStudio is a desktop and mobile app for voice cloning, voice design from a text description, video dubbing, transcription and audiobook narration, with a Model Manager for picking engines and a local API and MCP server. It gained 24,009 stars at a 30-day pace. We compare it with other local voice tools in our [open-source ElevenLabs alternatives page](/best/open-source-elevenlabs-alternatives/).
 
 **Install:** `curl -fsSL https://voicestudio.sh/install | sh` on macOS or Linux, or `brew tap debpalash/tap && brew install --cask debpalash/tap/voicestudio`
 
@@ -169,7 +177,7 @@ Switchyard is a routing library that decides which model handles each request fr
 
 **Best for:** Apple Silicon users running local models behind coding agents · **Language:** Python · **License:** Apache-2.0 · **Latest release:** v0.8.5 (Dec 4, 2026)
 
-oMLX is an MLX-based inference server managed from the macOS menu bar, with continuous batching and a RAM-plus-SSD KV cache that keeps earlier context reusable across long agent sessions. It serves an OpenAI-compatible API on localhost:8000 and added 456 commits at a 30-day pace. Full write-up in our [local LLM tools post](/blog/local-llm-tools-november-2026/).
+oMLX is an MLX-based inference server managed from the macOS menu bar, with continuous batching and a RAM-plus-SSD KV cache that keeps earlier context reusable across long agent sessions. It serves an OpenAI-compatible API on localhost:8000 and added 456 commits at a 30-day pace. Full write-up in our [local LLM tools page](/best/local-llm-tools/).
 
 **Install:** `brew tap jundot/omlx https://github.com/jundot/omlx && brew install jundot/omlx/omlx && omlx start`, or the `.dmg` from Releases
 
@@ -179,7 +187,7 @@ oMLX is an MLX-based inference server managed from the macOS menu bar, with cont
 
 **Best for:** fine-tuning or post-training open models locally from a CLI · **Language:** Python · **License:** Apache-2.0 · **Latest release:** v0.78.1 (Nov 25, 2026)
 
-Soup fine-tunes models from a single `soup.yaml`, handling LoRA/QLoRA, quantization, batch size and GPU detection, with templates for chat, code, tool calling, reasoning and preference methods. Its opt-in beta layer-streaming mode reportedly trained Llama-3.1-8B in about 3.3 GB on a 4 GB laptop GPU. It added 1,154 commits at a 30-day pace; more in the [local LLM tools post](/blog/local-llm-tools-november-2026/).
+Soup fine-tunes models from a single `soup.yaml`, handling LoRA/QLoRA, quantization, batch size and GPU detection, with templates for chat, code, tool calling, reasoning and preference methods. Its opt-in beta layer-streaming mode reportedly trained Llama-3.1-8B in about 3.3 GB on a 4 GB laptop GPU. It added 1,154 commits at a 30-day pace; more in the [local LLM tools page](/best/local-llm-tools/).
 
 **Install:** `pipx install "soup-cli[train]"`, then `soup init --template chat` and `soup train`
 
@@ -211,7 +219,7 @@ Hermes One (the app in this repo) is a community-built Electron app that install
 
 **Best for:** heavy Claude Code and Codex users who want to search past sessions and track token spend · **Language:** Go · **License:** MIT · **Latest release:** v0.50.0 (Dec 5, 2026)
 
-agentsview finds session logs from more than 50 coding agents on your machine, syncs them into local SQLite and serves a search and stats UI at 127.0.0.1:8080; `agentsview report usage` breaks down daily token cost by model. It added 737 commits at a 30-day pace. We cover it in more depth in our [underrated open-source AI tools post](/blog/underrated-open-source-ai-tools-november-2026/).
+agentsview finds session logs from more than 50 coding agents on your machine, syncs them into local SQLite and serves a search and stats UI at 127.0.0.1:8080; `agentsview report usage` breaks down daily token cost by model. It added 737 commits at a 30-day pace. We cover it in more depth in our [underrated open-source AI tools page](/best/underrated-open-source-ai-tools/).
 
 **Install:** `curl -fsSL https://agentsview.io/install.sh | bash` (or `brew install --cask agentsview`), then `agentsview serve`
 
@@ -260,11 +268,11 @@ Young repositories are where star counts are least reliable. Three of the projec
 
 Browse Awesome stores periodic snapshots of every repository it indexes. For each repository we took the snapshot closest to November 1, 2026 and the one closest to December 1, 2026, kept pairs at least 18 days apart, and compared star and commit counts. Windows ran between October 16 and December 5, so every "per 30 days" figure scales the observed change to a 30-day pace.
 
-The pool is the 582 repositories with usable November snapshots on [Awesome Opensource AI](/lists/awesome-opensource-ai/), excluding forks, archived repositories, awesome lists, and repositories already covered in our [AI agent series](/blog/trending-open-source-ai-agents-november-2026/). For this post we kept repositories created on GitHub in 2026 that gained at least 150 stars or added at least 30 commits per 30 days. We left out cactus-compute/cactus because its star and commit counts jumped when another repository was merged into it mid-month. Project details were read from each repository on December 6, 2026; benchmark and speed figures are the projects' own claims. Before adopting a young project, use our [repository shortlisting checklist](/blog/how-to-shortlist-github-repositories/).
+The pool is the 582 repositories with usable November snapshots on [Awesome Opensource AI](/lists/awesome-opensource-ai/), excluding forks, archived repositories, awesome lists, and repositories already covered in our [AI agent guides](/best/open-source-ai-agents/). For this page we kept repositories created on GitHub in 2026 that gained at least 150 stars or added at least 30 commits per 30 days. We left out cactus-compute/cactus because its star and commit counts jumped when another repository was merged into it mid-month. Project details were read from each repository on December 6, 2026; benchmark and speed figures are the projects' own claims. Before adopting a young project, use our [repository shortlisting checklist](/blog/how-to-shortlist-github-repositories/). We repeat this every month and update the page in place.
 
-## More from the November 2026 open-source AI series
+## More open-source AI tool guides
 
-- [Trending open-source AI tools on GitHub](/blog/trending-open-source-ai-tools-november-2026/)
-- [Local LLM tools worth running in 2026](/blog/local-llm-tools-november-2026/)
-- [Open-source ElevenLabs alternatives and local TTS](/blog/open-source-elevenlabs-alternatives-november-2026/)
-- [Underrated open-source AI tools under 10,000 stars](/blog/underrated-open-source-ai-tools-november-2026/)
+- [Best open-source AI tools on GitHub](/best/open-source-ai-tools/)
+- [Best local LLM tools](/best/local-llm-tools/)
+- [Best open-source ElevenLabs alternatives and local TTS](/best/open-source-elevenlabs-alternatives/)
+- [Underrated open-source AI tools under 10,000 stars](/best/underrated-open-source-ai-tools/)

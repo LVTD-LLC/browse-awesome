@@ -1,24 +1,26 @@
 ---
-title: "Trending AI agent repos on GitHub: November 2026"
-seo_title: Trending AI Agent Repos on GitHub (November 2026)
+title: "Best open-source AI agents on GitHub (2026)"
+seo_title: Best Open-Source AI Agents on GitHub (2026) — Updated Monthly
 description: >-
-  The open-source AI agent repositories that gained the most GitHub stars in
-  November 2026, with what each one does, who it's for, how to install it, and
-  the license and caveats to check first.
-meta_description: The fastest-growing open-source AI agent repos on GitHub in November 2026, from Claude Code skills to memory plugins, with install notes and caveats.
+  The open-source AI agent repositories gaining the most GitHub stars, with what
+  each one does, who it's for, how to install it, and the license and caveats to
+  check first. Refreshed monthly from Browse Awesome snapshots.
+meta_description: The fastest-growing open-source AI agent repos on GitHub, from Claude Code skills to memory plugins, with install notes. Refreshed monthly.
+edition: November 2026
 published_at: 2026-12-06T11:00:00+03:00
-updated_at: 2026-12-06T15:00:00+03:00
+updated_at: 2026-12-06T18:00:00+03:00
 author: Browse Awesome Team
 author_type: Organization
 heading_anchors: true
 categories:
-  - Monthly reports
+  - Best of
   - AI agents
 tags:
   - GitHub star growth
   - Claude Code skills
   - Open-source AI agents
 keywords:
+  - best open source AI agents
   - trending AI agent repos
   - trending GitHub repositories
   - open source AI agents
@@ -46,9 +48,9 @@ featured_repositories:
   - claw-eval/claw-eval
   - google/skills
 faq:
-  - question: What were the trending AI agent repositories on GitHub in November 2026?
+  - question: What are the trending AI agent repositories on GitHub right now?
     answer: >-
-      By stars gained at a 30-day pace, the leaders among the 378 agent repositories
+      In the November 2026 edition, by stars gained at a 30-day pace, the leaders among the 378 agent repositories
       Browse Awesome tracks were mattpocock/skills (+28,459), obra/superpowers (+20,818),
       affaan-m/ECC (+19,626), firecrawl/firecrawl (+16,429) and Graphify-Labs/graphify
       (+15,416). By percentage growth, Muvon/octomind (202 to 659 stars) and
@@ -62,7 +64,7 @@ faq:
       the reference implementation, including the docx, pdf, pptx and xlsx skills.
   - question: How do I give Claude Code memory between sessions?
     answer: >-
-      thedotmack/claude-mem is the most-starred option in this report. It records what the
+      thedotmack/claude-mem is the most-starred option on this page. It records what the
       agent does, compresses it into observations, and injects a compact index into new
       sessions. Graphify-Labs/graphify takes a different approach: it builds a knowledge
       graph of the codebase itself so the agent has structural context without re-reading
@@ -75,15 +77,23 @@ faq:
       or extend them.
   - question: How does Browse Awesome measure trending repositories?
     answer: >-
-      We compare the stored snapshot closest to November 1 with the one closest to
-      December 1 for every repository on five agent-focused awesome lists, scale the change
-      to a 30-day pace, and re-check every featured repository against GitHub before
-      publishing. Stars measure attention, not quality.
+      We compare the stored snapshot closest to the start of the month with the one
+      closest to the end (November 1 and December 1 for the November 2026 edition) for every
+      repository on five agent-focused awesome lists, scale the change to a 30-day pace, and
+      re-check every featured repository against GitHub before publishing. The page is
+      refreshed monthly. Stars measure attention, not quality.
 ---
 
-**Short answer:** November's fastest-growing AI agent repositories on GitHub were mostly not agents. They were **skills**: folders of instructions that teach Claude Code, Codex and other coding agents how to do a specific job. Three of the top six star gainers are skill collections, and most of the rest give agents memory, codebase context, or the live web.
+**Short answer:** The fastest-growing AI agent repositories on GitHub are mostly not agents. In the latest edition (November 2026 data), they were **skills**: folders of instructions that teach Claude Code, Codex and other coding agents how to do a specific job. Three of the top six star gainers are skill collections, and most of the rest give agents memory, codebase context, or the live web.
 
-This report covers the 378 agent repositories on five curated lists that Browse Awesome tracks. For each project below you get what it actually does, who it's for, how to install it, and what to check before adopting it. We read every README and release page on December 6, 2026; the growth numbers come from our own repository snapshots.
+This page covers the 378 agent repositories on five curated lists that Browse Awesome tracks. For each project below you get what it actually does, who it's for, how to install it, and what to check before adopting it. We read every README and release page on December 6, 2026; the growth numbers come from our own repository snapshots.
+
+## What changed in this edition
+
+- **First edition (November 2026 data).** This page replaces our monthly open-source AI agents report and is now refreshed every month at this URL. From the next update, this section lists new entries, repositories that dropped out and the biggest movers.
+- **Skills led the star gains.** Three of the top six star gainers are skill collections, and mattpocock/skills gained the most stars of any agent repository while its commit activity stayed almost flat.
+- **Left out:** forks, archived repositories, awesome lists themselves, one repository that no longer resolves on GitHub, and one whose star count reset mid-window.
+- **License check:** several fast-growing projects aren't permissive open source, including Firecrawl's AGPL-3.0 server.
 
 **Quick picks by job**
 
@@ -95,7 +105,7 @@ This report covers the 378 agent repositories on five curated lists that Browse 
 - **Run many agents like a team:** [paperclipai/paperclip](#10-paperclipaipaperclip-a-control-panel-for-a-team-of-agents)
 - **An open-source, model-agnostic coding agent:** [Muvon/octomind](#muvonoctomind-a-single-binary-coding-agent-for-ci-and-daemons)
 
-## The 10 AI agent repos that gained the most stars
+## Rising this month: the 10 AI agent repos that gained the most stars
 
 | # | Repository | Stars (end of window) | Gained per 30 days | Growth |
 | --- | --- | --- | --- | --- |
@@ -231,7 +241,7 @@ Big repositories dominate absolute gains, so this ranking divides the gain by th
 
 **Best for:** running a model-agnostic coding agent unattended · **Language:** Rust · **License:** Apache-2.0
 
-An open-source coding agent shipped as one Rust binary. It works with your own key for OpenRouter, Anthropic, OpenAI, DeepSeek or Ollama, gets its tools over MCP, and runs as a CLI, a pipe, a daemon, a WebSocket server, or an ACP agent in an editor. Instead of approval prompts, guardrails in `.agents/guardrails.toml` decide what it may do, so it can run non-interactively in CI. Install with `brew install muvon/tap/octomind`, then `octomind run developer`. Its planning and cross-session learning rely on Besydr, an optional closed-source plugin, and its benchmark wins come from the maintainer's own test suite. More in our [hidden gems roundup](/blog/underrated-open-source-ai-agents-november-2026/).
+An open-source coding agent shipped as one Rust binary. It works with your own key for OpenRouter, Anthropic, OpenAI, DeepSeek or Ollama, gets its tools over MCP, and runs as a CLI, a pipe, a daemon, a WebSocket server, or an ACP agent in an editor. Instead of approval prompts, guardrails in `.agents/guardrails.toml` decide what it may do, so it can run non-interactively in CI. Install with `brew install muvon/tap/octomind`, then `octomind run developer`. Its planning and cross-session learning rely on Besydr, an optional closed-source plugin, and its benchmark wins come from the maintainer's own test suite. More in our [hidden gems roundup](/best/underrated-open-source-ai-agents/).
 
 ### busabase/busabase: a shared database for agents and people
 
@@ -249,7 +259,7 @@ OpenSRE reads the logs of a failed CI/CD run, works out whether CI or the code i
 
 **Best for:** letting coding agents search code and docs instead of reading files one by one · **Language:** Rust · **License:** Apache-2.0 (engine)
 
-One binary that indexes code, docs, logs, CSV and PDFs for full-text, vector and hybrid search behind an Elasticsearch-compatible API. `xerj init` wires it into Claude Code or Cursor. It's still a 1.0 release candidate, and its Query-1 model ships only in the proprietary release binaries. Full write-up in our [newcomers post](/blog/new-open-source-ai-agents-november-2026/).
+One binary that indexes code, docs, logs, CSV and PDFs for full-text, vector and hybrid search behind an Elasticsearch-compatible API. `xerj init` wires it into Claude Code or Cursor. It's still a 1.0 release candidate, and its Query-1 model ships only in the proprietary release binaries. Full write-up in our [newcomers guide](/best/new-open-source-ai-agents/).
 
 ### openai/codex-security: OpenAI's vulnerability scanner CLI
 
@@ -275,12 +285,12 @@ You keep one source folder of skills, agents, rules, MCP connections and hooks, 
 
 More than 100 skills in the open Agent Skills format, including GKE GPU and TPU troubleshooting playbooks and BigQuery migration tools. Install with `npx skills add google/skills`. Nearly all of them assume a Google Cloud project, and there are no versioned releases to pin.
 
-## What the November data says about AI agents
+## What the latest data says about AI agents
 
 - **Skills are where the attention is.** mattpocock/skills, superpowers, anthropics/skills and agent-skills together added more than 70,000 stars at a 30-day pace, with very little code churn. Skills are portable between agents, which helps explain why they spread faster than any single agent.
-- **Context is the next bottleneck.** Graphify, claude-mem and xerj all try to stop agents from re-reading files or forgetting what happened last session. Two more context tools show up in our [development activity report](/blog/open-source-ai-coding-agents-november-2026/): context-mode and code-review-graph.
-- **Evaluation is becoming infrastructure.** Terminal-Bench and Claw-Eval both grew faster than most agents. If you're choosing between harnesses, benchmark them on your own tasks before trusting README claims, including the ones quoted in this post.
-- **Check the license.** Several fast-growing projects aren't permissive open source: Firecrawl's server is AGPL-3.0, and in the companion posts context-mode is source-available (Elastic License 2.0) and open-connector uses a modified Apache license.
+- **Context is the next bottleneck.** Graphify, claude-mem and xerj all try to stop agents from re-reading files or forgetting what happened last session. Two more context tools show up in our [development activity ranking](/best/open-source-ai-coding-agents/): context-mode and code-review-graph.
+- **Evaluation is becoming infrastructure.** Terminal-Bench and Claw-Eval both grew faster than most agents. If you're choosing between harnesses, benchmark them on your own tasks before trusting README claims, including the ones quoted on this page.
+- **Check the license.** Several fast-growing projects aren't permissive open source: Firecrawl's server is AGPL-3.0, and in the companion guides context-mode is source-available (Elastic License 2.0) and open-connector uses a modified Apache license.
 
 ## How we measured this
 
@@ -288,14 +298,13 @@ Browse Awesome stores periodic snapshots of every repository it indexes. For eac
 
 The pool is the 378 repositories with usable November snapshots from [Awesome Agent Harness](/lists/awesome-agent-harness/), [Awesome Harness Engineering](/lists/awesome-harness-engineering/), [Awesome CLI Coding Agents](/lists/awesome-cli-coding-agents/), [Awesome Agents](/lists/awesome-agents/) and [Awesome Claws](/lists/awesome-claws/). We excluded forks, archived repositories, awesome lists themselves, one repository that no longer resolves on GitHub, and one whose star count reset mid-window. Project descriptions, licenses and releases were read from each repository on December 6, 2026. Benchmark figures are the projects' own claims unless stated otherwise.
 
-Stars measure attention, not quality. See [how to read GitHub star growth](/blog/github-star-growth/) for the caveats, and [how to shortlist GitHub repositories](/blog/how-to-shortlist-github-repositories/) before you adopt anything.
+Stars measure attention, not quality. See [how to read GitHub star growth](/blog/github-star-growth/) for the caveats, and [how to shortlist GitHub repositories](/blog/how-to-shortlist-github-repositories/) before you adopt anything. We repeat this every month and update the page in place.
 
-## More from the November 2026 AI agent series
+## More open-source AI agent guides
 
-- [Most actively developed open-source AI agents](/blog/open-source-ai-coding-agents-november-2026/): ranked by commits, with open-source alternatives to Claude Code
-- [Underrated open-source AI agent tools under 2,500 stars](/blog/underrated-open-source-ai-agents-november-2026/)
-- [New AI agent repos of 2026 that are already growing](/blog/new-open-source-ai-agents-november-2026/)
-
-Looking for AI tools beyond coding agents? Our [trending open-source AI tools report](/blog/trending-open-source-ai-tools-november-2026/) covers local LLMs, voice cloning, video and scraping, with a separate guide to [local LLM tools](/blog/local-llm-tools-november-2026/).
+- [Most actively developed open-source AI agents](/best/open-source-ai-coding-agents/): ranked by commits, with open-source alternatives to Claude Code
+- [Underrated open-source AI agent tools under 2,500 stars](/best/underrated-open-source-ai-agents/)
+- [New AI agent repos of 2026 that are already growing](/best/new-open-source-ai-agents/)
+- Beyond coding agents: [open-source AI tools](/best/open-source-ai-tools/) for local LLMs, voice cloning, video and scraping, with a separate guide to [local LLM tools](/best/local-llm-tools/)
 
 Browse the full catalogs on [Awesome Agent Harness](/lists/awesome-agent-harness/) and [Awesome CLI Coding Agents](/lists/awesome-cli-coding-agents/), or sort any list by star growth in [repository search](/repos/).

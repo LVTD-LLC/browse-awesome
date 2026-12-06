@@ -1,18 +1,20 @@
 ---
-title: "9 underrated open-source AI agent tools under 2,500 stars: November 2026"
-seo_title: 9 Underrated Open-Source AI Agent Repos (Nov 2026)
+title: "Underrated open-source AI agents under 2,500 stars"
+seo_title: Underrated Open-Source AI Agents Under 2,500 Stars (2026)
 description: >-
   Small open-source AI agent, orchestration and evaluation projects on GitHub with
-  fewer than 2,500 stars but real growth and steady development in November 2026,
-  with what each does, how to try it, and what to watch for.
-meta_description: Nine underrated open-source AI agent repos under 2,500 GitHub stars, from multi-agent orchestrators to agent benchmarks, with install notes and caveats.
+  fewer than 2,500 stars but real growth and steady development, with what each
+  does, how to try it, and what to watch for. Refreshed monthly from Browse
+  Awesome snapshots.
+meta_description: Underrated open-source AI agent repos under 2,500 GitHub stars, from multi-agent orchestrators to agent benchmarks, with install notes. Refreshed monthly.
+edition: November 2026
 published_at: 2026-12-06T11:00:00+03:00
-updated_at: 2026-12-06T15:00:00+03:00
+updated_at: 2026-12-06T18:00:00+03:00
 author: Browse Awesome Team
 author_type: Organization
 heading_anchors: true
 categories:
-  - Monthly reports
+  - Best of
   - AI agents
 tags:
   - Hidden gems
@@ -37,14 +39,14 @@ featured_repositories:
 faq:
   - question: How can I run multiple AI coding agents in parallel?
     answer: >-
-      Three small projects in this list do it differently. GoogleCloudPlatform/scion runs
+      Three small projects on this page do it differently. GoogleCloudPlatform/scion runs
       agents such as Claude Code, Codex and Gemini CLI in isolated containers with their own
       workspaces. awslabs/cli-agent-orchestrator runs a supervisor agent that hands work to
       worker CLIs in separate tmux sessions. the-open-engine/zeroshot defines the work as a graph
       of writer, reviewer and test steps that agents can't skip.
   - question: How do you pick hidden-gem repositories?
     answer: >-
-      A repository had to finish November with fewer than 2,500 stars, start with at least 50,
+      A repository had to finish the monthly window with fewer than 2,500 stars, start with at least 50,
       and record at least 100 commits per 30 days. We ranked the survivors on a mix of star gain
       and commit activity, then read each README, license and release history.
   - question: How do I benchmark an AI coding agent?
@@ -55,9 +57,15 @@ faq:
       subset.
 ---
 
-**Short answer:** the best small AI agent projects in November 2026 were mostly about **running several coding agents at once and checking their work**. Google's Scion, AWS Labs' CLI Agent Orchestrator and zeroshot all coordinate Claude Code, Codex and similar agents, and none of them had more than 2,300 stars at the end of the month.
+**Short answer:** the best small AI agent projects right now are mostly about **running several coding agents at once and checking their work**. In the latest edition (November 2026 data), Google's Scion, AWS Labs' CLI Agent Orchestrator and zeroshot all coordinate Claude Code, Codex and similar agents, and none of them had more than 2,300 stars at the end of the month.
 
-The agent repositories everyone stars are easy to find. These are the ones worth checking before everyone else does. To qualify, a repository had to finish the month with **fewer than 2,500 stars**, start with at least 50, and record **at least 100 commits per 30 days**. We ranked the survivors on a mix of star gain and commit activity, then read every README, license and release page. It's a filter, not a verdict: each project still needs your own review. This is part of the [November 2026 AI agent series](/blog/trending-open-source-ai-agents-november-2026/).
+The agent repositories everyone stars are easy to find. These are the ones worth checking before everyone else does. To qualify, a repository had to finish the month with **fewer than 2,500 stars**, start with at least 50, and record **at least 100 commits per 30 days**. We ranked the survivors on a mix of star gain and commit activity, then read every README, license and release page. It's a filter, not a verdict: each project still needs your own review. This is part of our [best open-source AI agents](/best/open-source-ai-agents/) guides.
+
+## What changed in this edition
+
+- **First edition (November 2026 data).** This page replaces our monthly open-source AI agents report and is now refreshed every month at this URL. From the next update, this section lists new entries, repositories that dropped out and the biggest movers.
+- **Orchestration dominated the shortlist.** Scion, CLI Agent Orchestrator and zeroshot all coordinate several coding agents, and Scion added about 1,400 commits per 30 days with only about 2,100 stars.
+- **Read the fine print:** Muvon/octomind's planning and cross-session learning depend on Besydr, a closed-source plugin, and razzant/ouroboros's commit count likely includes the agent's own commits.
 
 | Repository | What it does | Stars (end) | Commits per 30 days |
 | --- | --- | --- | --- |
@@ -119,7 +127,7 @@ zeroshot calls itself "the software factory factory." You describe the work as a
 
 **Best for:** giving several agents a durable system of record that people can review · **Language:** TypeScript · **License:** MIT · **Latest release:** v1.6.0 (Nov 28, 2026)
 
-Busabase is a self-hostable workspace of typed records, docs, files, skills and small apps that agents and people share. Every agent write arrives as a change request with a diff and history, and permissions decide whether it merges straight away or waits for a person. Agents connect through an Agent Skill, MCP, OpenAPI, a CLI, or TypeScript and Python SDKs. It grew from 552 to 932 stars and also appears in our [newcomers post](/blog/new-open-source-ai-agents-november-2026/).
+Busabase is a self-hostable workspace of typed records, docs, files, skills and small apps that agents and people share. Every agent write arrives as a change request with a diff and history, and permissions decide whether it merges straight away or waits for a person. Agents connect through an Agent Skill, MCP, OpenAPI, a CLI, or TypeScript and Python SDKs. It grew from 552 to 932 stars and also appears in our [newcomers guide](/best/new-open-source-ai-agents/).
 
 **Install:** `npx -y busabase@latest server`, or Docker and desktop apps
 
@@ -159,16 +167,16 @@ Terminal-Bench is a continuously updated set of hard terminal tasks with a publi
 
 **Best for:** experimenting with an agent that modifies its own code · **Language:** Python · **License:** MIT
 
-Ouroboros recorded nearly 7,000 commits per 30 days. Given that it changes its own code through reviewed commits, that volume likely includes the agent's own work, so skim the history before reading the count as maintainer effort. It's one of the more interesting experiments in the category, with default spend caps of $200 total and $50 per task. Full write-up in our [development activity report](/blog/open-source-ai-coding-agents-november-2026/).
+Ouroboros recorded nearly 7,000 commits per 30 days. Given that it changes its own code through reviewed commits, that volume likely includes the agent's own work, so skim the history before reading the count as maintainer effort. It's one of the more interesting experiments in the category, with default spend caps of $200 total and $50 per task. Full write-up in our [development activity ranking](/best/open-source-ai-coding-agents/).
 
 ## How we measured this
 
 Browse Awesome stores periodic snapshots of every repository it indexes. For each repository we took the snapshot closest to November 1, 2026 and the one closest to December 1, 2026, kept pairs at least 18 days apart, and compared star and commit counts. Most windows ran November 1 to December 1; others ran as early as October 18 or as late as December 3, so every "per 30 days" figure scales the observed change to a 30-day pace.
 
-The pool is the 378 repositories with usable November snapshots from [Awesome Agent Harness](/lists/awesome-agent-harness/), [Awesome Harness Engineering](/lists/awesome-harness-engineering/), [Awesome CLI Coding Agents](/lists/awesome-cli-coding-agents/), [Awesome Agents](/lists/awesome-agents/) and [Awesome Claws](/lists/awesome-claws/), excluding forks, archived repositories and awesome lists. Project details were read from each repository on December 6, 2026; benchmark figures are the projects' own claims. Before adopting a small project, use our [repository shortlisting checklist](/blog/how-to-shortlist-github-repositories/).
+The pool is the 378 repositories with usable November snapshots from [Awesome Agent Harness](/lists/awesome-agent-harness/), [Awesome Harness Engineering](/lists/awesome-harness-engineering/), [Awesome CLI Coding Agents](/lists/awesome-cli-coding-agents/), [Awesome Agents](/lists/awesome-agents/) and [Awesome Claws](/lists/awesome-claws/), excluding forks, archived repositories and awesome lists. Project details were read from each repository on December 6, 2026; benchmark figures are the projects' own claims. Before adopting a small project, use our [repository shortlisting checklist](/blog/how-to-shortlist-github-repositories/). We repeat this every month and update the page in place.
 
-## More from the November 2026 AI agent series
+## More open-source AI agent guides
 
-- [Trending AI agent repos on GitHub](/blog/trending-open-source-ai-agents-november-2026/)
-- [Most actively developed open-source AI agents](/blog/open-source-ai-coding-agents-november-2026/)
-- [New AI agent repos of 2026 that are already growing](/blog/new-open-source-ai-agents-november-2026/)
+- [Best open-source AI agents on GitHub](/best/open-source-ai-agents/)
+- [Most actively developed open-source AI agents](/best/open-source-ai-coding-agents/)
+- [New AI agent repos of 2026 that are already growing](/best/new-open-source-ai-agents/)

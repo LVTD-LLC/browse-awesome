@@ -1,19 +1,20 @@
 ---
-title: "12 underrated open-source AI tools under 10,000 stars: November 2026"
-seo_title: 12 Underrated Open-Source AI Tools (Nov 2026)
+title: "Underrated open-source AI tools under 10,000 stars"
+seo_title: Underrated Open-Source AI Tools Under 10K Stars (2026)
 description: >-
-  Twelve open-source AI projects on GitHub with fewer than 10,000 stars but steady
-  growth or development in November 2026, from a local model-swapping proxy and LLM
-  gateways to KV-cache infrastructure, document extraction and RL training, with
-  install notes and caveats.
-meta_description: Twelve underrated open-source AI tools under 10,000 GitHub stars, from llama-swap and LLM gateways to RAG, security and RL training, with caveats.
+  Open-source AI projects on GitHub with fewer than 10,000 stars but steady growth
+  or development, from a local model-swapping proxy and LLM gateways to KV-cache
+  infrastructure, document extraction and RL training, with install notes and
+  caveats. Refreshed monthly from Browse Awesome snapshots.
+meta_description: Underrated open-source AI tools under 10,000 GitHub stars, from llama-swap and LLM gateways to RAG and RL training. Refreshed monthly.
+edition: November 2026
 published_at: 2026-12-06T16:00:00+03:00
-updated_at: 2026-12-06T16:00:00+03:00
+updated_at: 2026-12-06T18:00:00+03:00
 author: Browse Awesome Team
 author_type: Organization
 heading_anchors: true
 categories:
-  - Monthly reports
+  - Best of
   - Open-source AI
 tags:
   - Hidden gems
@@ -42,12 +43,12 @@ featured_repositories:
 faq:
   - question: What are some underrated open-source AI tools?
     answer: >-
-      In November 2026, twelve projects under 10,000 GitHub stars stood out to us:
+      In the November 2026 edition, twelve projects under 10,000 GitHub stars stood out to us:
       llama-swap for switching local models, tabbyAPI and Maid for running models locally,
       Bifrost, llm-d and Mooncake for gateways and serving at scale, agentsview and
       code-graph-rag for developers, ContextGem and Infinity for documents and RAG,
       Dark-Moon for authorized pentesting, and prime-rl for RL training. Each was growing or
-      actively developed, and each has caveats listed in this post.
+      actively developed, and each has caveats listed on this page.
   - question: How do I switch between local models automatically?
     answer: >-
       llama-swap is a single Go binary that sits in front of local inference servers such
@@ -63,15 +64,21 @@ faq:
       routing role on one machine.
   - question: How do you pick hidden-gem repositories?
     answer: >-
-      A repository had to finish November with fewer than 10,000 stars, start with at least
+      A repository had to finish the measured month with fewer than 10,000 stars, start with at least
       1,000, and either gain at least 40 stars or add at least 50 commits per 30 days. From
       the repositories that passed, we hand-picked the most useful after reading each README,
       license and release history.
 ---
 
-**Short answer:** the most useful under-the-radar open-source AI projects in November 2026 were mostly **plumbing**: [llama-swap](#mostlygeekllama-swap-swap-local-models-on-demand-behind-one-endpoint) for switching local models on demand, [Bifrost](#maximhqbifrost-a-self-hosted-gateway-for-23-llm-providers) as a self-hosted LLM gateway, and [llm-d](#llm-dllm-d-distributed-llm-serving-on-kubernetes) and [Mooncake](#kvcache-aimooncake-shared-kv-cache-for-large-inference-clusters) for serving models at cluster scale. None of them had 10,000 stars at the end of the measured window.
+**Short answer:** in the latest edition (November 2026 data), the most useful under-the-radar open-source AI projects were mostly **plumbing**: [llama-swap](#mostlygeekllama-swap-swap-local-models-on-demand-behind-one-endpoint) for switching local models on demand, [Bifrost](#maximhqbifrost-a-self-hosted-gateway-for-23-llm-providers) as a self-hosted LLM gateway, and [llm-d](#llm-dllm-d-distributed-llm-serving-on-kubernetes) and [Mooncake](#kvcache-aimooncake-shared-kv-cache-for-large-inference-clusters) for serving models at cluster scale. None of them had 10,000 stars at the end of the measured window.
 
-The AI repositories with six-figure star counts are easy to find. This list is for the next tier down: projects with a real user base, steady work, and much less attention. To qualify, a repository had to finish November with **fewer than 10,000 stars**, start with **at least 1,000**, and either **gain at least 40 stars or add at least 50 commits per 30 days**. We then hand-picked twelve for usefulness after reading each README, license and release page. It's a filter, not an endorsement: check each project against your own needs. This is part of our [November 2026 open-source AI series](/blog/trending-open-source-ai-tools-november-2026/).
+The AI repositories with six-figure star counts are easy to find. This list is for the next tier down: projects with a real user base, steady work, and much less attention. To qualify, a repository had to finish the measured month with **fewer than 10,000 stars**, start with **at least 1,000**, and either **gain at least 40 stars or add at least 50 commits per 30 days**. We then hand-picked twelve for usefulness after reading each README, license and release page. It's a filter, not an endorsement: check each project against your own needs. This is part of our [best open-source AI tools](/best/open-source-ai-tools/) guides.
+
+## What changed in this edition
+
+- **First edition (November 2026 data).** This page replaces our monthly open-source AI tools report and is now refreshed every month at this URL. From the next update, this section lists new entries, repositories that dropped out and the biggest movers.
+- **Bifrost is about to outgrow this list.** It ended its measured window at 9,784 stars and had passed 10,000 by December 6, 2026.
+- **Two license surprises.** Infinity's v3 server uses a custom "Infinity Restricted MIT License" even though GitHub labels it MIT, and Dark-Moon moved from GPL-3.0 to AGPL-3.0 with v1.7.0.
 
 **Quick picks by job**
 
@@ -111,7 +118,7 @@ llama-swap is a single Go binary that sits in front of local inference servers l
 
 **Install:** `brew tap mostlygeek/llama-swap && brew install llama-swap && llama-swap --config path/to/config.yaml --listen localhost:8080` (Docker images, WinGet, MacPorts and release binaries also exist)
 
-**Worth knowing:** it only manages processes and routes requests; it doesn't run models itself, and you write the YAML config. The WinGet and MacPorts packages are community-maintained. It also appears in our [local LLM tools roundup](/blog/local-llm-tools-november-2026/), next to the model runners it sits in front of.
+**Worth knowing:** it only manages processes and routes requests; it doesn't run models itself, and you write the YAML config. The WinGet and MacPorts packages are community-maintained. It also appears in our [local LLM tools roundup](/best/local-llm-tools/), next to the model runners it sits in front of.
 
 ### theroyallab/tabbyAPI: an OpenAI-compatible server for ExLlamaV3
 
@@ -171,7 +178,7 @@ Mooncake is the serving infrastructure behind Moonshot AI's Kimi. It separates p
 
 **Best for:** heavy Claude Code, Codex and other coding agent users who want past sessions and token spend in one place · **Language:** Go · **License:** MIT · **Latest release:** v0.50.0 (Dec 5, 2026)
 
-agentsview finds session logs from more than 50 coding agents on your machine, including Claude Code, Codex and Aider, syncs them into a local SQLite database and serves a web UI at 127.0.0.1:8080. You get full-text search, optional semantic search through embeddings, an activity heatmap and stats. `agentsview report usage` produces daily token and cost reports broken down by model across all your agents. It added about 737 commits per 30 days and is the only project on this list created in 2026; it also appears in our [new AI tools of 2026 post](/blog/new-open-source-ai-tools-november-2026/).
+agentsview finds session logs from more than 50 coding agents on your machine, including Claude Code, Codex and Aider, syncs them into a local SQLite database and serves a web UI at 127.0.0.1:8080. You get full-text search, optional semantic search through embeddings, an activity heatmap and stats. `agentsview report usage` produces daily token and cost reports broken down by model across all your agents. It added about 737 commits per 30 days and is the only project on this list created in 2026; it also appears in our [new AI tools of 2026 page](/best/new-open-source-ai-tools/).
 
 **Install:** `curl -fsSL https://agentsview.io/install.sh | bash` (or `brew install --cask agentsview`; there's a PowerShell installer for Windows), then `agentsview serve`
 
@@ -237,11 +244,11 @@ prime-rl is a framework for fully asynchronous reinforcement learning on languag
 
 Browse Awesome stores periodic snapshots of every repository it indexes. For each repository we took the snapshot closest to November 1, 2026 and the one closest to December 1, 2026, kept pairs at least 18 days apart, and scaled the star and commit changes to a 30-day pace. Windows ran between October 16 and December 5, so every "per 30 days" figure is a pace, not a calendar-month count, and "Stars (end)" is the count at the end of each repository's window.
 
-The pool is the 582 repositories with usable November snapshots on [Awesome Opensource AI](/lists/awesome-opensource-ai/), excluding forks, archived repositories, awesome lists, and repositories already covered in our [AI agent series](/blog/trending-open-source-ai-agents-november-2026/). We left out cactus-compute/cactus because its star and commit counts jumped when another repository was merged into it mid-month. For this post, a repository had to end the window under 10,000 stars, start with at least 1,000, and either gain at least 40 stars or add at least 50 commits per 30 days; we then picked twelve by hand after reading each README. Project details were read from each repository on December 6, 2026, and benchmark claims are the projects' own. Before adopting a small project, run it through our [repository shortlisting checklist](/blog/how-to-shortlist-github-repositories/).
+The pool is the 582 repositories with usable November snapshots on [Awesome Opensource AI](/lists/awesome-opensource-ai/), excluding forks, archived repositories, awesome lists, and repositories already covered in our [AI agent guides](/best/open-source-ai-agents/). We left out cactus-compute/cactus because its star and commit counts jumped when another repository was merged into it mid-month. For this page, a repository had to end the window under 10,000 stars, start with at least 1,000, and either gain at least 40 stars or add at least 50 commits per 30 days; we then picked twelve by hand after reading each README. Project details were read from each repository on December 6, 2026, and benchmark claims are the projects' own. Before adopting a small project, run it through our [repository shortlisting checklist](/blog/how-to-shortlist-github-repositories/). We repeat this every month and update the page in place.
 
-## More from the November 2026 open-source AI series
+## More open-source AI tool guides
 
-- [Trending open-source AI tools on GitHub](/blog/trending-open-source-ai-tools-november-2026/)
-- [Local LLM tools worth running in 2026](/blog/local-llm-tools-november-2026/)
-- [Open-source ElevenLabs alternatives and local TTS](/blog/open-source-elevenlabs-alternatives-november-2026/)
-- [New open-source AI tools of 2026](/blog/new-open-source-ai-tools-november-2026/)
+- [Best open-source AI tools on GitHub](/best/open-source-ai-tools/)
+- [Best local LLM tools](/best/local-llm-tools/)
+- [Best open-source ElevenLabs alternatives and local TTS](/best/open-source-elevenlabs-alternatives/)
+- [New open-source AI tools of 2026](/best/new-open-source-ai-tools/)
