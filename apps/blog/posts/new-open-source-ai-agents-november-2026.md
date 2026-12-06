@@ -58,7 +58,7 @@ faq:
 
 **Short answer:** the breakout new AI agent repository of 2026 is [xerj](#xerj-orgxerj-a-local-search-engine-for-coding-agents), a local search engine and MCP server for coding agents created on June 30 that passed 23,000 stars by December 1. Most of the other newcomers still growing in November are **infrastructure for agents**: harnesses, connector gateways, documentation generators, and a virtual terminal.
 
-Most repositories created in a given month don't survive the next one. Every project here was created between May and July 2026, and each was still gaining at least 100 stars or shipping at least 200 commits per 30 days by November. We read each README, license and release page to explain what they do and what to check before using them. This is part of the [November 2026 AI agent series](/blog/ai-agent-github-repos-november-2026/).
+Most repositories created in a given month don't survive the next one. Every project here was created between May and July 2026, and each was still gaining at least 100 stars or shipping at least 200 commits per 30 days by November. We read each README, license and release page to explain what they do and what to check before using them. This is part of the [November 2026 AI agent series](/blog/trending-open-source-ai-agents-november-2026/).
 
 | Repository | Created | Stars (end) | Gained per 30 days |
 | --- | --- | --- | --- |
@@ -128,7 +128,7 @@ TrueForge runs the agent loop for you: model calls, MCP tools, skills, sandboxin
 
 ### kirodotdev/KiroCrew: a persistent, self-improving workspace
 
-KiroCrew, created July 16 by the Kiro team, recorded more than 8,000 commits at a 30-day pace, more than any other newcomer, which likely reflects automated activity. It keeps sessions, memory, schedules and checkpoints across restarts. See its full write-up in our [development activity report](/blog/most-active-ai-agent-repos-november-2026/).
+KiroCrew, created July 16 by the Kiro team, recorded more than 8,000 commits at a 30-day pace, more than any other newcomer, which likely reflects automated activity. It keeps sessions, memory, schedules and checkpoints across restarts. See its full write-up in our [development activity report](/blog/open-source-ai-coding-agents-november-2026/).
 
 ## Infrastructure for agents
 
@@ -144,7 +144,7 @@ An open-source alternative to Composio and Pipedream. The gateway stores API key
 
 ### strukto-ai/mirage and busabase/busabase
 
-[strukto-ai/mirage](https://github.com/strukto-ai/mirage), created May 6, is a virtual terminal that mounts S3, Slack, Gmail, GitHub and other services as one filesystem for agents, with a policy engine on every command. It recorded about 2,000 commits at a 30-day pace; full details are in the [development activity report](/blog/most-active-ai-agent-repos-november-2026/). [busabase/busabase](https://github.com/busabase/busabase), created June 23, gives agents and people a shared database where every agent write is a reviewable change request; see the [hidden gems roundup](/blog/hidden-gem-ai-agent-repos-november-2026/).
+[strukto-ai/mirage](https://github.com/strukto-ai/mirage), created May 6, is a virtual terminal that mounts S3, Slack, Gmail, GitHub and other services as one filesystem for agents, with a policy engine on every command. It recorded about 2,000 commits at a 30-day pace; full details are in the [development activity report](/blog/open-source-ai-coding-agents-november-2026/). [busabase/busabase](https://github.com/busabase/busabase), created June 23, gives agents and people a shared database where every agent write is a reviewable change request; see the [hidden gems roundup](/blog/underrated-open-source-ai-agents-november-2026/).
 
 ## One that didn't make the table
 
@@ -158,6 +158,6 @@ Browse Awesome stores periodic snapshots of every repository it indexes. For eac
 
 ## More from the November 2026 AI agent series
 
-- [Trending AI agent repos on GitHub](/blog/ai-agent-github-repos-november-2026/)
-- [Most actively developed open-source AI agents](/blog/most-active-ai-agent-repos-november-2026/)
-- [Underrated open-source AI agent tools under 2,500 stars](/blog/hidden-gem-ai-agent-repos-november-2026/)
+- [Trending AI agent repos on GitHub](/blog/trending-open-source-ai-agents-november-2026/)
+- [Most actively developed open-source AI agents](/blog/open-source-ai-coding-agents-november-2026/)
+- [Underrated open-source AI agent tools under 2,500 stars](/blog/underrated-open-source-ai-agents-november-2026/)

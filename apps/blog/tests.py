@@ -10,6 +10,7 @@ from django.urls import reverse
 
 from apps.blog.markdown import render_blog_markdown
 from apps.blog.services import (
+    LEGACY_BLOG_SLUGS,
     BlogPostValidationError,
     blog_post_schema,
     get_blog_post,
@@ -625,10 +626,10 @@ def _schema_blocks(content):
 @pytest.mark.parametrize(
     "slug",
     [
-        "ai-agent-github-repos-november-2026",
-        "most-active-ai-agent-repos-november-2026",
-        "hidden-gem-ai-agent-repos-november-2026",
-        "new-ai-agent-repos-november-2026",
+        "trending-open-source-ai-agents-november-2026",
+        "open-source-ai-coding-agents-november-2026",
+        "underrated-open-source-ai-agents-november-2026",
+        "new-open-source-ai-agents-november-2026",
     ],
 )
 def test_ai_agent_report_renders_scrollable_tables_faq_and_item_list(client, slug):
@@ -676,3 +677,12 @@ def test_blog_rejects_malformed_faq_and_repositories(blog_posts_dir):
     )
     with pytest.raises(BlogPostValidationError, match="featured_repositories"):
         get_blog_post("bad-roundup")
+
+
+@pytest.mark.parametrize("old_slug,new_slug", sorted(LEGACY_BLOG_SLUGS.items()))
+def test_legacy_ai_agent_slugs_permanently_redirect(client, old_slug, new_slug):
+    response = client.get(f"/blog/{old_slug}/")
+
+    assert response.status_code == 301
+    assert response["Location"] == f"/blog/{new_slug}/"
+    assert get_blog_post(new_slug)

@@ -231,7 +231,7 @@ Big repositories dominate absolute gains, so this ranking divides the gain by th
 
 **Best for:** running a model-agnostic coding agent unattended · **Language:** Rust · **License:** Apache-2.0
 
-An open-source coding agent shipped as one Rust binary. It works with your own key for OpenRouter, Anthropic, OpenAI, DeepSeek or Ollama, gets its tools over MCP, and runs as a CLI, a pipe, a daemon, a WebSocket server, or an ACP agent in an editor. Instead of approval prompts, guardrails in `.agents/guardrails.toml` decide what it may do, so it can run non-interactively in CI. Install with `brew install muvon/tap/octomind`, then `octomind run developer`. Its planning and cross-session learning rely on Besydr, an optional closed-source plugin, and its benchmark wins come from the maintainer's own test suite. More in our [hidden gems roundup](/blog/hidden-gem-ai-agent-repos-november-2026/).
+An open-source coding agent shipped as one Rust binary. It works with your own key for OpenRouter, Anthropic, OpenAI, DeepSeek or Ollama, gets its tools over MCP, and runs as a CLI, a pipe, a daemon, a WebSocket server, or an ACP agent in an editor. Instead of approval prompts, guardrails in `.agents/guardrails.toml` decide what it may do, so it can run non-interactively in CI. Install with `brew install muvon/tap/octomind`, then `octomind run developer`. Its planning and cross-session learning rely on Besydr, an optional closed-source plugin, and its benchmark wins come from the maintainer's own test suite. More in our [hidden gems roundup](/blog/underrated-open-source-ai-agents-november-2026/).
 
 ### busabase/busabase: a shared database for agents and people
 
@@ -249,7 +249,7 @@ OpenSRE reads the logs of a failed CI/CD run, works out whether CI or the code i
 
 **Best for:** letting coding agents search code and docs instead of reading files one by one · **Language:** Rust · **License:** Apache-2.0 (engine)
 
-One binary that indexes code, docs, logs, CSV and PDFs for full-text, vector and hybrid search behind an Elasticsearch-compatible API. `xerj init` wires it into Claude Code or Cursor. It's still a 1.0 release candidate, and its Query-1 model ships only in the proprietary release binaries. Full write-up in our [newcomers post](/blog/new-ai-agent-repos-november-2026/).
+One binary that indexes code, docs, logs, CSV and PDFs for full-text, vector and hybrid search behind an Elasticsearch-compatible API. `xerj init` wires it into Claude Code or Cursor. It's still a 1.0 release candidate, and its Query-1 model ships only in the proprietary release binaries. Full write-up in our [newcomers post](/blog/new-open-source-ai-agents-november-2026/).
 
 ### openai/codex-security: OpenAI's vulnerability scanner CLI
 
@@ -278,7 +278,7 @@ More than 100 skills in the open Agent Skills format, including GKE GPU and TPU 
 ## What the November data says about AI agents
 
 - **Skills are where the attention is.** mattpocock/skills, superpowers, anthropics/skills and agent-skills together added more than 70,000 stars at a 30-day pace, with very little code churn. Skills are portable between agents, which helps explain why they spread faster than any single agent.
-- **Context is the next bottleneck.** Graphify, claude-mem and xerj all try to stop agents from re-reading files or forgetting what happened last session. Two more context tools show up in our [development activity report](/blog/most-active-ai-agent-repos-november-2026/): context-mode and code-review-graph.
+- **Context is the next bottleneck.** Graphify, claude-mem and xerj all try to stop agents from re-reading files or forgetting what happened last session. Two more context tools show up in our [development activity report](/blog/open-source-ai-coding-agents-november-2026/): context-mode and code-review-graph.
 - **Evaluation is becoming infrastructure.** Terminal-Bench and Claw-Eval both grew faster than most agents. If you're choosing between harnesses, benchmark them on your own tasks before trusting README claims, including the ones quoted in this post.
 - **Check the license.** Several fast-growing projects aren't permissive open source: Firecrawl's server is AGPL-3.0, and in the companion posts context-mode is source-available (Elastic License 2.0) and open-connector uses a modified Apache license.
 
@@ -292,8 +292,8 @@ Stars measure attention, not quality. See [how to read GitHub star growth](/blog
 
 ## More from the November 2026 AI agent series
 
-- [Most actively developed open-source AI agents](/blog/most-active-ai-agent-repos-november-2026/): ranked by commits, with open-source alternatives to Claude Code
-- [Underrated open-source AI agent tools under 2,500 stars](/blog/hidden-gem-ai-agent-repos-november-2026/)
-- [New AI agent repos of 2026 that are already growing](/blog/new-ai-agent-repos-november-2026/)
+- [Most actively developed open-source AI agents](/blog/open-source-ai-coding-agents-november-2026/): ranked by commits, with open-source alternatives to Claude Code
+- [Underrated open-source AI agent tools under 2,500 stars](/blog/underrated-open-source-ai-agents-november-2026/)
+- [New AI agent repos of 2026 that are already growing](/blog/new-open-source-ai-agents-november-2026/)
 
 Browse the full catalogs on [Awesome Agent Harness](/lists/awesome-agent-harness/) and [Awesome CLI Coding Agents](/lists/awesome-cli-coding-agents/), or sort any list by star growth in [repository search](/repos/).

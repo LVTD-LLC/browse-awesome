@@ -18,6 +18,14 @@ from django.utils.html import strip_tags
 from apps.blog.markdown import render_blog_markdown
 
 BLOG_TITLE = "Browse Awesome Blog"
+
+# Retired slugs that permanently redirect to their current post.
+LEGACY_BLOG_SLUGS = {
+    "ai-agent-github-repos-november-2026": "trending-open-source-ai-agents-november-2026",
+    "most-active-ai-agent-repos-november-2026": "open-source-ai-coding-agents-november-2026",
+    "hidden-gem-ai-agent-repos-november-2026": "underrated-open-source-ai-agents-november-2026",
+    "new-ai-agent-repos-november-2026": "new-open-source-ai-agents-november-2026",
+}
 BLOG_DESCRIPTION = (
     "Research notes, repository discovery guides, and product updates from Browse Awesome."
 )
