@@ -3,6 +3,9 @@
 ## 2026-12-06
 
 - Publish the first monthly category report: a four-part November 2026 series on AI agent repositories covering star growth, commit activity, hidden gems, and newcomers.
+- Rewrite the November 2026 AI agent series around how people search (open-source AI agents, Claude Code skills and memory, Claude Code alternatives), with a researched write-up, install command, license and caveats for every featured repository.
+- Keep wide blog tables inside a horizontal scroll area on small screens instead of widening the page.
+- Blog posts can declare FAQs and featured repositories in frontmatter to render a visible FAQ plus FAQPage and ItemList structured data; headings now get anchor IDs for in-page links.
 
 ## 2026-12-05
 

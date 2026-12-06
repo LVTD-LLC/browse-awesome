@@ -77,9 +77,23 @@
             </p>
             {% include "blog/includes/history_probe_process.html" %}
         {% endif %}
-        <div class="prose prose-gray mt-8 max-w-none dark:prose-invert{% if post.slug == 'find-django-github-projects' or post.slug == 'filter-github-repositories-by-license' or post.slug == 'verify-django-history-write-paths' %} [&_h2]:scroll-mt-28 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto{% endif %}">
+        <div class="blog-prose prose prose-gray mt-8 max-w-none min-w-0 dark:prose-invert [&_h2]:scroll-mt-28 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto">
             {{ post_html|safe }}
         </div>
+        {% if post.faq %}
+            <section aria-labelledby="faq-title"
+                     class="mt-12 border-t border-gray-200 pt-8 dark:border-gray-800">
+                <h2 id="faq-title" class="text-2xl font-bold text-gray-950 dark:text-white">Frequently asked questions</h2>
+                <dl class="mt-6 space-y-6">
+                    {% for question, answer in post.faq %}
+                        <div>
+                            <dt class="font-semibold text-gray-950 dark:text-white">{{ question }}</dt>
+                            <dd class="mt-2 leading-7 text-gray-700 dark:text-gray-300">{{ answer }}</dd>
+                        </div>
+                    {% endfor %}
+                </dl>
+            </section>
+        {% endif %}
         {% if post.tags %}
             <footer class="mt-10 flex flex-wrap gap-2 border-t border-gray-200 pt-6 dark:border-gray-800">
                 {% for tag in post.tags %}

@@ -1,13 +1,13 @@
 ---
-title: "Hidden-gem AI agent repositories under 2,500 stars: November 2026"
-seo_title: Hidden-Gem AI Agent GitHub Repos Under 2,500 Stars, November 2026 | Browse Awesome
+title: "9 underrated open-source AI agent tools under 2,500 stars: November 2026"
+seo_title: 9 Underrated Open-Source AI Agent Repos (Nov 2026)
 description: >-
-  Small AI agent, coding agent, and agent orchestration repositories with fewer
-  than 2,500 GitHub stars that showed real growth and steady development in
-  November 2026.
-meta_description: Underrated AI agent and coding agent GitHub repositories under 2,500 stars with real star growth and active development in November 2026.
+  Small open-source AI agent, orchestration and evaluation projects on GitHub with
+  fewer than 2,500 stars but real growth and steady development in November 2026,
+  with what each does, how to try it, and what to watch for.
+meta_description: Nine underrated open-source AI agent repos under 2,500 GitHub stars, from multi-agent orchestrators to agent benchmarks, with install notes and caveats.
 published_at: 2026-12-06T11:00:00+03:00
-updated_at: 2026-12-06T11:00:00+03:00
+updated_at: 2026-12-06T15:00:00+03:00
 author: Browse Awesome Team
 author_type: Organization
 categories:
@@ -15,60 +15,159 @@ categories:
   - AI agents
 tags:
   - Hidden gems
-  - AI coding agents
   - Agent orchestration
+  - AI agent benchmarks
 keywords:
-  - underrated AI agent repositories
-  - hidden gem GitHub repos
-  - small AI coding agent projects
-  - agent orchestration open source
+  - best open source AI agents
+  - underrated GitHub repos
+  - multi-agent orchestration
+  - run multiple coding agents in parallel
+  - AI agent benchmark
+featured_repositories:
+  - Muvon/octomind
+  - GoogleCloudPlatform/scion
+  - awslabs/cli-agent-orchestrator
+  - the-open-engine/zeroshot
+  - busabase/busabase
+  - OpenAdaptAI/OpenAdapt
+  - NVIDIA-NeMo/Gym
+  - harbor-framework/terminal-bench
+  - razzant/ouroboros
+faq:
+  - question: How can I run multiple AI coding agents in parallel?
+    answer: >-
+      Three small projects in this list do it differently. GoogleCloudPlatform/scion runs
+      agents such as Claude Code, Codex and Gemini CLI in isolated containers with their own
+      workspaces. awslabs/cli-agent-orchestrator runs a supervisor agent that hands work to
+      worker CLIs in separate tmux sessions. the-open-engine/zeroshot defines the work as a graph
+      of writer, reviewer and test steps that agents can't skip.
+  - question: How do you pick hidden-gem repositories?
+    answer: >-
+      A repository had to finish November with fewer than 2,500 stars, start with at least 50,
+      and record at least 100 commits per 30 days. We ranked the survivors on a mix of star gain
+      and commit activity, then read each README, license and release history.
+  - question: How do I benchmark an AI coding agent?
+    answer: >-
+      Terminal-Bench measures agents on hard real-world terminal tasks through the Harbor
+      framework, and NVIDIA's NeMo Gym runs agents on task sets with verifiers and can turn
+      the results into training data. Both cost real model spend, so start with a small task
+      subset.
 ---
 
-The agent repositories everyone stars are easy to find. These are the ones worth checking before everyone else does.
+**Short answer:** the best small AI agent projects in November 2026 were mostly about **running several coding agents at once and checking their work**. Google's Scion, AWS Labs' CLI Agent Orchestrator and zeroshot all coordinate Claude Code, Codex and similar agents, and none of them had more than 2,300 stars at the end of the month.
 
-To qualify, a repository had to finish the month with **fewer than 2,500 stars**, start with at least 50, and record **at least 100 commits per 30 days**. We ranked the survivors on a mix of star gain and commit activity. It's a filter, not a verdict: each project still needs your own review. This is part of the [November 2026 AI agent series](/blog/ai-agent-github-repos-november-2026/).
+The agent repositories everyone stars are easy to find. These are the ones worth checking before everyone else does. To qualify, a repository had to finish the month with **fewer than 2,500 stars**, start with at least 50, and record **at least 100 commits per 30 days**. We ranked the survivors on a mix of star gain and commit activity, then read every README, license and release page. It's a filter, not a verdict: each project still needs your own review. This is part of the [November 2026 AI agent series](/blog/ai-agent-github-repos-november-2026/).
 
-| Repository | Stars at end capture | Stars gained per 30 days | Commits per 30 days | Capture window |
-| --- | --- | --- | --- | --- |
-| [razzant/ouroboros](https://github.com/razzant/ouroboros) | 1,738 | +124 | +6,954 | Oct 22 – Dec 1 |
-| [Muvon/octomind](https://github.com/Muvon/octomind) | 659 | +457 | +293 | Nov 1 – Dec 1 |
-| [OpenAdaptAI/OpenAdapt](https://github.com/OpenAdaptAI/OpenAdapt) | 1,902 | +96 | +1,723 | Oct 20 – Nov 26 |
-| [GoogleCloudPlatform/scion](https://github.com/GoogleCloudPlatform/scion) | 2,138 | +135 | +1,387 | Oct 19 – Nov 25 |
-| [busabase/busabase](https://github.com/busabase/busabase) | 932 | +300 | +107 | Oct 20 – Nov 27 |
-| [NVIDIA-NeMo/Gym](https://github.com/NVIDIA-NeMo/Gym) | 1,358 | +86 | +816 | Oct 19 – Nov 26 |
-| [awslabs/cli-agent-orchestrator](https://github.com/awslabs/cli-agent-orchestrator) | 1,672 | +182 | +245 | Oct 19 – Nov 25 |
-| [the-open-engine/zeroshot](https://github.com/the-open-engine/zeroshot) | 2,256 | +178 | +255 | Nov 1 – Dec 1 |
-| [harbor-framework/terminal-bench](https://github.com/harbor-framework/terminal-bench) | 1,134 | +166 | +135 | Oct 19 – Nov 25 |
+| Repository | What it does | Stars (end) | Commits per 30 days |
+| --- | --- | --- | --- |
+| [Muvon/octomind](https://github.com/Muvon/octomind) | Single-binary coding agent | 659 | +293 |
+| [GoogleCloudPlatform/scion](https://github.com/GoogleCloudPlatform/scion) | Run agent teams in containers | 2,138 | +1,387 |
+| [awslabs/cli-agent-orchestrator](https://github.com/awslabs/cli-agent-orchestrator) | Supervisor and worker CLIs | 1,672 | +245 |
+| [the-open-engine/zeroshot](https://github.com/the-open-engine/zeroshot) | Enforced review and test loops | 2,256 | +255 |
+| [busabase/busabase](https://github.com/busabase/busabase) | Shared database for agents | 932 | +107 |
+| [OpenAdaptAI/OpenAdapt](https://github.com/OpenAdaptAI/OpenAdapt) | Verified GUI agent workflows | 1,902 | +1,723 |
+| [NVIDIA-NeMo/Gym](https://github.com/NVIDIA-NeMo/Gym) | Agent evaluation and RL data | 1,358 | +816 |
+| [harbor-framework/terminal-bench](https://github.com/harbor-framework/terminal-bench) | Terminal agent benchmark | 1,134 | +135 |
+| [razzant/ouroboros](https://github.com/razzant/ouroboros) | Self-modifying agent | 1,738 | +6,954 |
 
-## Why each one is worth a look
+## Coding agents and orchestrators
 
-**[Muvon/octomind](https://github.com/Muvon/octomind)** posted the highest percentage star growth of any repository in this report that started with at least 100 stars: 202 to 659. It's an open-source coding agent and agent runtime shipped as one Rust binary. It works with any model, speaks MCP natively, and runs in a terminal, in CI, or as a daemon.
+### Muvon/octomind: a coding agent built to run unattended
 
-**[GoogleCloudPlatform/scion](https://github.com/GoogleCloudPlatform/scion)** is an orchestration platform for teams of agents. Its README lists ten bundled harnesses, including Claude Code, Codex, Gemini CLI, and OpenCode, running as independent processes in shared workspaces or separate git worktrees. About 1,400 commits per 30 days with only about 2,100 stars makes it one of the least-noticed active projects here.
+**Best for:** a model-agnostic coding agent in CI, scripts or a daemon · **Language:** Rust · **License:** Apache-2.0 · **Latest release:** 0.77.0 (Dec 5, 2026)
 
-**[awslabs/cli-agent-orchestrator](https://github.com/awslabs/cli-agent-orchestrator)** takes a lighter approach to the same problem: multi-agent orchestration for coding CLIs such as Claude Code, Kiro, and Codex, coordinated in isolated tmux sessions.
+Octomind had the highest percentage star growth of any agent repository we track that started with at least 100 stars: 202 to 659. It's an open-source coding agent shipped as a single Rust binary that works with your own key for OpenRouter, Anthropic, OpenAI, DeepSeek or Ollama, and gets tools over MCP. Instead of approval prompts, deterministic guardrails in `.agents/guardrails.toml` decide what it can do, so it can run non-interactively. It has per-request and per-session spend caps, and a non-interactive run that goes over budget exits with a distinct code.
 
-**[the-open-engine/zeroshot](https://github.com/the-open-engine/zeroshot)** calls itself "the software factory factory." You define a workflow for Claude Code, Codex, and other agents as a graph, and the engine enforces it.
+**Install:** `brew install muvon/tap/octomind`, then `octomind run developer` in your project
 
-**[busabase/busabase](https://github.com/busabase/busabase)** is an open-source database and workspace for agents: structured data, durable knowledge, reusable skills, and human review on writes. It grew from 552 to 932 stars. Created in June 2026, it also appears in our [newcomers post](/blog/new-ai-agent-repos-november-2026/).
+**Worth knowing:** planning, completion checks and cross-session learning depend on Besydr, a closed-source plugin that's currently free and can be turned off. The README's head-to-head wins over OpenCode and Codex CLI come from the maintainer's own benchmark suite.
 
-**[OpenAdaptAI/OpenAdapt](https://github.com/OpenAdaptAI/OpenAdapt)** compiles, verifies, and self-heals GUI workflows and agents. It's older than most of this list (created in 2023) and added about 1,700 commits at a 30-day pace.
+### GoogleCloudPlatform/scion: run teams of coding agents in containers
 
-**[NVIDIA-NeMo/Gym](https://github.com/NVIDIA-NeMo/Gym)** and **[harbor-framework/terminal-bench](https://github.com/harbor-framework/terminal-bench)** are evaluation projects. Gym evaluates and improves models and agents using environments. Terminal-bench measures agent work at the frontier. If you're comparing harnesses, these are the tools for doing it carefully.
+**Best for:** running many CLI coding agents in parallel with isolation and visibility · **Language:** Go · **License:** Apache-2.0 · **Latest release:** v0.3.0 (Nov 11, 2026)
 
-**[razzant/ouroboros](https://github.com/razzant/ouroboros)** is the outlier: a "self-creating AI agent" that recorded nearly 7,000 commits per 30 days. Given its premise, that volume likely includes commits the agent makes to its own code. Skim the history before reading the count as maintainer effort. As an experiment, it's one of the more interesting repositories in the category.
+Scion runs each agent inside a container (Docker, Podman, Apple Container, Kubernetes or Cloud Run) with a Git worktree, clone or shared directory as its workspace. Agents get roles, delegate tasks and message each other, and you follow along through a web UI, `tmux attach`, or Slack, Discord and Teams. It bundles ten harnesses, including Claude Code, Codex, Gemini CLI, GitHub Copilot, OpenCode, Hermes and Pi. About 1,400 commits per 30 days with only about 2,100 stars makes it one of the least-noticed active projects we track.
 
-## How these numbers were measured
+**Install:** `brew install homebrew-scion/scion/scion` after tapping it, then `scion server start`, `scion init` and `scion start my-agent "Your task here"`
 
-Browse Awesome stores periodic snapshots of every repository it indexes. For each repository, we took the snapshot closest to November 1, 2026 and the snapshot closest to December 1, 2026, kept pairs at least 18 days apart, and read the star and commit counts from both. Not every repository is captured on the same day, so the windows range from 27 to 41 days. To make them comparable, the "per 30 days" columns scale each observed change to a 30-day pace. The capture window column shows the actual dates.
+**Worth knowing:** it lives in a Google Cloud GitHub organization, but the README says it isn't an officially supported Google product. It's pre-1.0 and needs a container runtime.
 
-The pool is the 378 repositories with usable November captures from five agent-focused lists: [Awesome Agent Harness](/lists/awesome-agent-harness/), [Awesome Harness Engineering](/lists/awesome-harness-engineering/), [Awesome CLI Coding Agents](/lists/awesome-cli-coding-agents/), [Awesome Agents](/lists/awesome-agents/), and [Awesome Claws](/lists/awesome-claws/). We excluded forks, archived repositories, awesome lists themselves, one repository that no longer resolves on GitHub, and one whose star count reset mid-window. Every featured repository was re-checked against GitHub on December 6, 2026.
+### awslabs/cli-agent-orchestrator: a supervisor that delegates to worker CLIs
 
-Stars measure attention, and commit counts measure recorded activity. Neither is a quality score. See [how to read GitHub star growth](/blog/github-star-growth/) for the caveats.
+**Best for:** a supervisor-plus-workers team of coding CLIs on one codebase · **Language:** Python · **License:** Apache-2.0 · **Latest release:** v2.5.5 (Nov 24, 2026)
 
-## The November 2026 AI agent series
+CLI Agent Orchestrator (CAO) from AWS Labs is a lighter take on the same problem. It starts each agent as a full CLI process in its own tmux session, and a supervisor profile gets tools to hand tasks to workers in parallel or in sequence. It supports 13 CLIs, including Kiro CLI, Claude Code, Codex, Copilot CLI, Cursor CLI and OpenCode, each keeping its own authentication. You control it from a web UI on port 9889, the shell, or an MCP server, and the docs cover running it on EC2 or EKS.
 
-- [The fastest-growing AI agent repositories](/blog/ai-agent-github-repos-november-2026/)
-- [The most actively developed AI agent repositories](/blog/most-active-ai-agent-repos-november-2026/)
-- [Hidden-gem AI agent repositories under 2,500 stars](/blog/hidden-gem-ai-agent-repos-november-2026/)
-- [New AI agent repositories created in 2026 that are already growing](/blog/new-ai-agent-repos-november-2026/)
+**Install:** `uv tool install git+https://github.com/awslabs/cli-agent-orchestrator.git@main`, then `cao install code_supervisor` and `cao-server`
+
+**Worth knowing:** it needs Python 3.11+, tmux 3.3+ and at least one agent CLI that's already signed in. Kiro CLI is the default provider, so you'll override it to use Claude Code or Codex.
+
+### the-open-engine/zeroshot: review and test steps an agent can't skip
+
+**Best for:** enforcing independent review and tests around agent-written changes · **Language:** Rust (installed with npm) · **License:** MIT · **Latest release:** v17.6.2 (Dec 3, 2026)
+
+zeroshot calls itself "the software factory factory." You describe the work as a JSON graph of steps: a writer, independent reviewers, tests, CI and merge. Failing reviews loop the work back, and the engine validates the graph before running so loops can't be unbounded. Each step can use a different agent and model. The README explains the design with its own test: in 100 sessions where an agent was asked to build and then check its own program, all 100 stopped after the first build.
+
+**Install:** `npm install -g @the-open-engine-company/zeroshot`
+
+**Worth knowing:** the agent edits your working folder directly, so commit first. Multiple reviewers mean more model usage per task, and stacked PRs are a hosted-platform feature.
+
+## Infrastructure for agents
+
+### busabase/busabase: a shared database with human review
+
+**Best for:** giving several agents a durable system of record that people can review · **Language:** TypeScript · **License:** MIT · **Latest release:** v1.6.0 (Nov 28, 2026)
+
+Busabase is a self-hostable workspace of typed records, docs, files, skills and small apps that agents and people share. Every agent write arrives as a change request with a diff and history, and permissions decide whether it merges straight away or waits for a person. Agents connect through an Agent Skill, MCP, OpenAPI, a CLI, or TypeScript and Python SDKs. It grew from 552 to 932 stars and also appears in our [newcomers post](/blog/new-ai-agent-repos-november-2026/).
+
+**Install:** `npx -y busabase@latest server`, or Docker and desktop apps
+
+**Worth knowing:** created in June 2026 with about six contributors. The embedded database allows one process at a time, and multi-user roles are positioned as a paid cloud feature.
+
+### OpenAdaptAI/OpenAdapt: checks and receipts for computer-use agents
+
+**Best for:** making browser and desktop agent writes verifiable and repeatable · **Language:** Python · **License:** MIT
+
+Older than most of this list (created in 2023), OpenAdapt added about 1,700 commits at a 30-day pace. It wraps a GUI agent so each write is checked against the target record, read back afterward and signed, and it can compile a recorded workflow into a deterministic replay that needs no model calls. It also publishes an open-weights 4B verifier model.
+
+**Install:** `uvx --python 3.12 openadapt@latest quickstart`
+
+**Worth knowing:** its own benchmark tables are mixed, and replay performs real saves without approval, so use a staging environment.
+
+## Evaluation
+
+### NVIDIA-NeMo/Gym: evaluate agents and generate training data
+
+**Best for:** benchmarking agents and producing RL or fine-tuning rollouts · **Language:** Python · **License:** Apache-2.0 · **Latest release:** v0.7.0 (Oct 12, 2026)
+
+NeMo Gym runs agents on task sets, scores every attempt with verifiers, and turns the results into training data. It ships harnesses for Claude Code, Codex, Hermes and OpenClaw, runs attempts in sandboxes such as Docker or Daytona, and can reuse environments written for Harbor and other frameworks. The README says NVIDIA uses it to evaluate its Nemotron models.
+
+**Worth knowing:** it needs Python 3.13.14+ and a model endpoint, some environments need GPUs, and it's pre-1.0 with about 1,950 open issues.
+
+### harbor-framework/terminal-bench: the terminal agent benchmark
+
+**Best for:** measuring how well an agent completes real command-line tasks · **Language:** Python · **License:** Apache-2.0 · **Latest release:** v4.1.0 (Nov 3, 2026)
+
+Terminal-Bench is a continuously updated set of hard terminal tasks with a public leaderboard. You run it through the Harbor framework, picking an agent such as `claude-code` and a model, usually on Modal sandboxes. The README recommends running the reference solutions five times first to validate your sandbox.
+
+**Worth knowing:** it's a benchmark, not a tool, and runs cost model spend. Compare scores only within the same dataset version.
+
+## The outlier
+
+### razzant/ouroboros: a self-creating agent
+
+**Best for:** experimenting with an agent that modifies its own code · **Language:** Python · **License:** MIT
+
+Ouroboros recorded nearly 7,000 commits per 30 days. Given that it changes its own code through reviewed commits, that volume likely includes the agent's own work, so skim the history before reading the count as maintainer effort. It's one of the more interesting experiments in the category, with default spend caps of $200 total and $50 per task. Full write-up in our [development activity report](/blog/most-active-ai-agent-repos-november-2026/).
+
+## How we measured this
+
+Browse Awesome stores periodic snapshots of every repository it indexes. For each repository we took the snapshot closest to November 1, 2026 and the one closest to December 1, 2026, kept pairs at least 18 days apart, and compared star and commit counts. Most windows ran November 1 to December 1; others ran as early as October 18 or as late as December 3, so every "per 30 days" figure scales the observed change to a 30-day pace.
+
+The pool is the 378 repositories with usable November snapshots from [Awesome Agent Harness](/lists/awesome-agent-harness/), [Awesome Harness Engineering](/lists/awesome-harness-engineering/), [Awesome CLI Coding Agents](/lists/awesome-cli-coding-agents/), [Awesome Agents](/lists/awesome-agents/) and [Awesome Claws](/lists/awesome-claws/), excluding forks, archived repositories and awesome lists. Project details were read from each repository on December 6, 2026; benchmark figures are the projects' own claims. Before adopting a small project, use our [repository shortlisting checklist](/blog/how-to-shortlist-github-repositories/).
+
+## More from the November 2026 AI agent series
+
+- [Trending AI agent repos on GitHub](/blog/ai-agent-github-repos-november-2026/)
+- [Most actively developed open-source AI agents](/blog/most-active-ai-agent-repos-november-2026/)
+- [New AI agent repos of 2026 that are already growing](/blog/new-ai-agent-repos-november-2026/)

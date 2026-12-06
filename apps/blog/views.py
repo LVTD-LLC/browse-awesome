@@ -21,6 +21,7 @@ from apps.blog.services import (
     license_discovery_schema,
     list_blog_posts,
     mcp_discovery_schema,
+    repository_roundup_schema,
     repository_shortlist_schema,
 )
 
@@ -73,6 +74,8 @@ def post_detail(request, slug):
                 if post.slug == "filter-github-repositories-by-license"
                 else json_ld(django_history_schema(post))
                 if post.slug == "verify-django-history-write-paths"
+                else json_ld(repository_roundup_schema(post))
+                if post.faq or post.featured_repositories
                 else json_ld(blog_breadcrumb_schema(post))
             ),
         },

@@ -39,6 +39,9 @@ SAFE_TAGS = {
 SAFE_ATTRIBUTES = {
     "a": {"href"},
     "code": {"class"},
+    "h2": {"id"},
+    "h3": {"id"},
+    "h4": {"id"},
     "pre": {"class"},
     "td": {"align"},
     "th": {"align"},
@@ -58,7 +61,10 @@ def _filter_attribute(tag: str, attr: str, value: str) -> str | None:
 
 
 def render_blog_markdown(markdown_text: str) -> str:
-    rendered = md.Markdown(extensions=["fenced_code", "tables"]).convert(markdown_text or "")
+    rendered = md.Markdown(
+        extensions=["fenced_code", "tables", "toc"],
+        extension_configs={"toc": {"permalink": False, "toc_depth": "2-4"}},
+    ).convert(markdown_text or "")
     return nh3.clean(
         rendered,
         tags=SAFE_TAGS,

@@ -611,3 +611,67 @@ def test_published_django_discovery_guide_has_editorial_links(client, source_pat
 
     assert response.status_code == 200
     assert 'href="/blog/find-django-github-projects/"' in response_text(response)
+
+
+def _schema_blocks(content):
+    return [
+        json.loads(value)
+        for value in re.findall(
+            r'<script type="application/ld\+json">(.*?)</script>', content, flags=re.S
+        )
+    ]
+
+
+@pytest.mark.parametrize(
+    "slug",
+    [
+        "ai-agent-github-repos-november-2026",
+        "most-active-ai-agent-repos-november-2026",
+        "hidden-gem-ai-agent-repos-november-2026",
+        "new-ai-agent-repos-november-2026",
+    ],
+)
+def test_ai_agent_report_renders_scrollable_tables_faq_and_item_list(client, slug):
+    post = get_blog_post(slug)
+    response = client.get(post.get_absolute_url())
+    content = response_text(response)
+
+    assert response.status_code == 200
+    assert "blog-prose" in content and "[&amp;_table]:overflow-x-auto" in content
+    assert "Frequently asked questions" in content
+    assert post.faq and post.featured_repositories
+    for question, _answer in post.faq:
+        assert question in content
+    graph = next(block for block in _schema_blocks(content) if "@graph" in block)["@graph"]
+    item_list = next(node for node in graph if node["@type"] == "ItemList")
+    assert [item["item"]["name"] for item in item_list["itemListElement"]] == list(
+        post.featured_repositories
+    )
+    for name in post.featured_repositories:
+        assert f"https://github.com/{name}" in content
+    faq = next(node for node in graph if node["@type"] == "FAQPage")
+    assert len(faq["mainEntity"]) == len(post.faq)
+
+
+def test_blog_markdown_adds_heading_anchors_for_in_page_links():
+    rendered = render_blog_markdown(
+        "### 1. owner/repo: what it does\n\n[Jump](#1-ownerrepo-what-it-does)"
+    )
+
+    assert '<h3 id="1-ownerrepo-what-it-does">' in rendered
+
+
+def test_blog_rejects_malformed_faq_and_repositories(blog_posts_dir):
+    write_post(
+        blog_posts_dir,
+        "bad-roundup",
+        {
+            "title": "Bad",
+            "description": "Bad roundup.",
+            "published_at": "2026-07-03",
+            "featured_repositories": "[not-a-repo]",
+        },
+        "Body",
+    )
+    with pytest.raises(BlogPostValidationError, match="featured_repositories"):
+        get_blog_post("bad-roundup")
