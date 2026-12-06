@@ -57,6 +57,8 @@ class BlogPost:
     robots: str
     reading_time_minutes: int
     source_path: Path
+    faq: tuple[tuple[str, str], ...] = ()
+    featured_repositories: tuple[str, ...] = ()
 
     def get_absolute_url(self):
         return reverse("blog:post_detail", kwargs={"slug": self.slug})
@@ -139,6 +141,36 @@ def _coerce_list(value) -> tuple[str, ...]:
     return tuple(item for item in (_coerce_string(item) for item in values) if item)
 
 
+GITHUB_REPOSITORY_PATTERN = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
+
+
+def _coerce_faq(value, source_path: Path) -> tuple[tuple[str, str], ...]:
+    if value is None:
+        return ()
+    if not isinstance(value, list):
+        raise BlogPostValidationError(f"{source_path}: faq must be a list.")
+    entries = []
+    for item in value:
+        question = _coerce_string(item.get("question")) if isinstance(item, dict) else ""
+        answer = _coerce_string(item.get("answer")) if isinstance(item, dict) else ""
+        if not question or not answer:
+            raise BlogPostValidationError(
+                f"{source_path}: each faq entry needs a question and an answer."
+            )
+        entries.append((question, answer))
+    return tuple(entries)
+
+
+def _coerce_repositories(value, source_path: Path) -> tuple[str, ...]:
+    repositories = _coerce_list(value)
+    invalid = [name for name in repositories if not GITHUB_REPOSITORY_PATTERN.fullmatch(name)]
+    if invalid:
+        raise BlogPostValidationError(
+            f"{source_path}: featured_repositories must use owner/name: {', '.join(invalid)}."
+        )
+    return repositories
+
+
 def _reading_time_minutes(rendered_html: str) -> int:
     word_count = len(re.findall(r"\w+", _plain_text_from_html(rendered_html)))
     return max(1, round(word_count / 220))
@@ -208,7 +240,9 @@ def load_blog_post(source_path: Path, content_dir: Path | None = None) -> BlogPo
         kwargs={"slug": slug},
     )
 
-    html = render_blog_markdown(content)
+    html = render_blog_markdown(
+        content, heading_anchors=bool(metadata.get("heading_anchors", False))
+    )
     author_type = _coerce_string(metadata.get("author_type")) or "Person"
     if author_type not in {"Person", "Organization"}:
         raise BlogPostValidationError(f"{source_path}: author_type must be Person or Organization.")
@@ -239,6 +273,10 @@ def load_blog_post(source_path: Path, content_dir: Path | None = None) -> BlogPo
         robots=_coerce_string(metadata.get("robots")) or "index, follow",
         reading_time_minutes=_reading_time_minutes(html),
         source_path=source_path,
+        faq=_coerce_faq(metadata.get("faq"), source_path),
+        featured_repositories=_coerce_repositories(
+            metadata.get("featured_repositories"), source_path
+        ),
     )
 
 
@@ -314,6 +352,51 @@ def blog_post_schema(post: BlogPost) -> dict:
     if post.categories:
         schema["articleSection"] = list(post.categories)
     return schema
+
+
+def faq_schema(post: BlogPost) -> dict:
+    return {
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": question,
+                "acceptedAnswer": {"@type": "Answer", "text": answer},
+            }
+            for question, answer in post.faq
+        ],
+    }
+
+
+def repository_roundup_schema(post: BlogPost) -> dict:
+    graph = [
+        {key: value for key, value in blog_breadcrumb_schema(post).items() if key != "@context"}
+    ]
+    if post.featured_repositories:
+        graph.append(
+            {
+                "@type": "ItemList",
+                "name": post.title,
+                "url": post.canonical_url,
+                "numberOfItems": len(post.featured_repositories),
+                "itemListElement": [
+                    {
+                        "@type": "ListItem",
+                        "position": position,
+                        "item": {
+                            "@type": "SoftwareSourceCode",
+                            "name": name,
+                            "codeRepository": f"https://github.com/{name}",
+                            "url": f"https://github.com/{name}",
+                        },
+                    }
+                    for position, name in enumerate(post.featured_repositories, start=1)
+                ],
+            }
+        )
+    if post.faq:
+        graph.append(faq_schema(post))
+    return {"@context": "https://schema.org", "@graph": graph}
 
 
 def blog_breadcrumb_schema(post: BlogPost) -> dict:

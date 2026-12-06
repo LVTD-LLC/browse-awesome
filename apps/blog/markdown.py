@@ -57,13 +57,24 @@ def _filter_attribute(tag: str, attr: str, value: str) -> str | None:
     return value
 
 
-def render_blog_markdown(markdown_text: str) -> str:
-    rendered = md.Markdown(extensions=["fenced_code", "tables"]).convert(markdown_text or "")
+def render_blog_markdown(markdown_text: str, *, heading_anchors: bool = False) -> str:
+    extensions = ["fenced_code", "tables"]
+    extension_configs = {}
+    if heading_anchors:
+        extensions.append("toc")
+        extension_configs["toc"] = {"permalink": False, "toc_depth": "2-4"}
+    rendered = md.Markdown(
+        extensions=extensions,
+        extension_configs=extension_configs,
+    ).convert(markdown_text or "")
+    attributes = SAFE_ATTRIBUTES
+    if heading_anchors:
+        attributes = {**SAFE_ATTRIBUTES, **{tag: {"id"} for tag in ("h2", "h3", "h4")}}
     return nh3.clean(
         rendered,
         tags=SAFE_TAGS,
         clean_content_tags={"script", "style"},
-        attributes=SAFE_ATTRIBUTES,
+        attributes=attributes,
         attribute_filter=_filter_attribute,
         url_schemes=SAFE_URL_SCHEMES,
     )

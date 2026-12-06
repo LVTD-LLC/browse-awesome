@@ -313,6 +313,14 @@
   .ranking-switch a[aria-current] { @apply border-green-800 text-green-800 dark:border-lime-300 dark:text-lime-300; }
   .ranking-note, .project-description, .recent-meta, .repo-language, .rank-number { @apply text-gray-600 dark:text-gray-400; }
   .ranking-note { margin: 1rem 0; font-size: .85rem; }
+  .blog-prose table { display: block; width: max-content; min-width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; font-size: .875rem; }
+  .blog-prose th, .blog-prose td { white-space: nowrap; vertical-align: top; }
+  .blog-prose td:has(a) { white-space: normal; min-width: 9rem; overflow-wrap: anywhere; }
+  .blog-prose th { font-size: .78rem; }
+  @media (max-width: 40rem) {
+    .blog-prose table { font-size: .8rem; }
+    .blog-prose th, .blog-prose td { padding-inline: .45rem; }
+  }
   .ranking-table { width: 100%; border-collapse: collapse; }
   .ranking-table th { @apply bg-gray-50 text-gray-600 dark:bg-gray-900 dark:text-gray-300; padding: .55rem .6rem; text-align: left; font-size: .76rem; font-weight: 600; }
   .ranking-table td { @apply border-b border-gray-200 dark:border-gray-800; padding: .9rem .6rem; }
