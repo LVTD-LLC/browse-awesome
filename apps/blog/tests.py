@@ -630,6 +630,11 @@ def _schema_blocks(content):
         "open-source-ai-coding-agents-november-2026",
         "underrated-open-source-ai-agents-november-2026",
         "new-open-source-ai-agents-november-2026",
+        "trending-open-source-ai-tools-november-2026",
+        "local-llm-tools-november-2026",
+        "open-source-elevenlabs-alternatives-november-2026",
+        "underrated-open-source-ai-tools-november-2026",
+        "new-open-source-ai-tools-november-2026",
     ],
 )
 def test_ai_agent_report_renders_scrollable_tables_faq_and_item_list(client, slug):

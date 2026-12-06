@@ -296,4 +296,6 @@ Stars measure attention, not quality. See [how to read GitHub star growth](/blog
 - [Underrated open-source AI agent tools under 2,500 stars](/blog/underrated-open-source-ai-agents-november-2026/)
 - [New AI agent repos of 2026 that are already growing](/blog/new-open-source-ai-agents-november-2026/)
 
+Looking for AI tools beyond coding agents? Our [trending open-source AI tools report](/blog/trending-open-source-ai-tools-november-2026/) covers local LLMs, voice cloning, video and scraping, with a separate guide to [local LLM tools](/blog/local-llm-tools-november-2026/).
+
 Browse the full catalogs on [Awesome Agent Harness](/lists/awesome-agent-harness/) and [Awesome CLI Coding Agents](/lists/awesome-cli-coding-agents/), or sort any list by star growth in [repository search](/repos/).
