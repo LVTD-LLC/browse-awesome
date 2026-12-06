@@ -1,9 +1,10 @@
 from django.http import Http404
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 
 from apps.blog.services import (
     BLOG_DESCRIPTION,
     BLOG_TITLE,
+    LEGACY_BLOG_SLUGS,
     BlogPostNotFound,
     BlogPostValidationError,
     archive_testing_schema,
@@ -43,6 +44,8 @@ def post_list(request):
 
 
 def post_detail(request, slug):
+    if slug in LEGACY_BLOG_SLUGS:
+        return redirect("blog:post_detail", slug=LEGACY_BLOG_SLUGS[slug], permanent=True)
     try:
         post = get_blog_post(slug)
     except (BlogPostNotFound, BlogPostValidationError) as exc:

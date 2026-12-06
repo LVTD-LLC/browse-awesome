@@ -68,7 +68,7 @@ faq:
 
 **Short answer:** In November 2026, the busiest open-source AI agents on GitHub were self-hosted, always-on agents: [Hermes Agent](#1-nousresearchhermes-agent-a-self-hosted-agent-that-writes-its-own-skills), [OpenClaw](#2-openclawopenclaw-a-personal-assistant-you-reach-from-chat-apps) and [Kiro Crew](#3-kirodotdevkirocrew-a-persistent-workspace-for-unattended-work). Several of the most active codebases had fewer than 6,000 stars, so commit activity surfaces projects that star rankings miss.
 
-Stars tell you where attention went. Commits tell you where work happened. This post ranks the 378 agent repositories Browse Awesome tracks by commits added in November, then explains what each project is, who it's for, and what to check before you adopt it. The [star growth report](/blog/ai-agent-github-repos-november-2026/) covers the attention side.
+Stars tell you where attention went. Commits tell you where work happened. This post ranks the 378 agent repositories Browse Awesome tracks by commits added in November, then explains what each project is, who it's for, and what to check before you adopt it. The [star growth report](/blog/trending-open-source-ai-agents-november-2026/) covers the attention side.
 
 ## Looking for an open-source alternative to Claude Code?
 
@@ -77,7 +77,7 @@ Several projects below, plus one from our hidden gems post, are coding agents or
 - **[earendil-works/pi](#8-earendil-workspi-a-minimal-hackable-coding-agent-and-sdk):** a minimal terminal coding agent and the TypeScript SDK it's built from. Closest to a drop-in harness you can extend.
 - **[NousResearch/hermes-agent](#1-nousresearchhermes-agent-a-self-hosted-agent-that-writes-its-own-skills):** a self-hosted agent with persistent memory that you can reach from Telegram, Slack or a terminal.
 - **[tinyhumansai/openhuman](#7-tinyhumansaiopenhuman-a-lightweight-agent-harness-in-rust):** a Rust harness and desktop assistant built to run many agents on little hardware.
-- **[Muvon/octomind](/blog/hidden-gem-ai-agent-repos-november-2026/):** a single-binary, model-agnostic coding agent designed to run unattended in CI.
+- **[Muvon/octomind](/blog/underrated-open-source-ai-agents-november-2026/):** a single-binary, model-agnostic coding agent designed to run unattended in CI.
 
 None of them is a feature-for-feature copy of Claude Code. Pi deliberately leaves out sub-agents and plan mode, for example. Pick based on where you want the agent to run and how much you want to customize it.
 
@@ -148,7 +148,7 @@ A self-hostable workspace where a team builds agents by chatting with them, shar
 
 ### 6. paperclipai/paperclip
 
-Paperclip, a dashboard for running many agents like a company, is one of the few projects near the top of both rankings: about 9,000 stars and 2,600 commits at a 30-day pace. See its full write-up in the [star growth report](/blog/ai-agent-github-repos-november-2026/).
+Paperclip, a dashboard for running many agents like a company, is one of the few projects near the top of both rankings: about 9,000 stars and 2,600 commits at a 30-day pace. See its full write-up in the [star growth report](/blog/trending-open-source-ai-agents-november-2026/).
 
 ### 7. tinyhumansai/openhuman: a lightweight agent harness in Rust
 
@@ -243,6 +243,6 @@ Commit counts are the commits on each repository's default branch, read from the
 
 ## More from the November 2026 AI agent series
 
-- [Trending AI agent repos on GitHub](/blog/ai-agent-github-repos-november-2026/): the biggest star gainers, including the top Claude Code skills
-- [Underrated open-source AI agent tools under 2,500 stars](/blog/hidden-gem-ai-agent-repos-november-2026/)
-- [New AI agent repos of 2026 that are already growing](/blog/new-ai-agent-repos-november-2026/)
+- [Trending AI agent repos on GitHub](/blog/trending-open-source-ai-agents-november-2026/): the biggest star gainers, including the top Claude Code skills
+- [Underrated open-source AI agent tools under 2,500 stars](/blog/underrated-open-source-ai-agents-november-2026/)
+- [New AI agent repos of 2026 that are already growing](/blog/new-open-source-ai-agents-november-2026/)

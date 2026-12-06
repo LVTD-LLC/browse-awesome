@@ -57,7 +57,7 @@ faq:
 
 **Short answer:** the best small AI agent projects in November 2026 were mostly about **running several coding agents at once and checking their work**. Google's Scion, AWS Labs' CLI Agent Orchestrator and zeroshot all coordinate Claude Code, Codex and similar agents, and none of them had more than 2,300 stars at the end of the month.
 
-The agent repositories everyone stars are easy to find. These are the ones worth checking before everyone else does. To qualify, a repository had to finish the month with **fewer than 2,500 stars**, start with at least 50, and record **at least 100 commits per 30 days**. We ranked the survivors on a mix of star gain and commit activity, then read every README, license and release page. It's a filter, not a verdict: each project still needs your own review. This is part of the [November 2026 AI agent series](/blog/ai-agent-github-repos-november-2026/).
+The agent repositories everyone stars are easy to find. These are the ones worth checking before everyone else does. To qualify, a repository had to finish the month with **fewer than 2,500 stars**, start with at least 50, and record **at least 100 commits per 30 days**. We ranked the survivors on a mix of star gain and commit activity, then read every README, license and release page. It's a filter, not a verdict: each project still needs your own review. This is part of the [November 2026 AI agent series](/blog/trending-open-source-ai-agents-november-2026/).
 
 | Repository | What it does | Stars (end) | Commits per 30 days |
 | --- | --- | --- | --- |
@@ -119,7 +119,7 @@ zeroshot calls itself "the software factory factory." You describe the work as a
 
 **Best for:** giving several agents a durable system of record that people can review · **Language:** TypeScript · **License:** MIT · **Latest release:** v1.6.0 (Nov 28, 2026)
 
-Busabase is a self-hostable workspace of typed records, docs, files, skills and small apps that agents and people share. Every agent write arrives as a change request with a diff and history, and permissions decide whether it merges straight away or waits for a person. Agents connect through an Agent Skill, MCP, OpenAPI, a CLI, or TypeScript and Python SDKs. It grew from 552 to 932 stars and also appears in our [newcomers post](/blog/new-ai-agent-repos-november-2026/).
+Busabase is a self-hostable workspace of typed records, docs, files, skills and small apps that agents and people share. Every agent write arrives as a change request with a diff and history, and permissions decide whether it merges straight away or waits for a person. Agents connect through an Agent Skill, MCP, OpenAPI, a CLI, or TypeScript and Python SDKs. It grew from 552 to 932 stars and also appears in our [newcomers post](/blog/new-open-source-ai-agents-november-2026/).
 
 **Install:** `npx -y busabase@latest server`, or Docker and desktop apps
 
@@ -159,7 +159,7 @@ Terminal-Bench is a continuously updated set of hard terminal tasks with a publi
 
 **Best for:** experimenting with an agent that modifies its own code · **Language:** Python · **License:** MIT
 
-Ouroboros recorded nearly 7,000 commits per 30 days. Given that it changes its own code through reviewed commits, that volume likely includes the agent's own work, so skim the history before reading the count as maintainer effort. It's one of the more interesting experiments in the category, with default spend caps of $200 total and $50 per task. Full write-up in our [development activity report](/blog/most-active-ai-agent-repos-november-2026/).
+Ouroboros recorded nearly 7,000 commits per 30 days. Given that it changes its own code through reviewed commits, that volume likely includes the agent's own work, so skim the history before reading the count as maintainer effort. It's one of the more interesting experiments in the category, with default spend caps of $200 total and $50 per task. Full write-up in our [development activity report](/blog/open-source-ai-coding-agents-november-2026/).
 
 ## How we measured this
 
@@ -169,6 +169,6 @@ The pool is the 378 repositories with usable November snapshots from [Awesome Ag
 
 ## More from the November 2026 AI agent series
 
-- [Trending AI agent repos on GitHub](/blog/ai-agent-github-repos-november-2026/)
-- [Most actively developed open-source AI agents](/blog/most-active-ai-agent-repos-november-2026/)
-- [New AI agent repos of 2026 that are already growing](/blog/new-ai-agent-repos-november-2026/)
+- [Trending AI agent repos on GitHub](/blog/trending-open-source-ai-agents-november-2026/)
+- [Most actively developed open-source AI agents](/blog/open-source-ai-coding-agents-november-2026/)
+- [New AI agent repos of 2026 that are already growing](/blog/new-open-source-ai-agents-november-2026/)
