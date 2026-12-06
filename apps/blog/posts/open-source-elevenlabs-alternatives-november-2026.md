@@ -65,7 +65,7 @@ faq:
       on an NVIDIA GPU. For a ready-made app, Meetily transcribes meetings on your device.
 ---
 
-**Short answer:** the open-source ElevenLabs alternative most people are installing right now is **VoiceStudio**, a fully local voice cloning, dubbing and dictation app that gained about 24,000 GitHub stars in November 2026. **Voicebox** is the MIT-licensed alternative with a similar feature set. If you want a model rather than an app, **VoxCPM** and **Qwen3-TTS** are Apache-2.0 and both clone voices. Two projects still recommended in many lists need a warning: **Chatterbox is retired**, and **Microsoft removed the VibeVoice TTS code**.
+**Short answer:** the open-source ElevenLabs alternative most people are installing right now is **VoiceStudio**, a fully local voice cloning, dubbing and dictation app that gained about 24,000 GitHub stars in November 2026. **Voicebox** has a similar feature set, with MIT-licensed source (its packaged apps ship under GPL-3.0). If you want a model rather than an app, **VoxCPM** and **Qwen3-TTS** are Apache-2.0 and both clone voices. Two projects still recommended in many lists need a warning: **Chatterbox is retired**, and **Microsoft removed the VibeVoice TTS code**.
 
 Most "ElevenLabs alternative" lists repeat the same names without checking whether the projects are still maintained or what their licenses allow. We tracked GitHub growth for every voice project on [Awesome Opensource AI](/lists/awesome-opensource-ai/) during November 2026, then read each README, license and release page on December 6. Below are 12 projects for local TTS, voice cloning, speech to text, voice agents and music, grouped by job, with the caveats you'd want before shipping anything built on them.
 
