@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-06
+
+- Publish the first monthly category report: a four-part November 2026 series on AI agent repositories covering star growth, commit activity, hidden gems, and newcomers.
+
 ## 2026-12-05
 
 - Offer a same-list retry when an empty keyword search ends in a language indexed in that collection.
