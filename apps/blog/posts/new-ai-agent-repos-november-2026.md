@@ -10,6 +10,7 @@ published_at: 2026-12-06T11:00:00+03:00
 updated_at: 2026-12-06T15:00:00+03:00
 author: Browse Awesome Team
 author_type: Organization
+heading_anchors: true
 categories:
   - Monthly reports
   - AI agents

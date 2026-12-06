@@ -240,7 +240,9 @@ def load_blog_post(source_path: Path, content_dir: Path | None = None) -> BlogPo
         kwargs={"slug": slug},
     )
 
-    html = render_blog_markdown(content)
+    html = render_blog_markdown(
+        content, heading_anchors=bool(metadata.get("heading_anchors", False))
+    )
     author_type = _coerce_string(metadata.get("author_type")) or "Person"
     if author_type not in {"Person", "Organization"}:
         raise BlogPostValidationError(f"{source_path}: author_type must be Person or Organization.")

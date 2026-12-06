@@ -637,7 +637,7 @@ def test_ai_agent_report_renders_scrollable_tables_faq_and_item_list(client, slu
     content = response_text(response)
 
     assert response.status_code == 200
-    assert "blog-prose" in content and "[&amp;_table]:overflow-x-auto" in content
+    assert "blog-prose" in content and "[&_table]:overflow-x-auto" in content
     assert "Frequently asked questions" in content
     assert post.faq and post.featured_repositories
     for question, _answer in post.faq:
@@ -654,11 +654,12 @@ def test_ai_agent_report_renders_scrollable_tables_faq_and_item_list(client, slu
 
 
 def test_blog_markdown_adds_heading_anchors_for_in_page_links():
-    rendered = render_blog_markdown(
-        "### 1. owner/repo: what it does\n\n[Jump](#1-ownerrepo-what-it-does)"
-    )
+    source = "### 1. owner/repo: what it does\n\n[Jump](#1-ownerrepo-what-it-does)"
 
-    assert '<h3 id="1-ownerrepo-what-it-does">' in rendered
+    assert '<h3 id="1-ownerrepo-what-it-does">' in render_blog_markdown(
+        source, heading_anchors=True
+    )
+    assert "<h3>1. owner/repo: what it does</h3>" in render_blog_markdown(source)
 
 
 def test_blog_rejects_malformed_faq_and_repositories(blog_posts_dir):
