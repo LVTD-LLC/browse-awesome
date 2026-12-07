@@ -470,6 +470,10 @@
                 {% endif %}
                 </div>
 
+                {% if best_guides %}
+                    {% include "repos/_best_guides.html" with best_guides_heading_id="repository-best-guides-heading" best_guides_heading="Featured in Browse Awesome guides" best_guides_intro="This repository is one of the picks in these guides, with notes on what it does, how to install it, and its license and maturity caveats. Check the upstream repository before you rely on it." best_guides_action="repository_best_guide" best_guides_class="" %}
+                {% endif %}
+
                 {% if newsletter_issues %}
                     <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-950"
                              aria-labelledby="repository-updates-heading">

@@ -61,6 +61,8 @@
     ["comparison_license_evidence", "comparison_license_evidence"],
     ["comparison_dependency_evidence", "comparison_dependency_evidence"],
     ["comparison_write_path_trial", "comparison_write_path_trial"],
+    ["list_best_guide", "list_best_guide"],
+    ["repository_best_guide", "repository_best_guide"],
   ]);
   const catalogFilters = new Set([
     "mode", "list", "also_in", "language", "topic", "generated_tag", "framework", "stack",
