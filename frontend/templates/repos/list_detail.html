@@ -148,6 +148,9 @@
         {% if show_coding_agent_discovery %}
             {% include "repos/_coding_agent_discovery.html" %}
         {% endif %}
+        {% if best_guides %}
+            {% include "repos/_best_guides.html" with best_guides_heading_id="list-best-guides-heading" best_guides_heading="Guides built from this list" best_guides_intro="These Browse Awesome guides draw on repositories from this list, compare monthly GitHub snapshots, and explain what each pick does, how to try it, and what to check first. They are editorial picks, not endorsements by the list's curators." best_guides_action="list_best_guide" best_guides_class="mt-8" %}
+        {% endif %}
         <div class="mt-8 grid gap-6 lg:grid-cols-3">
             <section class="lg:col-span-2">
                 <div class="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">

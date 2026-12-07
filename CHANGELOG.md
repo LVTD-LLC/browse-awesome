@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-08
+
+- Link the `/best/` guides from the catalog pages they draw on: list pages show "Guides built from this list" and repository pages show "Featured in Browse Awesome guides", derived from each guide's list links and featured repositories so monthly refreshes update them automatically. Clicks are recorded as fixed `list_best_guide` and `repository_best_guide` discovery actions.
+
 ## 2026-12-06
 
 - Move the AI agent and open-source AI tool reports to evergreen `/best/` guides that are refreshed monthly at the same URL, with an updated date, data edition, a "What changed in this edition" section, a `/best/` index and sitemap section. Every earlier `/blog/` URL for these reports redirects permanently to its guide.

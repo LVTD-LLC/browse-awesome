@@ -18,6 +18,7 @@ from django.views.decorators.http import require_POST
 from django.views.generic import DetailView, FormView, ListView
 from django_q.tasks import async_task
 
+from apps.blog.services import best_pages_for_list, best_pages_for_repository
 from apps.core.analytics import queue_track_event
 from apps.core.models import Profile
 from apps.repos.badges import repository_badge_svg
@@ -1189,6 +1190,7 @@ class RepositoryDetailView(DetailView):
         if performance["has_history"]:
             context["repository_history_chart_data"] = repository_history_chart_data(self.object)
         context["similar_repositories"] = similar_repositories_for_repository(self.object)
+        context["best_guides"] = best_pages_for_repository(self.object.full_name)
         context["ai_development_signal_summary"] = _ai_development_signal_summary(self.object)
         context["repository_file_starting_points"] = repository_file_starting_points(
             self.object.ai_development_signals
@@ -1456,6 +1458,12 @@ class AwesomeListDetailView(DetailView):
             self.object.repo_full_name == "awesome-selfhosted/awesome-selfhosted"
             and not repository_filters_applied(self.request.GET, include_sort=True)
             and self.request.GET.get("page", "1") in ("", "1")
+        )
+        context["best_guides"] = (
+            best_pages_for_list(self.object.slug)
+            if not repository_filters_applied(self.request.GET, include_sort=True)
+            and self.request.GET.get("page", "1") in ("", "1")
+            else ()
         )
         context["show_coding_agent_discovery"] = (
             self.object.repo_full_name == "bradAGI/awesome-cli-coding-agents"

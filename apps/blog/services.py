@@ -346,6 +346,62 @@ def list_best_pages() -> list[BlogPost]:
     return sorted(list_blog_posts("best"), key=lambda page: page.title)
 
 
+# Markdown links from a guide to a catalog list page, e.g. ](/lists/awesome-agents/).
+BEST_PAGE_LIST_LINK_PATTERN = re.compile(r"\]\(/lists/([a-z0-9][a-z0-9-]*)/[)?#]")
+
+
+@dataclass(frozen=True)
+class BestPageLinkIndex:
+    by_list_slug: dict[str, tuple[BlogPost, ...]]
+    by_repository: dict[str, tuple[BlogPost, ...]]
+
+
+def _best_pages_signature(content_dir: Path) -> tuple[tuple[str, int], ...]:
+    if not content_dir.exists():
+        return ()
+    return tuple((path.name, path.stat().st_mtime_ns) for path in sorted(content_dir.glob("*.md")))
+
+
+_best_page_link_index_cache: dict[tuple, BestPageLinkIndex] = {}
+
+
+def best_page_link_index() -> BestPageLinkIndex:
+    """Map catalog lists and featured repositories to the /best/ guides that use them.
+
+    Rebuilt only when a guide file changes, so catalog pages do not re-render every
+    guide's Markdown on each request.
+    """
+    content_dir = get_best_pages_dir().resolve()
+    key = (str(content_dir), _best_pages_signature(content_dir))
+    cached = _best_page_link_index_cache.get(key)
+    if cached is not None:
+        return cached
+
+    by_list_slug: dict[str, list[BlogPost]] = {}
+    by_repository: dict[str, list[BlogPost]] = {}
+    for page in list_best_pages():
+        for list_slug in dict.fromkeys(BEST_PAGE_LIST_LINK_PATTERN.findall(page.content)):
+            by_list_slug.setdefault(list_slug, []).append(page)
+        for full_name in dict.fromkeys(name.lower() for name in page.featured_repositories):
+            by_repository.setdefault(full_name, []).append(page)
+
+    index = BestPageLinkIndex(
+        by_list_slug={slug: tuple(pages) for slug, pages in by_list_slug.items()},
+        by_repository={name: tuple(pages) for name, pages in by_repository.items()},
+    )
+    _best_page_link_index_cache.clear()
+    _best_page_link_index_cache[key] = index
+    return index
+
+
+def best_pages_for_list(list_slug: str) -> tuple[BlogPost, ...]:
+    return best_page_link_index().by_list_slug.get(list_slug, ())
+
+
+def best_pages_for_repository(full_name: str) -> tuple[BlogPost, ...]:
+    return best_page_link_index().by_repository.get(full_name.lower(), ())
+
+
 def get_blog_post(slug: str, section: str = "blog") -> BlogPost:
     if not is_blog_slug(slug):
         raise BlogPostNotFound
