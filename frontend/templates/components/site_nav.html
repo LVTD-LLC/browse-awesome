@@ -58,6 +58,17 @@
                             Lists
                         </span>
                     </a>
+                    <a href="{% url 'best:page_list' %}"
+                       data-shortcut-link
+                       data-shortcut-key="g"
+                       data-shortcut-label="Guides"
+                       data-discovery-action="nav_best_guides"
+                       {% if current_namespace == "best" or current_namespace == "blog" %}aria-current="page"{% endif %}
+                       class="inline-flex min-h-11 items-center rounded-md px-4 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-gray-950 {% if current_namespace == "best" or current_namespace == "blog" %}bg-gray-950 text-white shadow-sm dark:bg-white dark:text-gray-950{% else %}text-gray-700 hover:bg-gray-100 hover:text-gray-950 dark:text-gray-300 dark:hover:bg-gray-900 dark:hover:text-white{% endif %}">
+                        <span class="shortcut-hint">
+                            Guides
+                        </span>
+                    </a>
                     {% if nav_updates_active %}
                         <a href="{% url 'repos:updates_index' %}"
                            data-shortcut-link
@@ -261,6 +272,12 @@
                             <a href="{% url 'repos:list' %}"
                                class="rounded-xl px-3 py-3 text-sm font-semibold {% if current_namespace == "repos" and current_name == "list" or current_namespace == "repos" and current_name == "list_detail" or current_namespace == "repos" and current_name == "request_list" %}bg-gray-950 text-white dark:bg-white dark:text-gray-950{% else %}text-gray-800 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-900{% endif %}">
                                 Lists
+                            </a>
+                            <a href="{% url 'best:page_list' %}"
+                               data-discovery-action="nav_best_guides"
+                               {% if current_namespace == "best" or current_namespace == "blog" %}aria-current="page"{% endif %}
+                               class="rounded-xl px-3 py-3 text-sm font-semibold {% if current_namespace == "best" or current_namespace == "blog" %}bg-gray-950 text-white dark:bg-white dark:text-gray-950{% else %}text-gray-800 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-900{% endif %}">
+                                Guides
                             </a>
                             <a href="{% url 'repos:updates_index' %}"
                                class="rounded-xl px-3 py-3 text-sm font-semibold {% if nav_updates_active %}bg-gray-950 text-white dark:bg-white dark:text-gray-950{% else %}text-gray-800 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-900{% endif %}">

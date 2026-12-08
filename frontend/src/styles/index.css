@@ -341,6 +341,9 @@
   .ranking-empty a, .index-link { @apply text-green-800 dark:text-lime-300; font-size: .9rem; font-weight: 600; }
   .ranking-empty a { display: block; margin-top: .5rem; text-decoration: underline; }
   .index-link { display: inline-block; padding-block: .6rem; }
+  .discovery-best { margin-top: 1rem; }
+  .discovery-best ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); column-gap: clamp(1rem, 2.4vw, 3rem); }
+  .discovery-best li { @apply border-t border-gray-200 dark:border-gray-800; padding-block: .85rem; }
   .discovery-guides { @apply border-t border-gray-200 dark:border-gray-800; font-size: .9rem; margin-top: 2rem; }
   .discovery-guides summary { cursor: pointer; padding-block: .9rem; font-weight: 600; }
   .discovery-guides div { display: flex; gap: 1rem; flex-wrap: wrap; }
