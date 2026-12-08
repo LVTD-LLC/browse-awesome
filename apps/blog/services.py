@@ -352,6 +352,7 @@ BEST_PAGE_LIST_LINK_PATTERN = re.compile(r"\]\(/lists/([a-z0-9][a-z0-9-]*)/[)?#]
 
 @dataclass(frozen=True)
 class BestPageLinkIndex:
+    pages: tuple[BlogPost, ...]
     by_list_slug: dict[str, tuple[BlogPost, ...]]
     by_repository: dict[str, tuple[BlogPost, ...]]
 
@@ -377,21 +378,28 @@ def best_page_link_index() -> BestPageLinkIndex:
     if cached is not None:
         return cached
 
+    pages = tuple(list_best_pages())
     by_list_slug: dict[str, list[BlogPost]] = {}
     by_repository: dict[str, list[BlogPost]] = {}
-    for page in list_best_pages():
+    for page in pages:
         for list_slug in dict.fromkeys(BEST_PAGE_LIST_LINK_PATTERN.findall(page.content)):
             by_list_slug.setdefault(list_slug, []).append(page)
         for full_name in dict.fromkeys(name.lower() for name in page.featured_repositories):
             by_repository.setdefault(full_name, []).append(page)
 
     index = BestPageLinkIndex(
+        pages=pages,
         by_list_slug={slug: tuple(pages) for slug, pages in by_list_slug.items()},
         by_repository={name: tuple(pages) for name, pages in by_repository.items()},
     )
     _best_page_link_index_cache.clear()
     _best_page_link_index_cache[key] = index
     return index
+
+
+def cached_best_pages() -> tuple[BlogPost, ...]:
+    """All /best/ guides sorted by title, from the per-mtime cache for site-wide links."""
+    return best_page_link_index().pages
 
 
 def best_pages_for_list(list_slug: str) -> tuple[BlogPost, ...]:

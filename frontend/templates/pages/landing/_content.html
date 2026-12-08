@@ -93,6 +93,23 @@
         </aside>
     </div>
 </section>
+{% if best_guides %}
+    <section id="guides" class="discovery-best" aria-labelledby="best-guides-heading">
+        <div class="discovery-toolbar">
+            <h2 id="best-guides-heading">Best-of guides</h2>
+            <a class="index-link" href="{% url 'best:page_list' %}" data-discovery-action="landing_best_index">All guides <span aria-hidden="true">→</span></a>
+        </div>
+        <p class="ranking-note">Monthly guides to open-source projects by category, built from the catalog’s GitHub star and commit snapshots.</p>
+        <ul>
+            {% for guide in best_guides %}
+                <li>
+                    <a class="project-name" href="{{ guide.get_absolute_url }}" data-discovery-action="landing_best_guide">{{ guide.title }}</a>
+                    {% if guide.edition %}<p class="recent-meta">Data: {{ guide.edition }}</p>{% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+{% endif %}
 {% if newsletter_enabled %}
     <section id="newsletter" class="discovery-newsletter">
         <h2>Get the weekly email</h2>
@@ -107,5 +124,6 @@
         <a href="{% url 'blog:post_detail' slug='filter-github-repositories-by-license' %}">Filtering by license</a>
         <a href="{% url 'blog:post_detail' slug='github-star-growth' %}">Understanding star growth</a>
         <a href="{% url 'blog:post_detail' slug='search-awesome-lists-with-mcp' %}">Searching with MCP</a>
+        <a href="{% url 'blog:post_list' %}">All articles</a>
     </div>
 </details>

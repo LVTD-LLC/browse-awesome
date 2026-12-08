@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-09
+
+- Make the `/best/` guides reachable site-wide: a "Guides" item in the desktop and mobile navigation opens the guide index, and the homepage lists every guide with its data edition under "Best-of guides". The homepage guide links also add an "All articles" link to the blog. Clicks are recorded as fixed `nav_best_guides`, `landing_best_guide` and `landing_best_index` discovery actions.
+
 ## 2026-12-08
 
 - Link the `/best/` guides from the catalog pages they draw on: list pages show "Guides built from this list" and repository pages show "Featured in Browse Awesome guides", derived from each guide's list links and featured repositories so monthly refreshes update them automatically. Clicks are recorded as fixed `list_best_guide` and `repository_best_guide` discovery actions.

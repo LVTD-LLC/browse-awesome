@@ -8,6 +8,7 @@ from django.urls import reverse
 from django.views.generic import TemplateView
 from django_q.tasks import async_task
 
+from apps.blog.services import cached_best_pages
 from apps.core.analytics import queue_track_event
 from apps.pages.newsletter import NewsletterForm, enabled
 from apps.repos.models import AwesomeList
@@ -108,6 +109,7 @@ class LandingPageView(TemplateView):
                 "recent_repositories": repositories.only(*fields).order_by(
                     "-created_at", "full_name"
                 )[:5],
+                "best_guides": cached_best_pages(),
                 "newsletter_enabled": enabled(),
                 "newsletter_form": NewsletterForm(),
             }
