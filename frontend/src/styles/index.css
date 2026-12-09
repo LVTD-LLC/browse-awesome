@@ -317,6 +317,7 @@
   .blog-prose th, .blog-prose td { white-space: nowrap; vertical-align: top; }
   .blog-prose td:has(a) { white-space: normal; min-width: 9rem; overflow-wrap: anywhere; }
   .blog-prose th { font-size: .78rem; }
+  .blog-prose :not(pre) > code { overflow-wrap: anywhere; }
   @media (max-width: 40rem) {
     .blog-prose table { font-size: .8rem; }
     .blog-prose th, .blog-prose td { padding-inline: .45rem; }
