@@ -3,6 +3,7 @@
 ## 2026-12-10
 
 - Publish a monthly-refreshed `/best/open-source-mcp-servers/` guide: 16 open-source MCP servers from Awesome MCP Servers grouped by job, each with license, latest release, 30-day commit count, install command and caveats, plus the popular servers that are now archived, deprecated, stalled or relicensed. The Awesome MCP Servers list page and the featured repository pages link to it automatically.
+- Wrap long inline code such as install commands in blog posts and `/best/` guides so they no longer widen the page on phones.
 
 ## 2026-12-09
 

@@ -4,6 +4,7 @@ from datetime import datetime
 
 import pytest
 from django.apps import apps as django_apps
+from django.conf import settings
 from django.core.checks import run_checks
 from django.test import override_settings
 from django.urls import reverse
@@ -662,6 +663,12 @@ def test_best_page_renders_scrollable_tables_faq_and_item_list(client, slug):
         assert f"https://github.com/{name}" in content
     faq = next(node for node in graph if node["@type"] == "FAQPage")
     assert len(faq["mainEntity"]) == len(post.faq)
+
+
+def test_blog_prose_wraps_long_inline_code_on_small_screens():
+    stylesheet = (settings.BASE_DIR / "frontend/src/styles/index.css").read_text()
+
+    assert ".blog-prose :not(pre) > code { overflow-wrap: anywhere; }" in stylesheet
 
 
 def test_blog_markdown_adds_heading_anchors_for_in_page_links():
