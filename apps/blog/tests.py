@@ -634,6 +634,7 @@ BEST_PAGE_SLUGS = [
     "open-source-elevenlabs-alternatives",
     "underrated-open-source-ai-tools",
     "new-open-source-ai-tools",
+    "open-source-mcp-servers",
 ]
 
 

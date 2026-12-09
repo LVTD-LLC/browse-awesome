@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-10
+
+- Publish a monthly-refreshed `/best/open-source-mcp-servers/` guide: 16 open-source MCP servers from Awesome MCP Servers grouped by job, each with license, latest release, 30-day commit count, install command and caveats, plus the popular servers that are now archived, deprecated, stalled or relicensed. The Awesome MCP Servers list page and the featured repository pages link to it automatically.
+
 ## 2026-12-09
 
 - Make the `/best/` guides reachable site-wide: a "Guides" item in the desktop and mobile navigation opens the guide index, and the homepage lists every guide with its data edition under "Best-of guides". The homepage guide links also add an "All articles" link to the blog. Clicks are recorded as fixed `nav_best_guides`, `landing_best_guide` and `landing_best_index` discovery actions.
