@@ -1,0 +1,139 @@
+{% extends "base_landing.html" %}
+{% load humanize tz %}
+{% block meta %}
+    {% include "components/seo_meta.html" with title="Find similar GitHub repositories by URL | Browse Awesome" description="Paste a GitHub repository URL to find similar open-source projects from curated awesome lists, matched on their descriptions and READMEs. Free, no sign-up." robots=robots canonical_path=canonical_path %}
+{% endblock meta %}
+{% block content %}
+    <div class="mx-auto max-w-6xl pb-10"
+         data-similar-state="{{ similar_state }}">
+        <nav aria-label="Breadcrumb"
+             class="text-sm text-gray-600 dark:text-gray-400">
+            <a href="{% url 'tools' %}" class="underline">Tools</a> <span aria-hidden="true">/</span> Similar repositories
+        </nav>
+        <header class="mt-6">
+            <p class="text-sm font-semibold text-green-700 dark:text-green-400">From one project to a shortlist</p>
+            <h1 class="mt-2 text-3xl font-black tracking-tight sm:text-4xl">Find similar GitHub repositories</h1>
+            <p class="mt-4 max-w-4xl text-lg leading-8 text-gray-600 dark:text-gray-300">
+                Paste a GitHub repository URL or owner/repo to see the {{ result_limit }} indexed repositories whose descriptions and READMEs are closest to it. The candidates come from the curated awesome lists Browse Awesome tracks, so you start from projects someone chose to list rather than from every fork and experiment on GitHub.
+            </p>
+        </header>
+        <section class="mt-7 rounded-2xl border border-gray-200 bg-gray-50 p-5 dark:border-gray-800 dark:bg-gray-900 sm:p-6"
+                 aria-labelledby="similar-form-heading">
+            <h2 id="similar-form-heading" class="text-lg font-bold">Choose a repository</h2>
+            <p id="similar-input-help"
+               class="mt-2 text-sm leading-6 text-gray-600 dark:text-gray-300">
+                Use owner/repo or https://github.com/owner/repo. Nothing is fetched from GitHub when you submit; the tool reads data Browse Awesome has already stored.
+            </p>
+            <form method="get"
+                  action="{% url 'similar_repositories' %}"
+                  class="mt-5">
+                {% if form.non_field_errors %}
+                    <div role="alert" class="mb-4 text-sm text-red-700 dark:text-red-300">{{ form.non_field_errors }}</div>
+                {% endif %}
+                <label for="id_repo" class="block text-sm font-semibold">GitHub repository</label>
+                <div class="mt-2 flex flex-col gap-3 sm:flex-row">
+                    <input id="id_repo"
+                           name="repo"
+                           type="text"
+                           maxlength="255"
+                           value="{{ repo_value }}"
+                           placeholder="https://github.com/psf/requests"
+                           aria-describedby="similar-input-help{% if form.repo.errors %} repo-errors{% endif %}"
+                           {% if form.repo.errors %}aria-invalid="true"{% endif %}
+                           class="min-h-11 w-full min-w-0 rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-950 focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500 dark:border-gray-700 dark:bg-gray-950 dark:text-white" />
+                    <button type="submit"
+                            class="min-h-11 shrink-0 rounded-full bg-green-700 px-6 py-3 text-sm font-semibold text-white hover:bg-green-800 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900">
+                        Find similar repositories
+                    </button>
+                </div>
+                {% if form.repo.errors %}
+                    <div id="repo-errors"
+                         role="alert"
+                         class="mt-2 text-sm text-red-700 dark:text-red-300">{{ form.repo.errors }}</div>
+                {% endif %}
+            </form>
+        </section>
+        {% if repository %}
+            {% timezone "UTC" %}
+            <section class="mt-8" aria-labelledby="similar-results-heading">
+                <h2 id="similar-results-heading"
+                    class="break-words text-2xl font-bold">
+                    {% if similar_state == "example" %}Example: {% endif %}Repositories similar to {{ repository.full_name }}
+                </h2>
+                <p class="mt-2 text-sm leading-6 text-gray-600 dark:text-gray-300">
+                    <a href="{{ repository.get_absolute_url }}"
+                       class="font-semibold underline">{{ repository.full_name }}</a>:
+                    {{ repository.description|default:"No description recorded."|truncatechars:200 }}
+                    Listed in {{ repository.awesome_count }} awesome list{{ repository.awesome_count|pluralize }}.
+                    {% if repository.last_synced_at %}GitHub metadata stored {{ repository.last_synced_at|date:"Y-m-d" }} (UTC).{% endif %}
+                </p>
+                {% if neighbours %}
+                    <p class="mt-2 text-sm leading-6 text-gray-600 dark:text-gray-300">
+                        Closest first. Similar text is a lead, not a drop-in replacement: <a href="#similar-how-to-read" class="font-semibold underline">how to read these results</a>.
+                    </p>
+                    <ol class="mt-5 space-y-3">
+                        {% for similar_repo in neighbours %}
+                            <li class="rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-950">
+                                <div class="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-start">
+                                    <div class="min-w-0">
+                                        <h3 class="break-words text-lg font-bold leading-snug">
+                                            <span class="text-gray-500 dark:text-gray-400">{{ forloop.counter }}.</span>
+                                            <a href="{{ similar_repo.get_absolute_url }}"
+                                               data-discovery-action="similar_tool_result"
+                                               class="inline-flex min-h-11 max-w-full items-center rounded-md hover:text-green-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500">{{ similar_repo.full_name }}</a>
+                                        </h3>
+                                        <p class="mt-1 break-words text-sm leading-6 text-gray-600 dark:text-gray-300">
+                                            {{ similar_repo.description|default:"No description recorded."|truncatechars:240 }}
+                                        </p>
+                                    </div>
+                                    <div class="w-fit rounded-full bg-gray-50 px-3 py-1 text-xs font-semibold tabular-nums text-gray-600 ring-1 ring-gray-200 dark:bg-gray-900 dark:text-gray-300 dark:ring-gray-800">
+                                        {{ similar_repo.stars|intcomma }} stars (stored)
+                                    </div>
+                                </div>
+                                <div class="mt-3 flex flex-wrap items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+                                    {% if similar_repo.language %}<span class="repo-chip repo-chip-neutral">{{ similar_repo.language }}</span>{% endif %}
+                                    <span class="repo-chip repo-chip-neutral">{{ similar_repo.awesome_count }} awesome list{{ similar_repo.awesome_count|pluralize }}</span>
+                                    {% if similar_repo.is_archived %}<span class="repo-chip repo-chip-neutral">Archived</span>{% endif %}
+                                    <a href="{% url 'compare_repositories' %}?first={{ repository.full_name|urlencode }}&amp;second={{ similar_repo.full_name|urlencode }}"
+                                       data-discovery-action="similar_tool_compare"
+                                       aria-label="Compare {{ repository.full_name }} with {{ similar_repo.full_name }}"
+                                       class="inline-flex min-h-11 items-center px-1 text-sm font-semibold text-green-700 underline dark:text-green-400">Compare side by side</a>
+                                </div>
+                            </li>
+                        {% endfor %}
+                    </ol>
+                {% else %}
+                    <p class="mt-4 rounded-xl border border-gray-200 p-4 text-sm leading-6 text-gray-600 dark:border-gray-800 dark:text-gray-300">
+                        This repository is in the catalog, but it has no similarity data yet. Matching needs a stored description or README, and newly indexed repositories are processed in the background. Open its <a href="{{ repository.get_absolute_url }}" class="font-semibold underline">catalog page</a> to see the awesome lists that include it, then browse those lists for alternatives.
+                    </p>
+                {% endif %}
+            </section>
+            {% endtimezone %}
+        {% elif similar_state == "unobserved" %}
+            <section class="mt-8 rounded-2xl border border-gray-200 p-5 dark:border-gray-800"
+                     aria-labelledby="similar-unobserved-heading">
+                <h2 id="similar-unobserved-heading" class="break-words text-xl font-bold">{{ identity }} is not in the catalog</h2>
+                <p class="mt-3 text-sm leading-6 text-gray-600 dark:text-gray-300">
+                    Browse Awesome only indexes repositories that appear in the awesome lists it tracks, so many real repositories are missing. That says nothing about whether the repository exists or is any good. Try these instead:
+                </p>
+                <ul class="mt-3 list-disc space-y-1 pl-5 text-sm leading-6 text-gray-600 dark:text-gray-300">
+                    <li>
+                        <a href="{% url 'repos:search' %}?q={{ identity_name|urlencode }}"
+                           data-discovery-action="similar_tool_search"
+                           class="font-semibold underline">Search the catalog for “{{ identity_name }}”</a> to find a listed project for the same job, then look up that one.
+                    </li>
+                    <li>
+                        Use GitHub's own search with the repository's topics or README terms; see <a href="#similar-github-search" class="underline">other ways to find similar repositories</a> below.
+                    </li>
+                    <li>
+                        Know an awesome list that covers this area? <a href="{% url 'repos:request_list' %}" class="underline">Suggest it for indexing</a>.
+                    </li>
+                </ul>
+            </section>
+        {% endif %}
+        {% include "pages/partials/similar_repositories_guide.html" %}
+    </div>
+{% endblock content %}
+{% block schema %}
+    <script type="application/ld+json">{{ schema_json|safe }}</script>
+{% endblock schema %}

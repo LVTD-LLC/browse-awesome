@@ -89,6 +89,7 @@ class StaticViewSitemap(ConfiguredDomainSitemap):
             "landing",
             "tools",
             "compare_repositories",
+            "similar_repositories",
             "repos:search",
             "repos:updates_index",
             "repos:list",
@@ -110,8 +111,8 @@ class StaticViewSitemap(ConfiguredDomainSitemap):
             return datetime(2026, 11, 6, 22, 19, tzinfo=UTC)
         if item == "compare_repositories":
             return datetime(2026, 11, 16, 22, 21, tzinfo=UTC)
-        if item == "tools":
-            return datetime(2026, 10, 27, 22, 15, tzinfo=UTC)
+        if item in {"tools", "similar_repositories"}:
+            return datetime(2026, 12, 10, 22, 30, tzinfo=UTC)
         return None
 
 
