@@ -271,7 +271,7 @@ def test_tools_are_discoverable_with_actual_edit_date():
     for name in ("tools", "compare_repositories"):
         assert name in sitemap.items()
         assert sitemap.location(name) == reverse(name)
-        expected = "2026-11-16" if name == "compare_repositories" else "2026-10-27"
+        expected = "2026-11-16" if name == "compare_repositories" else "2026-12-10"
         assert sitemap.lastmod(name).date().isoformat() == expected
 
 

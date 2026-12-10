@@ -21,7 +21,7 @@ function setup(profile = "", initialUrl = "https://browseawesome.com/repos/?q=pr
     readyState,
     currentScript: { dataset: { posthogKey: "phc_test", posthogHost: "https://us.i.posthog.com", posthogProfile: profile } },
     addEventListener: (name, callback) => { handlers[name] = callback; },
-    querySelector: () => document.readyState === "loading" || comparisonState === undefined ? null : { dataset: { comparisonState } },
+    querySelector: () => document.readyState === "loading" || comparisonState === undefined ? null : { dataset: { comparisonState, similarState: comparisonState } },
   };
   vm.runInNewContext(readFileSync("frontend/src/js/modules/analytics.js", "utf8"), {
     window: { posthog: ph, location }, document, URL, URLSearchParams,
@@ -116,6 +116,10 @@ test("task shortcuts emit fixed labels without link text, URLs or query input", 
     landing_best_guide: "landing_best_guide",
     landing_best_index: "landing_best_index",
     nav_best_guides: "nav_best_guides",
+    similar_tool_result: "similar_tool_result",
+    similar_tool_compare: "similar_tool_compare",
+    similar_tool_search: "similar_tool_search",
+    repository_similar_tool: "repository_similar_tool",
   };
   for (const [input, output] of Object.entries(actions)) {
     const link = {
@@ -158,6 +162,24 @@ test("comparison events describe rendered states, not submitted or matched ident
   early.handlers["htmx:pushedIntoHistory"]();
   assert.equal(early.events.filter((e) => e.event === "repository_comparison_viewed").length, 1);
   assert.equal(early.events.filter((e) => e.event === "$pageview").length, 1);
+});
+
+test("similar-repository events describe rendered states, never the looked-up repository", () => {
+  const url = "https://browseawesome.com/tools/similar-github-repositories/?repo=secret@example.com";
+  for (const state of ["empty", "example", "found", "unavailable", "unobserved", "invalid"]) {
+    const { events } = setup("", url, state);
+    const views = events.filter((e) => e.event === "similar_repositories_viewed");
+    assert.equal(views.length, 1);
+    assert.deepEqual(JSON.parse(JSON.stringify(views[0].properties)), { state });
+    assert.equal(events.filter((e) => e.event === "repository_comparison_viewed").length, 0);
+    assert.ok(!JSON.stringify(events).includes("secret@example.com"));
+  }
+  for (const state of [undefined, "private/repo", "__proto__", "compared"]) {
+    const { events } = setup("", url, state);
+    assert.equal(events.filter((e) => e.event === "similar_repositories_viewed").length, 0);
+  }
+  const other = setup("", "https://browseawesome.com/tools/", "found");
+  assert.equal(other.events.filter((e) => e.event === "similar_repositories_viewed").length, 0);
 });
 
 test("unknown, inherited, unmarked and external actions are not task events", () => {

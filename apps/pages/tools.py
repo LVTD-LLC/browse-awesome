@@ -2,6 +2,7 @@
 
 from django import forms
 from django.conf import settings
+from django.db.models import Count
 from django.shortcuts import render
 from django.urls import reverse
 from django.views.decorators.http import require_safe
@@ -13,6 +14,10 @@ from apps.repos.comparison import (
     comparison_columns,
     parse_repository_identity,
 )
+from apps.repos.services import similar_repositories_for_repository, visible_repository_queryset
+
+SIMILAR_RESULT_LIMIT = 12
+SIMILAR_EXAMPLE_IDENTITY = "psf/requests"
 
 
 class RepositoryComparisonForm(forms.Form):
@@ -33,20 +38,28 @@ class RepositoryComparisonForm(forms.Form):
         return cleaned
 
 
-def _tool_schema():
+def _tool_schema(
+    *,
+    url_name="compare_repositories",
+    name="Browse Awesome GitHub repository comparison",
+    description=(
+        "Compare two indexed GitHub repositories using stored catalog "
+        "metadata, observation dates and awesome-list source membership."
+    ),
+    crumb="Compare GitHub repositories",
+):
     origin = settings.SITE_URL.rstrip("/")
-    path = reverse("compare_repositories")
+    path = reverse(url_name)
     return {
         "@context": "https://schema.org",
         "@graph": [
             {
                 "@type": "WebApplication",
-                "name": "Browse Awesome GitHub repository comparison",
+                "name": name,
                 "url": f"{origin}{path}",
                 "applicationCategory": "DeveloperApplication",
                 "operatingSystem": "Any",
-                "description": "Compare two indexed GitHub repositories using stored catalog "
-                "metadata, observation dates and awesome-list source membership.",
+                "description": description,
                 "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
             },
             {
@@ -62,7 +75,7 @@ def _tool_schema():
                     {
                         "@type": "ListItem",
                         "position": 3,
-                        "name": "Compare GitHub repositories",
+                        "name": crumb,
                         "item": origin + path,
                     },
                 ],
@@ -135,6 +148,94 @@ def compare_repositories(request):
             "robots": "noindex, follow" if has_query else "index, follow",
             "schema_json": json_ld(_tool_schema()),
             "canonical_path": reverse("compare_repositories"),
+        },
+    )
+    if has_query:
+        response.headers["X-Robots-Tag"] = "noindex, follow"
+    return response
+
+
+class SimilarRepositoryForm(forms.Form):
+    repo = forms.CharField(max_length=MAX_IDENTITY_LENGTH, strip=False)
+
+    def clean_repo(self):
+        try:
+            return parse_repository_identity(self.cleaned_data["repo"])
+        except ValueError as exc:
+            raise forms.ValidationError(str(exc)) from exc
+
+
+def _indexed_repository(identity):
+    # GitHub identities are case-insensitive; prefer the most-starred stored spelling.
+    return (
+        visible_repository_queryset()
+        .filter(full_name__iexact=identity)
+        .annotate(awesome_count=Count("awesome_items", distinct=True))
+        .order_by("-stars", "full_name")
+        .first()
+    )
+
+
+def similar_repository_result(identity):
+    """Return (repository, neighbours, state) from stored catalog data only."""
+    repository = _indexed_repository(identity)
+    if repository is None:
+        return None, [], "unobserved"
+    neighbours = list(similar_repositories_for_repository(repository, limit=SIMILAR_RESULT_LIMIT))
+    return repository, neighbours, "found" if neighbours else "unavailable"
+
+
+@require_safe
+def similar_repositories(request):
+    # Any query string is a lookup result, not a new indexable landing page.
+    has_query = bool(request.GET)
+    submitted = "repo" in request.GET
+    form = SimilarRepositoryForm(request.GET if submitted else None)
+    repository = None
+    neighbours = []
+    identity = ""
+    state = "empty"
+    if submitted:
+        state = "invalid"
+        if len(request.GET.getlist("repo")) > 1:
+            form.is_valid()
+            form.add_error(None, "Enter exactly one repository.")
+        elif form.is_valid():
+            identity = form.cleaned_data["repo"]
+            repository, neighbours, state = similar_repository_result(identity)
+    else:
+        example = similar_repository_result(SIMILAR_EXAMPLE_IDENTITY)
+        if example[2] == "found":
+            repository, neighbours, _ = example
+            identity = SIMILAR_EXAMPLE_IDENTITY
+            state = "example"
+            form = SimilarRepositoryForm(initial={"repo": SIMILAR_EXAMPLE_IDENTITY})
+    response = render(
+        request,
+        "pages/similar_repositories.html",
+        {
+            "form": form,
+            "repo_value": str(form["repo"].value() or "")[:MAX_IDENTITY_LENGTH],
+            "identity": identity,
+            "identity_name": identity.partition("/")[2],
+            "repository": repository,
+            "neighbours": neighbours,
+            "similar_state": state,
+            "result_limit": SIMILAR_RESULT_LIMIT,
+            "robots": "noindex, follow" if has_query else "index, follow",
+            "schema_json": json_ld(
+                _tool_schema(
+                    url_name="similar_repositories",
+                    name="Browse Awesome similar GitHub repository finder",
+                    description=(
+                        "Find GitHub repositories similar to one you know, using embeddings "
+                        "of stored descriptions and READMEs for repositories listed in "
+                        "curated awesome lists."
+                    ),
+                    crumb="Find similar GitHub repositories",
+                )
+            ),
+            "canonical_path": reverse("similar_repositories"),
         },
     )
     if has_query:

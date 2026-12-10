@@ -66,6 +66,10 @@
     ["landing_best_guide", "landing_best_guide"],
     ["landing_best_index", "landing_best_index"],
     ["nav_best_guides", "nav_best_guides"],
+    ["similar_tool_result", "similar_tool_result"],
+    ["similar_tool_compare", "similar_tool_compare"],
+    ["similar_tool_search", "similar_tool_search"],
+    ["repository_similar_tool", "repository_similar_tool"],
   ]);
   const catalogFilters = new Set([
     "mode", "list", "also_in", "language", "topic", "generated_tag", "framework", "stack",
@@ -79,6 +83,7 @@
     "least_awesome", "name", "repos", "indexed", "scanned",
   ]);
   const comparisonStates = new Set(["empty", "example", "prepared", "compared", "unobserved", "invalid"]);
+  const similarStates = new Set(["empty", "example", "found", "unavailable", "unobserved", "invalid"]);
   ph.init(config.posthogKey, {
     api_host: config.posthogHost,
     defaults: "2025-05-24",
@@ -147,6 +152,10 @@
       // State comes from the rendered result, never from input or query values.
       const state = document.querySelector("[data-comparison-state]")?.dataset.comparisonState;
       if (comparisonStates.has(state)) ph.capture("repository_comparison_viewed", { state });
+    } else if (path === "/tools/similar-github-repositories/") {
+      // Rendered result state only; the looked-up repository is never sent.
+      const state = document.querySelector("[data-similar-state]")?.dataset.similarState;
+      if (similarStates.has(state)) ph.capture("similar_repositories_viewed", { state });
     }
   }
   document.addEventListener("htmx:pushedIntoHistory", pageview);

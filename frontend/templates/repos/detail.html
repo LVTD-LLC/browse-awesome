@@ -514,6 +514,9 @@
                                     class="text-xl font-black tracking-tight text-gray-950 dark:text-white">Similar repositories</h2>
                                 <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Nearest indexed repositories by embedding similarity.</p>
                             </div>
+                            <a href="{% url 'similar_repositories' %}?repo={{ repository.full_name|urlencode }}"
+                               data-discovery-action="repository_similar_tool"
+                               class="inline-flex min-h-11 items-center text-sm font-semibold text-green-700 underline dark:text-green-400">See more similar repositories</a>
                         </div>
                         <div class="mt-5 space-y-3">
                             {% for similar_repo in similar_repositories %}

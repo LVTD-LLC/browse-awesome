@@ -9,6 +9,11 @@ urlpatterns = [
         tools.compare_repositories,
         name="compare_repositories",
     ),
+    path(
+        "tools/similar-github-repositories/",
+        tools.similar_repositories,
+        name="similar_repositories",
+    ),
     path("newsletter/", newsletter.subscribe, name="newsletter"),
     path("newsletter/thanks/", newsletter.thanks, name="newsletter_thanks"),
     path("", views.LandingPageView.as_view(), name="landing"),

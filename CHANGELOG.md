@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-11
+
+- Add a free "Find similar GitHub repositories" tool at `/tools/similar-github-repositories/`: paste a GitHub URL or owner/repo to see the 12 indexed repositories whose descriptions and READMEs are closest to it, each with a one-click side-by-side comparison. Lookups are read-only and noindexed; the base page is indexable, in the sitemap and linked from the tools hub, repository search and every repository page's "Similar repositories" section. Rendered states and clicks are recorded as `similar_repositories_viewed` and fixed `similar_tool_*` / `repository_similar_tool` discovery actions, never the looked-up repository.
+
 ## 2026-12-10
 
 - Publish a monthly-refreshed `/best/open-source-mcp-servers/` guide: 16 open-source MCP servers from Awesome MCP Servers grouped by job, each with license, latest release, 30-day commit count, install command and caveats, plus the popular servers that are now archived, deprecated, stalled or relicensed. The Awesome MCP Servers list page and the featured repository pages link to it automatically.
