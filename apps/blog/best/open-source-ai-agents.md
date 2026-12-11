@@ -8,7 +8,7 @@ description: >-
 meta_description: The fastest-growing open-source AI agent repos on GitHub, from Claude Code skills to memory plugins, with install notes. Refreshed monthly.
 edition: November 2026
 published_at: 2026-12-06T11:00:00+03:00
-updated_at: 2026-12-06T18:00:00+03:00
+updated_at: 2026-12-12T01:30:00+03:00
 author: Browse Awesome Team
 author_type: Organization
 heading_anchors: true
@@ -24,7 +24,6 @@ keywords:
   - trending AI agent repos
   - trending GitHub repositories
   - open source AI agents
-  - best Claude Code skills
   - Claude Code memory
   - agent harness
 featured_repositories:
@@ -62,6 +61,8 @@ faq:
       stars. Superpowers and Addy Osmani's pack enforce a full spec, plan, test and review
       workflow; Matt Pocock's skills are smaller and composable; Anthropic's repository is
       the reference implementation, including the docx, pdf, pptx and xlsx skills.
+      Our guide to the best Claude Code skills compares these and other packs by job,
+      with install commands, licenses and what each one changes on your machine.
   - question: How do I give Claude Code memory between sessions?
     answer: >-
       thedotmack/claude-mem is the most-starred option on this page. It records what the
@@ -303,6 +304,7 @@ Stars measure attention, not quality. See [how to read GitHub star growth](/blog
 ## More open-source AI agent guides
 
 - [Most actively developed open-source AI agents](/best/open-source-ai-coding-agents/): ranked by commits, with open-source alternatives to Claude Code
+- [Best Claude Code skills](/best/claude-code-skills/): the skill packs worth installing by job, with install commands and licenses
 - [Underrated open-source AI agent tools under 2,500 stars](/best/underrated-open-source-ai-agents/)
 - [New AI agent repos of 2026 that are already growing](/best/new-open-source-ai-agents/)
 - Beyond coding agents: [open-source AI tools](/best/open-source-ai-tools/) for local LLMs, voice cloning, video and scraping, with a separate guide to [local LLM tools](/best/local-llm-tools/)

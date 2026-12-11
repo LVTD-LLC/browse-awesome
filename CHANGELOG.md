@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-12
+
+- Publish a monthly-refreshed `/best/claude-code-skills/` guide: 12 open-source Claude Code skill packs grouped by job (coding workflow, documents, security, front-end, Google Cloud, Obsidian, and installers), each with license, latest release, 30-day commit count, install command and what the install changes on your machine, plus popular repositories that aren't skill packs. The open-source AI agents guide now points its Claude Code skills answer to the new guide, and featured repository pages link to it automatically.
+
 ## 2026-12-11
 
 - Add a free "Find similar GitHub repositories" tool at `/tools/similar-github-repositories/`: paste a GitHub URL or owner/repo to see the 12 indexed repositories whose descriptions and READMEs are closest to it, each with a one-click side-by-side comparison. Lookups are read-only and noindexed; the base page is indexable, in the sitemap and linked from the tools hub, repository search and every repository page's "Similar repositories" section. Rendered states and clicks are recorded as `similar_repositories_viewed` and fixed `similar_tool_*` / `repository_similar_tool` discovery actions, never the looked-up repository.
