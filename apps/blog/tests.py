@@ -636,6 +636,7 @@ BEST_PAGE_SLUGS = [
     "underrated-open-source-ai-tools",
     "new-open-source-ai-tools",
     "open-source-mcp-servers",
+    "claude-code-skills",
 ]
 
 
