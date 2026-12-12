@@ -18,7 +18,7 @@ from django.views.decorators.http import require_POST
 from django.views.generic import DetailView, FormView, ListView
 from django_q.tasks import async_task
 
-from apps.blog.services import best_pages_for_list, best_pages_for_repository
+from apps.blog.services import best_pages_for_list, best_pages_for_repository, json_ld
 from apps.core.analytics import queue_track_event
 from apps.core.models import Profile
 from apps.repos.badges import repository_badge_svg
@@ -27,6 +27,8 @@ from apps.repos.cache import (
     PUBLIC_REPOSITORY_FILTER_OPTIONS_CACHE_TIMEOUT_SECONDS,
 )
 from apps.repos.discovery import (
+    awesome_list_directory_meta,
+    awesome_list_directory_schema,
     awesome_list_starting_points,
     python_cli_comparison,
     repository_file_starting_points,
@@ -1098,11 +1100,23 @@ class AwesomeListListView(ListView):
             f"{reverse('repos:search')}?{urlencode({'q': search_query})}" if search_query else None
         )
         context["selected_list_sort_label"] = selected_sort_label
+        is_unfiltered_first_page = not active_filters and context["page_obj"].number == 1
         context["list_starting_points"] = (
-            awesome_list_starting_points()
-            if not active_filters and context["page_obj"].number == 1
-            else []
+            awesome_list_starting_points() if is_unfiltered_first_page else []
         )
+        seo_title, seo_description = awesome_list_directory_meta(
+            totals["total_lists"], totals["total_indexed_links"]
+        )
+        context["directory_seo_title"] = seo_title
+        context["directory_seo_description"] = seo_description
+        if is_unfiltered_first_page:
+            context["schema_json"] = json_ld(
+                awesome_list_directory_schema(
+                    list(context["awesome_lists"]),
+                    title=seo_title,
+                    description=seo_description,
+                )
+            )
         context["total_lists"] = totals["total_lists"]
         context["total_indexed_links"] = totals["total_indexed_links"]
         context["total_readme_repositories"] = totals["total_readme_repositories"]

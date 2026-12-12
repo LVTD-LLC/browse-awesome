@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-13
+
+- The awesome lists directory (`/lists/`) now explains what an awesome list is and how many lists Browse Awesome tracks, and its search title and description are built from live catalog totals (for example "Awesome Lists: Search 210 Curated GitHub Lists"). The unfiltered first page also publishes `CollectionPage` + `ItemList` structured data for the lists it shows; filtered, sorted and later pages keep the site-wide schema.
+
 ## 2026-12-12
 
 - Publish a monthly-refreshed `/best/claude-code-skills/` guide: 12 open-source Claude Code skill packs grouped by job (coding workflow, documents, security, front-end, Google Cloud, Obsidian, and installers), each with license, latest release, 30-day commit count, install command and what the install changes on your machine, plus popular repositories that aren't skill packs. The open-source AI agents guide now points its Claude Code skills answer to the new guide, and featured repository pages link to it automatically.
