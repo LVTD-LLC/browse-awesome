@@ -187,3 +187,70 @@ def test_empty_list_repository_search_can_expand_scope(client, user):
 
     client.force_login(user)
     assert action not in client.get(reverse("repos:starred"), query).content
+
+
+@pytest.mark.django_db
+def test_directory_snippet_and_schema_use_live_catalog_totals(client, settings):
+    settings.SITE_URL = "https://browseawesome.com"
+    AwesomeList.objects.create(
+        name="Awesome Python",
+        slug="awesome-python",
+        repo_full_name="vinta/awesome-python",
+        source_url="https://github.com/vinta/awesome-python",
+        stars=200,
+    )
+    AwesomeList.objects.create(
+        name="Awesome Go",
+        slug="awesome-go",
+        repo_full_name="avelino/awesome-go",
+        source_url="https://github.com/avelino/awesome-go",
+        stars=100,
+    )
+    AwesomeList.objects.create(
+        name="Retired",
+        slug="retired",
+        repo_full_name="someone/awesome-retired",
+        source_url="https://github.com/someone/awesome-retired",
+        is_active=False,
+    )
+
+    response = client.get(reverse("repos:list"))
+
+    assert response.status_code == 200
+    html = response.content.decode()
+    assert "<title>Awesome Lists: Search 2 Curated GitHub Lists · Browse Awesome</title>" in html
+    assert "Search 2 GitHub awesome lists in one place." in html
+    assert "Browse Awesome tracks 2 of them and scans each README" in html
+    schema = response.context["schema_json"]
+    assert '"@type": "CollectionPage"' in schema
+    assert '"numberOfItems": 2' in schema
+    assert '"url": "https://browseawesome.com/lists/awesome-python/"' in schema
+    assert schema.index("Awesome Python") < schema.index("Awesome Go")
+    assert "Retired" not in schema
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("params", [{"q": "python"}, {"sort": "recent"}])
+def test_filtered_directory_keeps_site_schema_and_live_title(client, params):
+    AwesomeList.objects.create(
+        name="Awesome Python",
+        slug="awesome-python",
+        repo_full_name="vinta/awesome-python",
+        source_url="https://github.com/vinta/awesome-python",
+    )
+
+    response = client.get(reverse("repos:list"), params)
+
+    html = response.content.decode()
+    assert "schema_json" not in response.context
+    assert '"@type": "WebSite"' in html
+    assert "Search 1 Curated GitHub Lists" in html
+
+
+@pytest.mark.django_db
+def test_empty_directory_falls_back_to_generic_snippet(client):
+    response = client.get(reverse("repos:list"))
+
+    html = response.content.decode()
+    assert "<title>Awesome Lists Directory · Browse Awesome</title>" in html
+    assert "Browse Awesome scans each tracked README" in html

@@ -1,8 +1,15 @@
 {% extends "base_landing.html" %}
 {% load humanize %}
 {% block meta %}
-    {% include "components/seo_meta.html" with title="Awesome Lists Directory · Browse Awesome" description="Browse tracked GitHub awesome lists by stars, repository coverage, commit activity, and scan freshness." canonical_path=request.path %}
+    {% include "components/seo_meta.html" with title=directory_seo_title description=directory_seo_description canonical_path=request.path %}
 {% endblock meta %}
+{% block schema %}
+    {% if schema_json %}
+        <script type="application/ld+json">{{ schema_json|safe }}</script>
+    {% else %}
+        {{ block.super }}
+    {% endif %}
+{% endblock schema %}
 {% block content %}
     <section class="w-full py-4"
              x-data="{ requestListOpen: false, requestListPreviousFocus: null, focusableSelector: 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex=\'-1\'])', openRequestList() { this.requestListPreviousFocus = document.activeElement; this.requestListOpen = true; this.$nextTick(() => this.$refs.requestListUrl.focus()); }, closeRequestList() { this.requestListOpen = false; this.$nextTick(() => { if (this.requestListPreviousFocus && typeof this.requestListPreviousFocus.focus === 'function') { this.requestListPreviousFocus.focus(); } }); }, handleRequestListTab(event) { const focusable = Array.from(this.$refs.requestListDialog.querySelectorAll(this.focusableSelector)).filter((element) => element.offsetParent !== null); if (focusable.length === 0) { event.preventDefault(); return; }  const first = focusable[0]; const last = focusable[focusable.length - 1]; if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); } else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); } } }"
@@ -10,7 +17,15 @@
         <div class="mb-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
                 <h1 class="text-4xl font-semibold tracking-tight">Awesome lists</h1>
-                <p class="mt-2 text-gray-600 dark:text-gray-300">Search collections by name, owner, or topic.</p>
+                <p class="mt-2 max-w-3xl text-gray-600 dark:text-gray-300">
+                    An awesome list is a GitHub README where a curator links the projects they recommend for one topic.
+                    {% if total_lists %}
+                        Browse Awesome tracks {{ total_lists|intcomma }} of them and scans each README,
+                    {% else %}
+                        Browse Awesome scans each tracked README,
+                    {% endif %}
+                    so you can compare lists by stars, coverage and activity, then open one to filter its repositories by language and freshness.
+                </p>
             </div>
             <div class="flex flex-col gap-3 sm:flex-row">
                 <a href="{% url 'repos:request_list' %}"

@@ -3,6 +3,7 @@
 from datetime import UTC, datetime
 from urllib.parse import urlencode
 
+from django.conf import settings
 from django.urls import reverse
 
 from apps.repos.models import AwesomeList
@@ -124,3 +125,52 @@ def repository_stack_starting_points(stack_options):
         for slug, label in (("django", "Django"), ("fastapi", "FastAPI"), ("nextjs", "Next.js"))
         if slug in available
     ]
+
+
+AWESOME_LIST_DIRECTORY_FALLBACK_TITLE = "Awesome Lists Directory · Browse Awesome"
+AWESOME_LIST_DIRECTORY_FALLBACK_DESCRIPTION = (
+    "Browse tracked GitHub awesome lists by stars, repository coverage, commit activity, "
+    "and scan freshness."
+)
+
+
+def awesome_list_directory_meta(total_lists, total_indexed_links):
+    """Search snippet for /lists/ built from live catalog totals, never fixed numbers."""
+    if not total_lists:
+        return AWESOME_LIST_DIRECTORY_FALLBACK_TITLE, AWESOME_LIST_DIRECTORY_FALLBACK_DESCRIPTION
+    title = f"Awesome Lists: Search {total_lists:,} Curated GitHub Lists · Browse Awesome"
+    description = (
+        f"Search {total_lists:,} GitHub awesome lists in one place. Compare list stars, "
+        "README coverage and commit activity"
+    )
+    if total_indexed_links:
+        description += f", then browse {total_indexed_links:,} indexed repository links."
+    else:
+        description += ", then open a list to filter its repositories."
+    return title, description
+
+
+def awesome_list_directory_schema(awesome_lists, *, title, description):
+    """CollectionPage + ItemList for the lists shown on the unfiltered first page."""
+    site_url = settings.SITE_URL.rstrip("/")
+    return {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": title.removesuffix(" · Browse Awesome"),
+        "description": description,
+        "url": f"{site_url}{reverse('repos:list')}",
+        "isPartOf": {"@type": "WebSite", "name": "Browse Awesome", "url": f"{site_url}/"},
+        "mainEntity": {
+            "@type": "ItemList",
+            "numberOfItems": len(awesome_lists),
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": position,
+                    "name": awesome_list.name,
+                    "url": f"{site_url}{awesome_list.get_absolute_url()}",
+                }
+                for position, awesome_list in enumerate(awesome_lists, start=1)
+            ],
+        },
+    }
