@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-14
+
+- Publish a monthly-refreshed `/best/claude-code-plugins/` guide: Claude Code plugins grouped by job (commits and pull requests, code review, feature work, security checks, custom guardrails, long-running loops, language servers, CLAUDE.md upkeep and MCP integrations), each with what it installs, what runs without being asked, what it needs first and the install command, read from Anthropic's official marketplace and each plugin's source. The Claude Code skills guide links to it, and featured repository pages link to it automatically.
+
 ## 2026-12-13
 
 - The awesome lists directory (`/lists/`) now explains what an awesome list is and how many lists Browse Awesome tracks, and its search title and description are built from live catalog totals (for example "Awesome Lists: Search 210 Curated GitHub Lists"). The unfiltered first page also publishes `CollectionPage` + `ItemList` structured data for the lists it shows; filtered, sorted and later pages keep the site-wide schema.
