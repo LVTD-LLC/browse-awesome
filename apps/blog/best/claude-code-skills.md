@@ -9,7 +9,7 @@ description: >-
 meta_description: The best Claude Code skills on GitHub by job, with install commands, licenses, 30-day commit activity and what each pack changes on your machine. Refreshed monthly.
 edition: December 2026
 published_at: 2026-12-12T01:30:00+03:00
-updated_at: 2026-12-12T01:30:00+03:00
+updated_at: 2026-12-14T01:45:00+03:00
 author: Browse Awesome Team
 author_type: Organization
 heading_anchors: true
@@ -263,4 +263,4 @@ These show up in many "best Claude skills" lists. Here's what GitHub showed on D
 
 We started from the skill repositories that awesome lists link to and Browse Awesome tracks, set aside repositories that are only directories or single instruction files, and picked the most used pack for each common job. For each one we read the README, license and releases on GitHub on December 11, 2026, and counted commits to the default branch from November 11 to December 10. We didn't run the packs' own benchmark claims, we don't run paid placements, and inclusion isn't a security endorsement. Read a skill's instructions and scripts before you let an agent follow them.
 
-Looking for the agents these skills run in? See [the best open-source AI agents](/best/open-source-ai-agents/) and [the most actively developed open-source AI coding agents](/best/open-source-ai-coding-agents/). For tools an agent can call, see [the best open-source MCP servers](/best/open-source-mcp-servers/).
+Looking for the agents these skills run in? See [the best open-source AI agents](/best/open-source-ai-agents/) and [the most actively developed open-source AI coding agents](/best/open-source-ai-coding-agents/). For tools an agent can call, see [the best open-source MCP servers](/best/open-source-mcp-servers/). For plugins that add commands, hooks and language servers rather than skills, see [the best Claude Code plugins](/best/claude-code-plugins/).
