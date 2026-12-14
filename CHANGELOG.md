@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-15
+
+- Publish a monthly-refreshed `/best/zsh-plugins/` guide: Zsh plugins grouped by job (suggestions, syntax highlighting, completion, history search, directory jumping, alias reminders, Vim mode and prompts), each with its install line for Oh My Zsh and plain zsh, the load order its README requires, and its license, latest commit and 30-day activity from GitHub. It notes that Oh My Zsh has bundled zsh-autosuggestions and zsh-syntax-highlighting since September 2026, covers plugin managers and startup time, and links from the Awesome Zsh Plugins and Awesome CLI Apps list pages and from featured repository pages automatically.
+
 ## 2026-12-14
 
 - Publish a monthly-refreshed `/best/claude-code-plugins/` guide: Claude Code plugins grouped by job (commits and pull requests, code review, feature work, security checks, custom guardrails, long-running loops, language servers, CLAUDE.md upkeep and MCP integrations), each with what it installs, what runs without being asked, what it needs first and the install command, read from Anthropic's official marketplace and each plugin's source. The Claude Code skills guide links to it, and featured repository pages link to it automatically.

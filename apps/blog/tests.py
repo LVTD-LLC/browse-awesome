@@ -638,6 +638,7 @@ BEST_PAGE_SLUGS = [
     "open-source-mcp-servers",
     "claude-code-skills",
     "claude-code-plugins",
+    "zsh-plugins",
 ]
 
 
