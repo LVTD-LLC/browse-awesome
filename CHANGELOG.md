@@ -2,6 +2,7 @@
 
 ## 2026-12-15
 
+- Merge the blog and `/best/` indexes into one `/guides/` hub. The top section, "Best open-source projects, updated monthly", lists every `/best/` guide. Below it, "Find and vet repositories yourself" lists the how-to articles. Topic chips (AI agents, Open-source AI, Command line, Evaluating repos, Finding repos) filter both sections in the browser, and every card still renders without JavaScript. `/blog/` and `/best/` now permanently redirect to `/guides/`, and the sitemap lists only `/guides/`. Every article keeps its URL. The navigation, footer ("Blog" → "Guides") and homepage links point to the hub. Article pages show a "Guides › Best of › topic" or "Guides › How-to" breadcrumb, and their `BreadcrumbList` schema now goes Home → Guides → article.
 - Publish a monthly-refreshed `/best/zsh-plugins/` guide: Zsh plugins grouped by job (suggestions, syntax highlighting, completion, history search, directory jumping, alias reminders, Vim mode and prompts), each with its install line for Oh My Zsh and plain zsh, the load order its README requires, and its license, latest commit and 30-day activity from GitHub. It notes that Oh My Zsh has bundled zsh-autosuggestions and zsh-syntax-highlighting since September 2026, covers plugin managers and startup time, and links from the Awesome Zsh Plugins and Awesome CLI Apps list pages and from featured repository pages automatically.
 
 ## 2026-12-14

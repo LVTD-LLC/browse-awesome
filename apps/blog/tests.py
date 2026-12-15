@@ -54,9 +54,7 @@ def test_published_history_probe_has_fixture_discovery_and_rendering(client):
         assert f'href="#history-step-{number}"' in content
     assert post in BlogPostSitemap().items()
     assert BlogPostSitemap().lastmod(post) == post.updated_at
-    assert f'href="{post.get_absolute_url()}"' in response_text(
-        client.get(reverse("blog:post_list"))
-    )
+    assert f'href="{post.get_absolute_url()}"' in response_text(client.get(reverse("guides:index")))
     dependency_guide = client.get(
         reverse("blog:post_detail", kwargs={"slug": "find-django-github-projects"})
     )
@@ -104,13 +102,13 @@ def test_render_blog_markdown_preserves_safe_code_and_table_attrs():
     assert "<hr>" in rendered_structure
 
 
-def test_blog_index_renders_empty_state(client, blog_posts_dir):
-    response = client.get(reverse("blog:post_list"))
+def test_guides_index_renders_empty_how_to_state(client, blog_posts_dir):
+    response = client.get(reverse("guides:index"))
 
     assert response.status_code == 200
     content = response_text(response)
-    assert "No blog posts have been published yet." in content
-    assert 'href="https://awesome.example/blog/"' in content
+    assert "No how-to guides have been published yet." in content
+    assert 'href="https://awesome.example/guides/"' in content
 
 
 def test_blog_post_renders_markdown_and_frontmatter_metadata(client, blog_posts_dir):
@@ -168,7 +166,7 @@ def test_blog_post_renders_markdown_and_frontmatter_metadata(client, blog_posts_
     breadcrumbs = next(value for value in schemas if value.get("@type") == "BreadcrumbList")
     assert [item["item"] for item in breadcrumbs["itemListElement"]] == [
         "https://awesome.example/",
-        "https://awesome.example/blog/",
+        "https://awesome.example/guides/",
         "https://awesome.example/blog/best-django-repositories/",
     ]
 
@@ -214,7 +212,7 @@ def test_blog_index_skips_invalid_markdown_files(client, blog_posts_dir):
         encoding="utf-8",
     )
 
-    response = client.get(reverse("blog:post_list"))
+    response = client.get(reverse("guides:index"))
 
     assert response.status_code == 200
     content = response_text(response)
@@ -449,7 +447,7 @@ def test_published_repository_shortlist_guide_renders_body_and_structured_data(c
     breadcrumbs = next(value for value in graph if value["@type"] == "BreadcrumbList")
     assert [item["item"] for item in breadcrumbs["itemListElement"]] == [
         "https://browseawesome.com/",
-        "https://browseawesome.com/blog/",
+        "https://browseawesome.com/guides/",
         "https://browseawesome.com" + path,
     ]
 
@@ -471,7 +469,7 @@ def test_published_guides_are_in_blog_sitemap(client, slug):
     assert f"<loc>https://browseawesome.com/blog/{slug}/</loc>" in response_text(response)
 
 
-@pytest.mark.parametrize("page_name", ["landing", "repos:search", "blog:post_list"])
+@pytest.mark.parametrize("page_name", ["landing", "repos:search", "guides:index"])
 def test_published_repository_shortlist_guide_has_discovery_links(client, page_name):
     response = client.get(reverse(page_name))
 
@@ -507,7 +505,7 @@ def test_published_mcp_search_guide_renders_body_and_metadata(client):
     assert "search_awesome_list_repositories" in article["articleBody"]
 
 
-@pytest.mark.parametrize("page_name", ["landing", "blog:post_list"])
+@pytest.mark.parametrize("page_name", ["landing", "guides:index"])
 def test_published_mcp_search_guide_has_discovery_links(client, page_name):
     response = client.get(reverse(page_name))
 
@@ -543,14 +541,14 @@ def test_published_star_growth_explainer_renders_metadata_without_howto(client):
     breadcrumbs = next(value for value in schemas if value.get("@type") == "BreadcrumbList")
     assert [item["item"] for item in breadcrumbs["itemListElement"]] == [
         "https://browseawesome.com/",
-        "https://browseawesome.com/blog/",
+        "https://browseawesome.com/guides/",
         canonical_url,
     ]
 
 
 @pytest.mark.parametrize(
     "source_path",
-    ["/", "/blog/", "/blog/how-to-shortlist-github-repositories/"],
+    ["/", "/guides/", "/blog/how-to-shortlist-github-repositories/"],
 )
 def test_published_star_growth_explainer_has_discovery_links(client, source_path):
     response = client.get(source_path)
@@ -603,12 +601,12 @@ def test_published_django_discovery_guide_renders_evidence_and_matching_schema(c
     breadcrumbs = next(value for value in graph if value["@type"] == "BreadcrumbList")
     assert [item["item"] for item in breadcrumbs["itemListElement"]] == [
         "https://browseawesome.com/",
-        "https://browseawesome.com/blog/",
+        "https://browseawesome.com/guides/",
         canonical_url,
     ]
 
 
-@pytest.mark.parametrize("source_path", ["/blog/", "/blog/how-to-shortlist-github-repositories/"])
+@pytest.mark.parametrize("source_path", ["/guides/", "/blog/how-to-shortlist-github-repositories/"])
 def test_published_django_discovery_guide_has_editorial_links(client, source_path):
     response = client.get(source_path)
 
@@ -708,29 +706,53 @@ def test_retired_blog_slugs_permanently_redirect_to_best_pages(client, old_slug,
     assert get_best_page(new_slug)
 
 
-def test_best_index_lists_every_page_and_links_breadcrumbs(client):
-    response = client.get(reverse("best:page_list"))
+def test_guides_index_lists_best_pages_and_how_tos_and_links_breadcrumbs(client):
+    response = client.get(reverse("guides:index"))
     content = response_text(response)
 
     assert response.status_code == 200
+    assert "<h1" in content and ">Guides</h1>" in content
+    assert "Best open-source projects, updated monthly</h2>" in content
+    assert "Find and vet repositories yourself</h2>" in content
+    assert content.index('id="best"') < content.index('id="how-to"')
     for slug in BEST_PAGE_SLUGS:
         assert f'href="/best/{slug}/"' in content
+        assert content.index(f'href="/best/{slug}/"') < content.index('id="how-to"')
+    assert 'href="/blog/how-to-shortlist-github-repositories/"' in content
+    for chip in ("AI agents", "Open-source AI", "Finding repos", "Evaluating repos"):
+        assert f'data-topic="{chip}"' in content
+    schema = next(
+        block for block in _schema_blocks(content) if block.get("@type") == "CollectionPage"
+    )
+    urls = [item["url"] for item in schema["mainEntity"]["itemListElement"]]
+    assert len(urls) == len(BEST_PAGE_SLUGS) + len(list_blog_posts())
     detail = response_text(client.get("/best/open-source-ai-agents/"))
     graph = next(block for block in _schema_blocks(detail) if "@graph" in block)["@graph"]
     breadcrumbs = next(node for node in graph if node["@type"] == "BreadcrumbList")
-    assert breadcrumbs["itemListElement"][1]["item"].endswith("/best/")
+    assert breadcrumbs["itemListElement"][1]["name"] == "Guides"
+    assert breadcrumbs["itemListElement"][1]["item"].endswith("/guides/")
+    assert 'href="/guides/#best"' in detail
     article = next(block for block in _schema_blocks(detail) if block.get("@type") == "Article")
     assert article["dateModified"]
 
 
-def test_best_pages_are_in_sitemap_and_not_in_blog_index(client):
-    sitemap = response_text(client.get("/sitemap-best_pages.xml"))
-    blog_index = response_text(client.get(reverse("blog:post_list")))
+@pytest.mark.parametrize("old_index", ["/blog/", "/best/"])
+def test_old_indexes_permanently_redirect_to_guides(client, old_index):
+    response = client.get(old_index)
 
+    assert response.status_code == 301
+    assert response["Location"] == "/guides/"
+
+
+def test_guides_index_is_in_sitemap_and_old_indexes_are_not(client):
+    sitemap = response_text(client.get("/sitemap-static.xml"))
+
+    assert "/guides/</loc>" in sitemap
+    assert "/blog/</loc>" not in sitemap
+    assert "/best/</loc>" not in sitemap
+    best_sitemap = response_text(client.get("/sitemap-best_pages.xml"))
     for slug in BEST_PAGE_SLUGS:
-        assert f"/best/{slug}/</loc>" in sitemap
-        assert f'href="/best/{slug}/"' not in blog_index
-    assert 'href="/best/"' in blog_index
+        assert f"/best/{slug}/</loc>" in best_sitemap
 
 
 def test_unknown_best_page_404s(client):

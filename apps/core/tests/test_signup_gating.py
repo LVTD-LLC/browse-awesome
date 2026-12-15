@@ -8,6 +8,7 @@ from django.views.generic import TemplateView
 urlpatterns = [
     path("", include("apps.repos.urls")),
     path("best/", include("apps.blog.best_urls")),
+    path("guides/", include("apps.blog.guides_urls")),
     path("", TemplateView.as_view(), name="landing"),
     path("accounts/login/", TemplateView.as_view(), name="account_login"),
     path("accounts/signup/", TemplateView.as_view(), name="account_signup"),

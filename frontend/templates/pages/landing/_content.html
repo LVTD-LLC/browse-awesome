@@ -97,7 +97,7 @@
     <section id="guides" class="discovery-best" aria-labelledby="best-guides-heading">
         <div class="discovery-toolbar">
             <h2 id="best-guides-heading">Best-of guides</h2>
-            <a class="index-link" href="{% url 'best:page_list' %}" data-discovery-action="landing_best_index">All guides <span aria-hidden="true">→</span></a>
+            <a class="index-link" href="{% url 'guides:index' %}#best" data-discovery-action="landing_best_index">All guides <span aria-hidden="true">→</span></a>
         </div>
         <p class="ranking-note">Monthly guides to open-source projects by category, built from the catalog’s GitHub star and commit snapshots.</p>
         <ul>
@@ -124,6 +124,6 @@
         <a href="{% url 'blog:post_detail' slug='filter-github-repositories-by-license' %}">Filtering by license</a>
         <a href="{% url 'blog:post_detail' slug='github-star-growth' %}">Understanding star growth</a>
         <a href="{% url 'blog:post_detail' slug='search-awesome-lists-with-mcp' %}">Searching with MCP</a>
-        <a href="{% url 'blog:post_list' %}">All articles</a>
+        <a href="{% url 'guides:index' %}#how-to">All how-to guides</a>
     </div>
 </details>

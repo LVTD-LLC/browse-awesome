@@ -2,19 +2,18 @@ from django.http import Http404
 from django.shortcuts import redirect, render
 
 from apps.blog.services import (
-    BEST_DESCRIPTION,
-    BEST_TITLE,
-    BLOG_DESCRIPTION,
-    BLOG_TITLE,
+    GUIDES_BEST_HEADING,
+    GUIDES_BEST_INTRO,
+    GUIDES_DESCRIPTION,
+    GUIDES_HOWTO_HEADING,
+    GUIDES_HOWTO_INTRO,
+    GUIDES_INTRO,
+    GUIDES_TITLE,
     LEGACY_BLOG_TO_BEST_SLUGS,
     BlogPostNotFound,
     BlogPostValidationError,
     archive_testing_schema,
-    best_index_schema,
-    best_index_url,
     blog_breadcrumb_schema,
-    blog_index_schema,
-    blog_index_url,
     blog_post_schema,
     default_blog_image_url,
     django_dependency_schema,
@@ -23,6 +22,9 @@ from apps.blog.services import (
     django_history_schema,
     get_best_page,
     get_blog_post,
+    guide_topics,
+    guides_index_schema,
+    guides_index_url,
     json_ld,
     license_discovery_schema,
     list_best_pages,
@@ -33,20 +35,35 @@ from apps.blog.services import (
 )
 
 
-def post_list(request):
+def guides_index(request):
+    best_pages = list_best_pages()
     posts = list_blog_posts()
     return render(
         request,
-        "blog/post_list.html",
+        "blog/guides_index.html",
         {
-            "blog_title": BLOG_TITLE,
-            "blog_description": BLOG_DESCRIPTION,
+            "guides_title": GUIDES_TITLE,
+            "guides_description": GUIDES_DESCRIPTION,
+            "guides_intro": GUIDES_INTRO,
+            "best_heading": GUIDES_BEST_HEADING,
+            "best_intro": GUIDES_BEST_INTRO,
+            "howto_heading": GUIDES_HOWTO_HEADING,
+            "howto_intro": GUIDES_HOWTO_INTRO,
+            "best_pages": best_pages,
+            "best_topics": guide_topics(best_pages),
             "posts": posts,
-            "canonical_url": blog_index_url(),
+            "howto_topics": guide_topics(posts),
+            "topics": guide_topics(best_pages, posts),
+            "canonical_url": guides_index_url(),
             "og_image_url": default_blog_image_url(),
-            "schema_json": json_ld(blog_index_schema(posts)),
+            "schema_json": json_ld(guides_index_schema(best_pages, posts)),
         },
     )
+
+
+def post_list(request):
+    # /blog/ and /best/ were merged into /guides/; article URLs are unchanged.
+    return redirect("guides:index", permanent=True)
 
 
 def post_detail(request, slug):
@@ -92,19 +109,7 @@ def post_detail(request, slug):
 
 
 def best_list(request):
-    pages = list_best_pages()
-    return render(
-        request,
-        "blog/best_list.html",
-        {
-            "best_title": BEST_TITLE,
-            "best_description": BEST_DESCRIPTION,
-            "pages": pages,
-            "canonical_url": best_index_url(),
-            "og_image_url": default_blog_image_url(),
-            "schema_json": json_ld(best_index_schema(pages)),
-        },
-    )
+    return redirect("guides:index", permanent=True)
 
 
 def best_detail(request, slug):

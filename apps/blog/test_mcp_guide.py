@@ -34,7 +34,7 @@ def test_mcp_guide_structured_steps_and_faq_match_visible_article():
     breadcrumbs = next(item for item in graph if item["@type"] == "BreadcrumbList")
     assert [item["item"] for item in breadcrumbs["itemListElement"]] == [
         "https://browseawesome.com/",
-        "https://browseawesome.com/blog/",
+        "https://browseawesome.com/guides/",
         post.canonical_url,
     ]
 

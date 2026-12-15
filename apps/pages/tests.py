@@ -250,9 +250,7 @@ def test_dashboard_does_not_show_email_confirmation_reminder(client):
     assert "Welcome to Browse Awesome" in content
 
 
-@pytest.mark.parametrize(
-    "page_name", ["landing", "repos:search", "blog:post_list", "account_login"]
-)
+@pytest.mark.parametrize("page_name", ["landing", "repos:search", "guides:index", "account_login"])
 def test_site_branding_and_default_social_card(client, page_name):
     response = client.get(reverse(page_name))
     assert response.status_code == 200

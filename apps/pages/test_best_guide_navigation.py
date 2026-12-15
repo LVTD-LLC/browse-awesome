@@ -35,7 +35,11 @@ def test_landing_links_every_best_guide_and_the_index(client, best_pages_dir):
     assert content.count('data-discovery-action="landing_best_guide"') == 2
     assert 'data-discovery-action="landing_best_index"' in content
     assert "Data: November 2026" in content
-    assert f'href="{reverse("blog:post_list")}">All articles</a>' in content
+    assert f'href="{reverse("guides:index")}#how-to">All how-to guides</a>' in content
+    assert (
+        f'href="{reverse("guides:index")}#best" data-discovery-action="landing_best_index"'
+        in content
+    )
 
 
 @pytest.mark.django_db
@@ -53,7 +57,7 @@ def test_primary_navigation_links_guides_and_marks_guide_pages_current(client, b
     landing = client.get(reverse("landing")).content.decode()
     guide = client.get(reverse("best:page_detail", kwargs={"slug": "alpha-guide"})).content.decode()
 
-    best_index = reverse("best:page_list")
+    best_index = reverse("guides:index")
     assert landing.count('data-discovery-action="nav_best_guides"') == 2
     assert f'href="{best_index}"' in landing
     nav_link = guide[guide.index(f'<a href="{best_index}"') :]

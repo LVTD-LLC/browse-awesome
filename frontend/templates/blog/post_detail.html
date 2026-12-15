@@ -27,13 +27,23 @@
 {% endblock meta %}
 {% block content %}
     <article class="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
-        {% if post.is_best_page %}
-            <a href="{% url 'best:page_list' %}"
-               class="text-sm font-semibold text-green-700 hover:underline dark:text-green-300">← All guides</a>
-        {% else %}
-            <a href="{% url 'blog:post_list' %}"
-               class="text-sm font-semibold text-green-700 hover:underline dark:text-green-300">← All posts</a>
-        {% endif %}
+        <nav aria-label="Breadcrumb"
+             class="text-sm font-semibold text-gray-500 dark:text-gray-400">
+            <a href="{% url 'guides:index' %}"
+               class="text-green-700 hover:underline dark:text-green-300">Guides</a>
+            <span aria-hidden="true" class="mx-1">›</span>
+            {% if post.is_best_page %}
+                <a href="{% url 'guides:index' %}#best"
+                   class="text-green-700 hover:underline dark:text-green-300">Best of</a>
+                {% if post.topic %}
+                    <span aria-hidden="true" class="mx-1">›</span>
+                    <span>{{ post.topic }}</span>
+                {% endif %}
+            {% else %}
+                <a href="{% url 'guides:index' %}#how-to"
+                   class="text-green-700 hover:underline dark:text-green-300">How-to</a>
+            {% endif %}
+        </nav>
         <header class="mt-6 border-b border-gray-200 pb-8 dark:border-gray-800">
             {% if post.categories %}
                 <div class="flex flex-wrap gap-2">

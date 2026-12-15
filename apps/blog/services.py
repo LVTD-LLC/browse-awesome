@@ -17,13 +17,6 @@ from django.utils.html import strip_tags
 
 from apps.blog.markdown import render_blog_markdown
 
-BLOG_TITLE = "Browse Awesome Blog"
-BEST_TITLE = "Best open-source projects on GitHub"
-BEST_DESCRIPTION = (
-    "Evergreen, monthly-refreshed guides to the best open-source repositories by category, "
-    "built from Browse Awesome star and commit snapshots and a hands-on read of every project."
-)
-
 # Retired blog slugs that permanently redirect to an evergreen /best/ page.
 LEGACY_BLOG_TO_BEST_SLUGS = {
     # First-generation November 2026 slugs.
@@ -42,9 +35,32 @@ LEGACY_BLOG_TO_BEST_SLUGS = {
     "underrated-open-source-ai-tools-november-2026": "underrated-open-source-ai-tools",
     "new-open-source-ai-tools-november-2026": "new-open-source-ai-tools",
 }
-BLOG_DESCRIPTION = (
-    "Research notes, repository discovery guides, and product updates from Browse Awesome."
+# /guides/ is the single index for both /best/ pages and /blog/ how-tos.
+GUIDES_TITLE = "Guides to open-source projects on GitHub | Browse Awesome"
+GUIDES_DESCRIPTION = (
+    "Monthly-updated picks of the best open-source projects on GitHub, plus how-tos for "
+    "finding and vetting repositories yourself."
 )
+GUIDES_INTRO = (
+    "Ranked picks of open-source projects, updated every month from our star and commit "
+    "snapshots, plus how-tos for finding and checking repositories yourself."
+)
+GUIDES_BEST_HEADING = "Best open-source projects, updated monthly"
+GUIDES_BEST_INTRO = (
+    "What's worth installing in each category, ranked by real GitHub activity. We read every "
+    "project before listing it, and each guide gets fresh data every month."
+)
+GUIDES_HOWTO_HEADING = "Find and vet repositories yourself"
+GUIDES_HOWTO_INTRO = (
+    "The methods behind our lists: searching awesome lists, filtering by license or framework, "
+    "reading star growth correctly, and testing a shortlist before you commit to one."
+)
+# Section labels that are not topics, and friendlier chip labels for how-to topics.
+GUIDE_SECTION_CATEGORIES = frozenset({"Best of"})
+GUIDE_TOPIC_LABELS = {
+    "Repository discovery": "Finding repos",
+    "Repository evaluation": "Evaluating repos",
+}
 BLOG_DEFAULT_AUTHOR = "Rasul Kireev"
 BLOG_PUBLISHER_NAME = "LVTD LLC"
 BLOG_SLUG_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]*$")
@@ -105,6 +121,14 @@ class BlogPost:
     @property
     def seo_description(self) -> str:
         return self.meta_description or self.description
+
+    @property
+    def topic(self) -> str:
+        """First category that names a subject rather than a section, as a chip label."""
+        for category in self.categories:
+            if category not in GUIDE_SECTION_CATEGORIES:
+                return GUIDE_TOPIC_LABELS.get(category, category)
+        return ""
 
     @property
     def metadata_keywords(self) -> tuple[str, ...]:
@@ -440,12 +464,22 @@ def iter_blog_post_validation_errors() -> list[BlogPostValidationError]:
     return errors
 
 
-def blog_index_url() -> str:
-    return build_absolute_public_url(reverse("blog:post_list"))
+def guides_index_url() -> str:
+    return build_absolute_public_url(reverse("guides:index"))
 
 
-def best_index_url() -> str:
-    return build_absolute_public_url(reverse("best:page_list"))
+def guide_topics(*sections: list[BlogPost]) -> list[str]:
+    """Chip labels: each section's topics by post count (then name), sections in order."""
+    topics: list[str] = []
+    for posts in sections:
+        counts: dict[str, int] = {}
+        for post in posts:
+            if post.topic:
+                counts[post.topic] = counts.get(post.topic, 0) + 1
+        for topic in sorted(counts, key=lambda name: (-counts[name], name)):
+            if topic not in topics:
+                topics.append(topic)
+    return topics
 
 
 def blog_post_schema(post: BlogPost) -> dict:
@@ -532,7 +566,7 @@ def blog_breadcrumb_schema(post: BlogPost) -> dict:
             for position, (name, url) in enumerate(
                 (
                     ("Home", build_absolute_public_url(reverse("landing"))),
-                    ("Best", best_index_url()) if post.is_best_page else ("Blog", blog_index_url()),
+                    ("Guides", guides_index_url()),
                     (post.title, post.canonical_url),
                 ),
                 start=1,
@@ -761,13 +795,14 @@ def archive_testing_schema(post: BlogPost) -> dict:
     return schema
 
 
-def blog_index_schema(posts: list[BlogPost]) -> dict:
+def guides_index_schema(best_pages: list[BlogPost], posts: list[BlogPost]) -> dict:
+    items = [*best_pages, *posts]
     return {
         "@context": "https://schema.org",
-        "@type": "Blog",
-        "name": BLOG_TITLE,
-        "description": BLOG_DESCRIPTION,
-        "url": blog_index_url(),
+        "@type": "CollectionPage",
+        "name": GUIDES_TITLE,
+        "description": GUIDES_DESCRIPTION,
+        "url": guides_index_url(),
         "publisher": {
             "@type": "Organization",
             "name": BLOG_PUBLISHER_NAME,
@@ -776,37 +811,17 @@ def blog_index_schema(posts: list[BlogPost]) -> dict:
                 "url": build_absolute_public_url(static("brand/apple-touch-icon.png")),
             },
         },
-        "blogPost": [
-            {
-                "@type": "BlogPosting",
-                "headline": post.title,
-                "description": post.seo_description,
-                "url": post.canonical_url,
-                "datePublished": post.published_at.isoformat(),
-            }
-            for post in posts
-        ],
-    }
-
-
-def best_index_schema(pages: list[BlogPost]) -> dict:
-    return {
-        "@context": "https://schema.org",
-        "@type": "CollectionPage",
-        "name": BEST_TITLE,
-        "description": BEST_DESCRIPTION,
-        "url": best_index_url(),
         "mainEntity": {
             "@type": "ItemList",
-            "numberOfItems": len(pages),
+            "numberOfItems": len(items),
             "itemListElement": [
                 {
                     "@type": "ListItem",
                     "position": position,
-                    "name": page.title,
-                    "url": page.canonical_url,
+                    "name": item.title,
+                    "url": item.canonical_url,
                 }
-                for position, page in enumerate(pages, start=1)
+                for position, item in enumerate(items, start=1)
             ],
         },
     }

@@ -70,10 +70,10 @@
                         {% url 'tools' as tools_url %}
                         <a href="{{ tools_url|default:'/tools/' }}"
                            class="touch-inline-link text-sm text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-gray-100">Tools</a>
-                        {% url 'blog:post_list' as blog_url %}
-                        <a href="{{ blog_url|default:'/blog/' }}"
+                        {% url 'guides:index' as guides_url %}
+                        <a href="{{ guides_url|default:'/guides/' }}"
                            class="touch-inline-link text-sm text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-gray-100">
-                            Blog
+                            Guides
                         </a>
                         <a href="{% url 'privacy_policy' %}"
                            class="touch-inline-link text-sm text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-gray-100">
