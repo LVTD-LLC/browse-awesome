@@ -51,3 +51,11 @@ Refresh a guide in place each month: update the data, the "What changed in this
 edition" section, `edition` and `updated_at`. Do not create a new dated URL.
 When a guide replaces an older blog URL, add it to `LEGACY_BLOG_TO_BEST_SLUGS`
 in `services.py` so the old URL redirects permanently.
+
+## `/guides/` index
+
+Both sections share one index at `/guides/`: `/best/` pages first, then blog
+how-tos. `/blog/` and `/best/` permanently redirect there; article URLs do not
+change. Each card's topic chip is its first category other than `Best of`
+(`Repository discovery` and `Repository evaluation` show as "Finding repos" and
+"Evaluating repos"). Hub copy lives in the `GUIDES_*` constants in `services.py`.

@@ -60,16 +60,16 @@ def test_archive_guide_renders_metadata_and_schema_matching_visible_article(clie
     breadcrumbs = next(item for item in graph if item["@type"] == "BreadcrumbList")
     assert [item["item"] for item in breadcrumbs["itemListElement"]] == [
         "https://browseawesome.com/",
-        "https://browseawesome.com/blog/",
+        "https://browseawesome.com/guides/",
         post.canonical_url,
     ]
 
 
 @pytest.mark.django_db
 @override_settings(SITE_URL="https://browseawesome.com")
-def test_archive_guide_is_discoverable_in_blog_and_sitemap(client):
+def test_archive_guide_is_discoverable_in_guides_and_sitemap(client):
     post = get_blog_post("test-saved-webpages-offline")
-    listing = client.get(reverse("blog:post_list"))
+    listing = client.get(reverse("guides:index"))
     sitemap = client.get(reverse("sitemap_section", kwargs={"section": "blog_posts"}))
 
     assert listing.status_code == sitemap.status_code == 200
