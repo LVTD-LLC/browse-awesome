@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-16
+
+- robots.txt now blocks crawling of repository detail pages (`/repos/<owner>/<name>/`) and `/accounts/`. The repository search page (`/repos/`) and dated repository update pages (`/repos/<owner>/<name>/updates/…`) stay crawlable. Detail pages have carried `noindex` since October 30 and were still taking almost all of Googlebot's fetches.
+- Filtered or paginated catalog URLs (`/repos/?…`, `/lists/?…`, `/lists/<slug>/?…`) now send `noindex, follow`, and their canonical still points to the unfiltered page. Unfiltered pages are unchanged.
+
 ## 2026-12-15
 
 - Merge the blog and `/best/` indexes into one `/guides/` hub. The top section, "Best open-source projects, updated monthly", lists every `/best/` guide. Below it, "Find and vet repositories yourself" lists the how-to articles. Topic chips (AI agents, Open-source AI, Command line, Evaluating repos, Finding repos) filter both sections in the browser, and every card still renders without JavaScript. `/blog/` and `/best/` now permanently redirect to `/guides/`, and the sitemap lists only `/guides/`. Every article keeps its URL. The navigation, footer ("Blog" → "Guides") and homepage links point to the hub. Article pages show a "Guides › Best of › topic" or "Guides › How-to" breadcrumb, and their `BreadcrumbList` schema now goes Home → Guides → article.

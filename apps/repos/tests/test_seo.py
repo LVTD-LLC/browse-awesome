@@ -143,6 +143,38 @@ def test_awesome_list_detail_has_page_specific_metadata_and_schema(client):
     assert '"url": "https://testserver/lists/awesome-django/"' in content
 
 
+@override_settings(SITE_URL="https://testserver")
+def test_filtered_and_paginated_catalog_pages_are_noindex(client):
+    awesome_list = AwesomeList.objects.create(
+        name="Awesome Python",
+        slug="awesome-python",
+        source_url="https://github.com/vinta/awesome-python",
+    )
+    list_url = awesome_list.get_absolute_url()
+
+    unfiltered = [reverse("repos:search"), reverse("repos:list"), list_url]
+    for url in unfiltered:
+        content = response_text(client.get(url))
+        assert '<meta name="robots" content="index, follow" />' in content, url
+
+    filtered = [
+        f"{reverse('repos:search')}?topic=ai",
+        f"{reverse('repos:search')}?page=2",
+        f"{reverse('repos:list')}?q=python",
+        f"{list_url}?topic=qt",
+        f"{list_url}?page=2&topic=ai",
+    ]
+    for url in filtered:
+        response = client.get(url)
+        assert response.status_code in {200, 404}, url
+        if response.status_code == 200:
+            content = response_text(response)
+            assert '<meta name="robots" content="noindex, follow" />' in content, url
+    assert '<link rel="canonical" href="https://testserver/lists/awesome-python/" />' in (
+        response_text(client.get(f"{list_url}?topic=qt"))
+    )
+
+
 def test_selfhosted_bookmark_discovery_uses_current_list_route_and_scoped_search(client):
     awesome_list = AwesomeList.objects.create(
         name="Awesome Selfhosted",
@@ -521,13 +553,19 @@ def test_repository_update_detail_has_unique_seo_description(client):
 
 
 @override_settings(SITE_URL="https://awesome.example")
-def test_robots_txt_allows_crawling_and_advertises_sitemap(client):
+def test_robots_txt_blocks_repository_details_and_advertises_sitemap(client):
     response = client.get("/robots.txt")
 
     assert response.status_code == 200
     assert response["Content-Type"].startswith("text/plain")
     assert response_text(response) == (
-        "User-agent: *\nAllow: /\nSitemap: https://awesome.example/sitemap.xml\n"
+        "User-agent: *\n"
+        "Allow: /\n"
+        "Allow: /repos/$\n"
+        "Allow: /repos/*/*/updates/\n"
+        "Disallow: /repos/*/\n"
+        "Disallow: /accounts/\n"
+        "Sitemap: https://awesome.example/sitemap.xml\n"
     )
 
 

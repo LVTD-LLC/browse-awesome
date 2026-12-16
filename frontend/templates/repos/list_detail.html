@@ -2,7 +2,11 @@
 {% load humanize repo_stack_tags static %}
 {% block meta %}
     {% with meta_title=awesome_list.name|add:" · Browse Awesome" meta_description=awesome_list.description|default:"Activity, repository coverage, topics, and indexed GitHub projects for this awesome list." %}
-        {% include "components/seo_meta.html" with title=meta_title description=meta_description canonical_path=awesome_list.get_absolute_url og_type="article" %}
+        {% if request.GET %}
+            {% include "components/seo_meta.html" with title=meta_title description=meta_description robots="noindex, follow" canonical_path=awesome_list.get_absolute_url og_type="article" %}
+        {% else %}
+            {% include "components/seo_meta.html" with title=meta_title description=meta_description canonical_path=awesome_list.get_absolute_url og_type="article" %}
+        {% endif %}
     {% endwith %}
 {% endblock meta %}
 {% block extra_head %}

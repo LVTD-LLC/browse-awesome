@@ -4,7 +4,11 @@
     {% if is_personal_starred_search %}
         {% include "components/seo_meta.html" with title="Search your starred repositories · Browse Awesome" description=search_description robots="noindex, nofollow" canonical_path=request.path %}
     {% else %}
-        {% include "components/seo_meta.html" with title="Search Awesome Repositories · Browse Awesome" description=search_description canonical_path=request.path %}
+        {% if request.GET %}
+            {% include "components/seo_meta.html" with title="Search Awesome Repositories · Browse Awesome" description=search_description robots="noindex, follow" canonical_path=request.path %}
+        {% else %}
+            {% include "components/seo_meta.html" with title="Search Awesome Repositories · Browse Awesome" description=search_description canonical_path=request.path %}
+        {% endif %}
     {% endif %}
 {% endblock meta %}
 {% block content %}
