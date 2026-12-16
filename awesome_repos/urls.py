@@ -39,6 +39,12 @@ def robots_txt(_request):
     lines = [
         "User-agent: *",
         "Allow: /",
+        # Repository detail pages are noindexed catalog records; keep crawlers
+        # on guides, lists and the dated update pages instead.
+        "Allow: /repos/$",
+        "Allow: /repos/*/*/updates/",
+        "Disallow: /repos/*/",
+        "Disallow: /accounts/",
         f"Sitemap: {site_url}/sitemap.xml",
         "",
     ]

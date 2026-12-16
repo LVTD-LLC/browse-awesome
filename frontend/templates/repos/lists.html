@@ -1,7 +1,11 @@
 {% extends "base_landing.html" %}
 {% load humanize %}
 {% block meta %}
-    {% include "components/seo_meta.html" with title=directory_seo_title description=directory_seo_description canonical_path=request.path %}
+    {% if request.GET %}
+        {% include "components/seo_meta.html" with title=directory_seo_title description=directory_seo_description robots="noindex, follow" canonical_path=request.path %}
+    {% else %}
+        {% include "components/seo_meta.html" with title=directory_seo_title description=directory_seo_description canonical_path=request.path %}
+    {% endif %}
 {% endblock meta %}
 {% block schema %}
     {% if schema_json %}
