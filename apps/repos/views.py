@@ -34,6 +34,7 @@ from apps.repos.discovery import (
     repository_file_starting_points,
     repository_stack_starting_points,
 )
+from apps.repos.editorial import get_list_intro
 from apps.repos.forms import AwesomeListRequestForm, NewsletterSubscriptionForm
 from apps.repos.models import (
     AwesomeList,
@@ -1468,6 +1469,13 @@ class AwesomeListDetailView(DetailView):
                         "url": f"{self.object.get_absolute_url()}?{retry.urlencode()}",
                     }
             context["search_across_catalog_url"] = f"{reverse('repos:search')}?{refinements}"
+        # Editorial intros describe the whole list, so only the canonical, unrefined
+        # first page shows them; any query string (filters, sort, page) hides them.
+        context["list_intro"] = (
+            None
+            if self.request.GET
+            else get_list_intro(self.object.slug, self.object.repo_full_name)
+        )
         context["show_bookmark_discovery"] = (
             self.object.repo_full_name == "awesome-selfhosted/awesome-selfhosted"
             and not repository_filters_applied(self.request.GET, include_sort=True)
