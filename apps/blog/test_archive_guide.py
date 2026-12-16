@@ -70,14 +70,14 @@ def test_archive_guide_renders_metadata_and_schema_matching_visible_article(clie
 def test_archive_guide_is_discoverable_in_guides_and_sitemap(client):
     post = get_blog_post("test-saved-webpages-offline")
     listing = client.get(reverse("guides:index"))
-    sitemap = client.get(reverse("sitemap_section", kwargs={"section": "blog_posts"}))
+    sitemap = client.get(reverse("sitemap"))
 
     assert listing.status_code == sitemap.status_code == 200
     assert f'href="{post.get_absolute_url()}"' in listing.content.decode()
     root = ElementTree.fromstring(sitemap.content)
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     entries = {
-        item.find("s:loc", ns).text: item.find("s:lastmod", ns).text
+        item.findtext("s:loc", namespaces=ns): item.findtext("s:lastmod", namespaces=ns)
         for item in root.findall("s:url", ns)
     }
     assert datetime.fromisoformat(entries[post.canonical_url]) == post.updated_at
