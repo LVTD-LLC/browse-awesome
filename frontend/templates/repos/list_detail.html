@@ -137,6 +137,9 @@
                 </dd>
             </div>
         </dl>
+        {% if list_intro %}
+            {% include "repos/_list_intro.html" %}
+        {% endif %}
         {% if show_bookmark_discovery %}
             {% include "repos/_bookmark_discovery.html" %}
         {% endif %}

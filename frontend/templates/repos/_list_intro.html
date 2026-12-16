@@ -1,0 +1,15 @@
+<section aria-labelledby="list-intro-heading"
+         data-list-intro="{{ list_intro.slug }}"
+         class="mt-8 rounded-2xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-950">
+    <h2 id="list-intro-heading"
+        class="text-xl font-bold tracking-tight text-gray-950 dark:text-white">
+        {{ list_intro.title|default:"About this list" }}
+    </h2>
+    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+        Reviewed by {{ list_intro.reviewed_by }} ·
+        Updated <time datetime="{{ list_intro.updated|date:'Y-m-d' }}">{{ list_intro.updated|date:"F j, Y" }}</time>
+    </p>
+    <div class="prose prose-gray prose-sm mt-4 max-w-3xl dark:prose-invert prose-a:text-green-700 dark:prose-a:text-green-300">
+        {{ list_intro.html|safe }}
+    </div>
+</section>

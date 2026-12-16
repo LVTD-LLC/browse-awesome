@@ -4,6 +4,7 @@
 
 - robots.txt now blocks crawling of repository detail pages (`/repos/<owner>/<name>/`) and `/accounts/`. The repository search page (`/repos/`) and dated repository update pages (`/repos/<owner>/<name>/updates/…`) stay crawlable. Detail pages have carried `noindex` since October 30 and were still taking almost all of Googlebot's fetches.
 - Filtered or paginated catalog URLs (`/repos/?…`, `/lists/?…`, `/lists/<slug>/?…`) now send `noindex, follow`, and their canonical still points to the unfiltered page. Unfiltered pages are unchanged.
+- Ten high-traffic list pages now open with a short, editor-reviewed "About this list" section above the repository table: Awesome ChatGPT Repositories, Awesome Python, Awesome Agents, Awesome LLM (formerly Awesome ChatGPT), Awesome Claws, Awesome Alternatives in Rust, Awesome Observability, Awesome Selfhosted, Awesome Django and Awesome MCP Servers. Each one says who maintains the list and how it is organized, recommends 3–5 repositories from the list for common jobs (linking to GitHub), and notes one limitation, such as archived entries, projects the table can't show, or overlap with other lists. Intros are Markdown files in `apps/repos/list_intros/<slug>.md` with `slug`, `source`, `updated` and `reviewed_by` frontmatter. They render only on the unfiltered first page, and only while the list still tracks the GitHub repository named in `source`. Other lists are unchanged, and `manage.py check` rejects intro files with invalid frontmatter.
 
 ## 2026-12-15
 
