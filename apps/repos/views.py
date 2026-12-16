@@ -1289,9 +1289,25 @@ class RepositoryNewsletterIssueListView(ListView):
     def get_queryset(self):
         return self.repository.newsletter_issues.filter(published_at__isnull=False)
 
+    def has_published_issues(self) -> bool:
+        if not hasattr(self, "_has_published_issues"):
+            self._has_published_issues = self.get_queryset().exists()
+        return self._has_published_issues
+
+    def render_to_response(self, context, **response_kwargs):
+        response = super().render_to_response(context, **response_kwargs)
+        if not self.has_published_issues():
+            # Every catalog repository has this URL; without a published update it is an
+            # empty subscription stub, so keep it usable and crawlable but out of Search.
+            response.headers["X-Robots-Tag"] = "noindex, follow"
+        return response
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["repository"] = self.repository
+        context["newsletter_list_robots"] = (
+            "index, follow" if self.has_published_issues() else "noindex, follow"
+        )
         context["newsletter_list_meta_description"] = (
             f"{self.repository.full_name} development updates with generated weekly "
             "and monthly commit summaries, RSS feeds, and email subscriptions."

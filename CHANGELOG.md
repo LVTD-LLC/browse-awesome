@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-17
+
+- A repository's updates page (`/repos/<owner>/<name>/updates/`) now sends `noindex, follow` (meta tag and `X-Robots-Tag`) until the repository has at least one published update. Every catalog repository has this URL, so without a published update it was one of thousands of near-identical "No dispatches from this repo yet" pages that search engines could crawl and index. The page still works for visitors: subscribing and the RSS feeds are unchanged. It becomes indexable again as soon as an update is published. Update pages that already have published updates are unchanged.
+
 ## 2026-12-16
 
 - `/sitemap.xml` is now one flat list of URLs instead of an index of section sitemaps. It holds only the pages we want people to land on from search: static pages, the `/guides/` hub, how-to posts and `/best/` pages. Awesome-list pages, the `/updates/` index and repository update pages are no longer in it. They stay public and linked from the site. The old `sitemap-<section>.xml` URLs permanently redirect to `/sitemap.xml`.

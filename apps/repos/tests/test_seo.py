@@ -511,6 +511,45 @@ def test_repository_update_list_has_repository_specific_seo_description(client):
     )
     assert '"@type": "CollectionPage"' in content
     assert "weekly updates" in content
+    # No published update yet: the page is an empty subscription stub.
+    assert '<meta name="robots" content="noindex, follow" />' in content
+    assert response["X-Robots-Tag"] == "noindex, follow"
+
+
+def test_repository_update_list_is_indexable_only_with_published_updates(client):
+    repository = Repository.objects.create(
+        full_name="django/django",
+        owner="django",
+        name="django",
+        url="https://github.com/django/django",
+    )
+    path = reverse(
+        "repos:newsletter_issue_list",
+        kwargs={"owner": repository.owner, "name": repository.name},
+    )
+    issue = RepositoryNewsletterIssue.objects.create(
+        repository=repository,
+        cadence=NewsletterCadence.WEEKLY,
+        period_start=date(2026, 5, 25),
+        period_end=date(2026, 5, 31),
+        slug="2026-05-25",
+        title="Django weekly update",
+        content_markdown="## Changes",
+        content_html="<h2>Changes</h2>",
+        commit_count=3,
+    )
+
+    draft_response = client.get(path)
+    assert '<meta name="robots" content="noindex, follow" />' in response_text(draft_response)
+    assert draft_response["X-Robots-Tag"] == "noindex, follow"
+
+    issue.published_at = timezone.now()
+    issue.save(update_fields=["published_at"])
+
+    published_response = client.get(path)
+    assert published_response.status_code == 200
+    assert '<meta name="robots" content="index, follow" />' in response_text(published_response)
+    assert "X-Robots-Tag" not in published_response
 
 
 @override_settings(SITE_URL="https://testserver")

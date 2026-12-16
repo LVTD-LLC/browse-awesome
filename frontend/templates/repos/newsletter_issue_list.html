@@ -2,7 +2,7 @@
 {% load humanize %}
 {% block meta %}
     {% with meta_title=repository.full_name|add:" updates · Browse Awesome" %}
-        {% include "components/seo_meta.html" with title=meta_title description=newsletter_list_meta_description canonical_path=request.path og_type="article" %}
+        {% include "components/seo_meta.html" with title=meta_title description=newsletter_list_meta_description robots=newsletter_list_robots canonical_path=request.path og_type="article" %}
     {% endwith %}
 {% endblock meta %}
 {% block extra_head %}
