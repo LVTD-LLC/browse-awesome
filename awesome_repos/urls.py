@@ -21,11 +21,11 @@ from django.http import HttpResponse, HttpResponseRedirect
 from django.templatetags.static import static
 from django.urls import include, path
 from django.views.decorators.cache import cache_page
-from django.views.generic import TemplateView
+from django.views.generic import RedirectView, TemplateView
 
 from apps.pages.indexnow_views import indexnow_key
 from apps.pages.views import AccountSignupByPasskeyView, AccountSignupView
-from awesome_repos.sitemaps import configured_sitemap_index, sitemaps
+from awesome_repos.sitemaps import sitemaps
 
 handler404 = "apps.pages.error_views.page_not_found"
 
@@ -82,17 +82,14 @@ urlpatterns += [
     path("", include("apps.core.urls")),
     path(
         "sitemap.xml",
-        cache_page(60 * 60, key_prefix="repository-details-noindex-v1")(configured_sitemap_index),
-        {
-            "sitemaps": sitemaps,
-            "sitemap_url_name": "sitemap_section",
-        },
-        name="sitemap_index",
-    ),
-    path(
-        "sitemap-<section>.xml",
-        cache_page(60 * 60, key_prefix="repository-details-noindex-v1")(sitemap),
+        cache_page(60 * 60, key_prefix="flat-sitemap-v1")(sitemap),
         {"sitemaps": sitemaps},
-        name="sitemap_section",
+        name="sitemap",
+    ),
+    # Former per-section sitemaps now live in the single flat /sitemap.xml.
+    path(
+        "sitemap-<str:section>.xml",
+        RedirectView.as_view(url="/sitemap.xml", permanent=True, query_string=False),
+        name="legacy_sitemap_section",
     ),
 ]

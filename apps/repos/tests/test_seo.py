@@ -573,7 +573,7 @@ def test_robots_txt_blocks_repository_details_and_advertises_sitemap(client):
     SITE_URL="https://awesome.example",
     ALLOWED_HOSTS=["awesome.example", "testserver"],
 )
-def test_sitemap_index_links_paginated_sections(client):
+def test_sitemap_is_flat_and_only_lists_landing_pages(client):
     repository = Repository.objects.create(
         full_name="django/django",
         owner="django",
@@ -645,33 +645,30 @@ def test_sitemap_index_links_paginated_sections(client):
 
     assert response.status_code == 200
     content = response_text(response)
-    assert "<sitemapindex" in content
-    assert "<loc>https://awesome.example/sitemap-static.xml</loc>" in content
-    assert "sitemap-repositories.xml" not in content
-    assert "<loc>https://awesome.example/sitemap-awesome_lists.xml</loc>" in content
+    # One flat URL set with only static pages, guides, blog posts and /best/ pages.
+    assert "<urlset" in content
+    assert "<sitemapindex" not in content
+    assert "<loc>https://awesome.example/</loc>" in content
+    assert "<loc>https://awesome.example/lists/</loc>" in content
+    assert "<loc>https://awesome.example/updates/</loc>" not in content
+    assert "<loc>https://awesome.example/guides/</loc>" in content
+    assert "/blog/" in content
+    assert "/best/" in content
     assert "<loc>https://awesome.example/repos/django/django/</loc>" not in content
+    assert "<loc>https://awesome.example/lists/awesome-django/</loc>" not in content
+    assert "<loc>https://awesome.example/repos/django/django/updates/</loc>" not in content
+    assert f"<loc>https://awesome.example{issue.get_absolute_url()}</loc>" not in content
+    assert f"{archived_issue.get_absolute_url()}</loc>" not in content
 
-    static_content = response_text(client.get("/sitemap-static.xml"))
-    assert client.get("/sitemap-repositories.xml").status_code == 404
-    assert client.get("/sitemap-repositories.xml?p=2").status_code == 404
-    list_content = response_text(client.get("/sitemap-awesome_lists.xml"))
-    updates_content = response_text(client.get("/sitemap-repository_updates.xml"))
-    issues_content = response_text(client.get("/sitemap-repository_update_issues.xml"))
+    for legacy in (
+        "/sitemap-static.xml",
+        "/sitemap-awesome_lists.xml",
+        "/sitemap-repository_updates.xml",
+        "/sitemap-repository_update_issues.xml",
+        "/sitemap-blog_posts.xml?p=2",
+    ):
+        legacy_response = client.get(legacy)
+        assert legacy_response.status_code == 301, legacy
+        assert legacy_response["Location"] == "/sitemap.xml", legacy
 
-    assert "<loc>https://awesome.example/</loc>" in static_content
-    assert "<loc>https://awesome.example/updates/</loc>" in static_content
-    assert "<loc>https://awesome.example/lists/</loc>" in static_content
-    assert "<loc>https://awesome.example/lists/awesome-django/</loc>" in list_content
-    assert "<loc>https://awesome.example/repos/django/django/updates/</loc>" in updates_content
-    assert f"<loc>https://awesome.example{issue.get_absolute_url()}</loc>" in issues_content
-    assert (
-        "<loc>https://awesome.example/repos/django/channels/updates/</loc>" not in updates_content
-    )
-    assert (
-        f"<loc>https://awesome.example{archived_issue.get_absolute_url()}</loc>"
-        not in issues_content
-    )
-    assert (
-        "<loc>https://awesome.example/repos/django/disabled/updates/</loc>" not in updates_content
-    )
     assert RepositoryNewsletterIssueSitemap().lastmod(issue) == issue.updated_at

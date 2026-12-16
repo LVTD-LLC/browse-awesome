@@ -463,7 +463,7 @@ def test_published_repository_shortlist_guide_renders_body_and_structured_data(c
     ],
 )
 def test_published_guides_are_in_blog_sitemap(client, slug):
-    response = client.get(reverse("sitemap_section", kwargs={"section": "blog_posts"}))
+    response = client.get(reverse("sitemap"))
 
     assert response.status_code == 200
     assert f"<loc>https://browseawesome.com/blog/{slug}/</loc>" in response_text(response)
@@ -745,14 +745,13 @@ def test_old_indexes_permanently_redirect_to_guides(client, old_index):
 
 
 def test_guides_index_is_in_sitemap_and_old_indexes_are_not(client):
-    sitemap = response_text(client.get("/sitemap-static.xml"))
+    sitemap = response_text(client.get("/sitemap.xml"))
 
     assert "/guides/</loc>" in sitemap
     assert "/blog/</loc>" not in sitemap
     assert "/best/</loc>" not in sitemap
-    best_sitemap = response_text(client.get("/sitemap-best_pages.xml"))
     for slug in BEST_PAGE_SLUGS:
-        assert f"/best/{slug}/</loc>" in best_sitemap
+        assert f"/best/{slug}/</loc>" in sitemap
 
 
 def test_unknown_best_page_404s(client):

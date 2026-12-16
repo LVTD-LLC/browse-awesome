@@ -5,7 +5,6 @@ from urllib.parse import urlsplit
 from django.conf import settings
 from django.contrib import sitemaps
 from django.db.models import Max, Q
-from django.template.response import TemplateResponse
 from django.urls import reverse
 
 from apps.blog.services import list_best_pages, list_blog_posts
@@ -49,35 +48,6 @@ class ConfiguredDomainSitemap(sitemaps.Sitemap):
         )
 
 
-def configured_sitemap_index(request, sitemaps, sitemap_url_name):
-    """Render a sitemap index using SITE_URL instead of the django_site row."""
-    base_url = settings.SITE_URL.rstrip("/")
-    sitemap_entries = []
-
-    for section, sitemap_class in sitemaps.items():
-        sitemap_instance = sitemap_class() if callable(sitemap_class) else sitemap_class
-        section_path = reverse(sitemap_url_name, kwargs={"section": section})
-        section_url = f"{base_url}{section_path}"
-
-        for page in range(1, sitemap_instance.paginator.num_pages + 1):
-            page_suffix = f"?p={page}" if page > 1 else ""
-            sitemap_entries.append(
-                SimpleNamespace(
-                    location=f"{section_url}{page_suffix}",
-                    last_mod=None,
-                )
-            )
-
-    response = TemplateResponse(
-        request,
-        "sitemap_index.xml",
-        {"sitemaps": sitemap_entries},
-        content_type="application/xml",
-    )
-    response.headers["X-Robots-Tag"] = "noindex, noodp, noarchive"
-    return response
-
-
 class StaticViewSitemap(ConfiguredDomainSitemap):
     """Generate a sitemap for public static and index pages."""
 
@@ -91,7 +61,6 @@ class StaticViewSitemap(ConfiguredDomainSitemap):
             "compare_repositories",
             "similar_repositories",
             "repos:search",
-            "repos:updates_index",
             "repos:list",
             "repos:request_list",
             "guides:index",
@@ -282,13 +251,13 @@ class RepositoryNewsletterIssueSitemap(ConfiguredDomainSitemap):
         return max(item.published_at, item.updated_at)
 
 
+# One flat /sitemap.xml with only the pages we want Google to land on: static
+# pages, guides, how-to posts and /best/ pages. Catalog sections (awesome lists,
+# repository details, repository updates) stay crawlable through internal links
+# but are deliberately left out. Their sitemap classes remain for a future,
+# selective reintroduction.
 sitemaps = {
     "static": StaticViewSitemap,
-    # Metadata-only detail pages remain usable in the catalog, not search landings.
-    # Keep RepositorySitemap available for a future deliberate, selective reintroduction.
-    "awesome_lists": AwesomeListSitemap,
     "blog_posts": BlogPostSitemap,
     "best_pages": BestPageSitemap,
-    "repository_updates": RepositoryUpdatesSitemap,
-    "repository_update_issues": RepositoryNewsletterIssueSitemap,
 }

@@ -70,7 +70,7 @@ def test_archive_guide_renders_metadata_and_schema_matching_visible_article(clie
 def test_archive_guide_is_discoverable_in_guides_and_sitemap(client):
     post = get_blog_post("test-saved-webpages-offline")
     listing = client.get(reverse("guides:index"))
-    sitemap = client.get(reverse("sitemap_section", kwargs={"section": "blog_posts"}))
+    sitemap = client.get(reverse("sitemap"))
 
     assert listing.status_code == sitemap.status_code == 200
     assert f'href="{post.get_absolute_url()}"' in listing.content.decode()
