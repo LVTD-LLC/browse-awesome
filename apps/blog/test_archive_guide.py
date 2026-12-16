@@ -77,7 +77,7 @@ def test_archive_guide_is_discoverable_in_guides_and_sitemap(client):
     root = ElementTree.fromstring(sitemap.content)
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     entries = {
-        item.find("s:loc", ns).text: item.find("s:lastmod", ns).text
+        item.findtext("s:loc", namespaces=ns): item.findtext("s:lastmod", namespaces=ns)
         for item in root.findall("s:url", ns)
     }
     assert datetime.fromisoformat(entries[post.canonical_url]) == post.updated_at
