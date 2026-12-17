@@ -9,7 +9,7 @@ description: >-
 meta_description: The best Claude Code plugins by job, with what each one installs (commands, agents, hooks, MCP and LSP servers), what runs automatically and what it needs. Refreshed monthly.
 edition: December 2026
 published_at: 2026-12-14T01:45:00+03:00
-updated_at: 2026-12-14T01:45:00+03:00
+updated_at: 2026-12-18T02:00:00+03:00
 author: Browse Awesome Team
 author_type: Organization
 heading_anchors: true
@@ -203,7 +203,7 @@ Anthropic publishes language server plugins for C and C++ (clangd), C#, Go (gopl
 
 Two tools: the `claude-md-improver` skill audits your `CLAUDE.md` files against the current codebase and suggests updates when you ask ("audit my CLAUDE.md files"), and `/revise-claude-md` captures what you learned in the current session into `CLAUDE.md` at the end of it.
 
-**Worth knowing:** it's small and hasn't changed since February 20, 2026, which is fine for a set of instructions. Review its edits before committing: `CLAUDE.md` is loaded into every session, so a bad line costs you everywhere.
+**Worth knowing:** it's small and hasn't changed since February 20, 2026, which is fine for a set of instructions. Review its edits before committing: `CLAUDE.md` is loaded into every session, so a bad line costs you everywhere. For memory beyond `CLAUDE.md`, including auto memory and plugins such as claude-mem, see our [Claude Code memory guide](/best/claude-code-memory/).
 
 ## Integration plugins: docs, GitHub and browsers
 
