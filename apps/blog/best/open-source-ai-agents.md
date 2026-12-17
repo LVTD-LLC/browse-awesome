@@ -8,7 +8,7 @@ description: >-
 meta_description: The fastest-growing open-source AI agent repos on GitHub, from Claude Code skills to memory plugins, with install notes. Refreshed monthly.
 edition: November 2026
 published_at: 2026-12-06T11:00:00+03:00
-updated_at: 2026-12-12T01:30:00+03:00
+updated_at: 2026-12-18T02:00:00+03:00
 author: Browse Awesome Team
 author_type: Organization
 heading_anchors: true
@@ -24,7 +24,6 @@ keywords:
   - trending AI agent repos
   - trending GitHub repositories
   - open source AI agents
-  - Claude Code memory
   - agent harness
 featured_repositories:
   - mattpocock/skills
@@ -65,11 +64,12 @@ faq:
       with install commands, licenses and what each one changes on your machine.
   - question: How do I give Claude Code memory between sessions?
     answer: >-
-      thedotmack/claude-mem is the most-starred option on this page. It records what the
-      agent does, compresses it into observations, and injects a compact index into new
-      sessions. Graphify-Labs/graphify takes a different approach: it builds a knowledge
-      graph of the codebase itself so the agent has structural context without re-reading
-      files.
+      Start with Claude Code's built-in memory: CLAUDE.md files you write and auto memory,
+      which Claude keeps itself. thedotmack/claude-mem is the most-starred add-on on this
+      page; it records what the agent does, compresses it into observations, and injects a
+      compact index into new sessions. Graphify-Labs/graphify takes a different approach: it
+      builds a knowledge graph of the codebase itself. Our Claude Code memory guide compares
+      the built-in memory with claude-mem and other memory plugins and MCP servers.
   - question: What is an agent harness?
     answer: >-
       An agent harness is the runtime around a model that turns it into a working agent:
@@ -189,7 +189,7 @@ claude-mem registers hooks in each coding agent it finds and runs a local "obser
 
 **Install:** `npx claude-mem install`, or `/plugin marketplace add thedotmack/claude-mem` in Claude Code
 
-**Worth knowing:** anonymous usage analytics are on by default (`npx claude-mem telemetry disable` turns them off). The default installer offers a paid hosted observer with a trial that asks for a payment method; you can skip it. Running the observer costs extra tokens.
+**Worth knowing:** anonymous usage analytics are on by default (`npx claude-mem telemetry disable` turns them off). By default the observer runs on Claude Haiku through your Claude subscription, so it uses part of your plan's allowance. Cloud sync is optional; on December 17 its README described a 30-day trial that needs no card, then $12 a month. Our [Claude Code memory guide](/best/claude-code-memory/) compares it with Claude Code's built-in memory and other memory tools.
 
 ### 8. addyosmani/agent-skills: a full dev lifecycle in 26 skills
 

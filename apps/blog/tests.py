@@ -637,6 +637,7 @@ BEST_PAGE_SLUGS = [
     "claude-code-skills",
     "claude-code-plugins",
     "zsh-plugins",
+    "claude-code-memory",
 ]
 
 

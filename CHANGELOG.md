@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-18
+
+- Publish a monthly-refreshed `/best/claude-code-memory/` guide. It explains Claude Code's built-in memory (`CLAUDE.md` files and auto memory: where each is stored, what loads at session start, and how to turn auto memory off), then compares memory add-ons: claude-mem, MCP Memory Service, AgentMemory, Basic Memory, MemPalace and the reference memory server. For each it lists where memories are stored, which hooks run without you asking, what leaves your machine by default, what it costs and its license, from the projects' docs read on December 17. The open-source AI agents guide now points its Claude Code memory question to this page and no longer targets that keyword. Its claude-mem entry is corrected: the cloud-sync trial now needs no card, and the observer runs on your Claude subscription by default. The Claude Code plugins guide links to the new page from its claude-md-management section.
+
 ## 2026-12-17
 
 - A repository's updates page (`/repos/<owner>/<name>/updates/`) now sends `noindex, follow` (meta tag and `X-Robots-Tag`) until the repository has at least one published update. Every catalog repository has this URL, so without a published update it was one of thousands of near-identical "No dispatches from this repo yet" pages that search engines could crawl and index. The page still works for visitors: subscribing and the RSS feeds are unchanged. It becomes indexable again as soon as an update is published. Update pages that already have published updates are unchanged.
