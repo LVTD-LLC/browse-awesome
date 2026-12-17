@@ -149,7 +149,7 @@ These tools go further than auto memory: they record what happens in each sessio
 
 ### thedotmack/claude-mem: automatic capture with a second agent
 
-**Best for:** long projects where you want Claude to start each session knowing what happened in the last ones, and a web viewer to browse it · **Install:** `/plugin marketplace add thedotmack/claude-mem`, then `/plugin install claude-mem`, or `npx claude-mem install` · **License:** Apache-2.0 · **Latest release:** v17.13.0 (Dec 16, 2026)
+**Best for:** long projects where you want Claude to start each session knowing what happened in the last ones, and a web viewer to browse it · **Install:** `/plugin marketplace add thedotmack/claude-mem`, then `/plugin install claude-mem`, or `npx claude-mem install` · **License:** Apache-2.0 · **Latest release:** v17.13.0 (Dec 16, 2026) · **Source:** [thedotmack/claude-mem](https://github.com/thedotmack/claude-mem)
 
 claude-mem is the most-starred project in this guide (123,243 stars on December 17). Its hooks pass each tool call (what Claude reads, edits and runs) to a small local worker. A second agent, the "observer", turns that activity into short observations and writes a summary when the session ends. From your second session in a project, Claude starts with a compact index of past observations and fetches details through three MCP search tools only when it needs them. Everything is stored in a SQLite database at `~/.claude-mem/claude-mem.db`, and the worker serves a viewer on localhost.
 
@@ -157,7 +157,7 @@ claude-mem is the most-starred project in this guide (123,243 stars on December 
 
 ### doobidoo/mcp-memory-service: local capture without an observer model
 
-**Best for:** automatic session memory that stays in a local database · **Install:** `/plugin marketplace add doobidoo/mcp-memory-service-claude-plugin`, then `/plugin install mcp-memory-service@mcp-memory-service-claude-plugin` · **License:** Apache-2.0 · **Latest release:** v13.4.0 (Dec 15, 2026)
+**Best for:** automatic session memory that stays in a local database · **Install:** `/plugin marketplace add doobidoo/mcp-memory-service-claude-plugin`, then `/plugin install mcp-memory-service@mcp-memory-service-claude-plugin` · **License:** Apache-2.0 · **Latest release:** v13.4.0 (Dec 15, 2026) · **Source:** [doobidoo/mcp-memory-service](https://github.com/doobidoo/mcp-memory-service)
 
 The plugin bundles an MCP server with memory tools and four kinds of hooks. When a session starts, it runs `git` in your project to recognise it (branch, recent commits, status, remote URL) and loads matching memories. On each prompt it checks whether earlier work looks relevant and searches if so. When Claude finishes a turn, it reads the transcript and stores exchanges that look like a decision, an error or a lesson; when the session ends, it stores a summary. Memories go into a local SQLite database, and embeddings for semantic search are computed locally with ONNX.
 
@@ -165,7 +165,7 @@ The plugin bundles an MCP server with memory tools and four kinds of hooks. When
 
 ### rohitg00/agentmemory: one memory for Claude Code and Codex
 
-**Best for:** people who switch between coding agents and want one shared memory · **Install:** start the server with `npx -y @agentmemory/agentmemory@latest`, then `/plugin marketplace add rohitg00/agentmemory` and `/plugin install agentmemory` · **License:** Apache-2.0 · **Latest release:** v0.9.37 (Dec 16, 2026)
+**Best for:** people who switch between coding agents and want one shared memory · **Install:** start the server with `npx -y @agentmemory/agentmemory@latest`, then `/plugin marketplace add rohitg00/agentmemory` and `/plugin install agentmemory` · **License:** Apache-2.0 · **Latest release:** v0.9.37 (Dec 16, 2026) · **Source:** [rohitg00/agentmemory](https://github.com/rohitg00/agentmemory)
 
 AgentMemory runs a local memory server, and its plugins for Claude Code (12 hooks plus an MCP server, per its README) and Codex write to the same store, so a decision saved in one agent can be recalled in the other. Search works without any API key using keyword (BM25) ranking; setting `EMBEDDING_PROVIDER=local` adds on-device semantic search. The API listens on `localhost:3111` and a live viewer on `localhost:3113`, both bound to loopback by default, and configuration lives in `~/.agentmemory/.env`.
 
@@ -177,7 +177,7 @@ These tools don't capture sessions on their own unless you add their hooks. Clau
 
 ### basicmachines-co/basic-memory: notes as Markdown files you can edit
 
-**Best for:** a knowledge base that you and Claude both write, in plain files you own · **Install:** `claude mcp add basic-memory -- uvx basic-memory mcp` · **License:** AGPL-3.0 · **Latest release:** v1.1.0 (Dec 6, 2026)
+**Best for:** a knowledge base that you and Claude both write, in plain files you own · **Install:** `claude mcp add basic-memory -- uvx basic-memory mcp` · **License:** AGPL-3.0 · **Latest release:** v1.1.0 (Dec 6, 2026) · **Source:** [basicmachines-co/basic-memory](https://github.com/basicmachines-co/basic-memory)
 
 Basic Memory stores every note as a Markdown file, in `~/basic-memory` by default, with a local SQLite index for full-text and semantic search. Notes link to each other with wikilinks, which Basic Memory turns into a knowledge graph. Because they're ordinary files, you can open the folder in Obsidian or any editor and change what Claude wrote. The same notes work from Claude Desktop, Codex, Cursor and other MCP clients.
 
@@ -185,7 +185,7 @@ Basic Memory stores every note as a Markdown file, in `~/basic-memory` by defaul
 
 ### MemPalace/mempalace: a searchable archive of past sessions
 
-**Best for:** finding something from an old conversation word for word · **Install:** `pip install mempalace`, or `npx skills add MemPalace/mempalace` and let your agent set it up · **License:** MIT · **Latest release:** v3.12.0 (Nov 12, 2026)
+**Best for:** finding something from an old conversation word for word · **Install:** `pip install mempalace`, or `npx skills add MemPalace/mempalace` and let your agent set it up · **License:** MIT · **Latest release:** v3.12.0 (Nov 12, 2026) · **Source:** [MemPalace/mempalace](https://github.com/MemPalace/mempalace)
 
 MemPalace stores conversation history verbatim, without summarising, and retrieves it with semantic search. `mempalace mine ~/.claude/projects/ --mode convos` imports your Claude Code sessions, and it also runs as an MCP server so Claude can search the archive during a session. ChromaDB is the default store; SQLite-based backends are also available.
 
