@@ -9,7 +9,7 @@ description: >-
 meta_description: The best Zsh plugins by job, with install lines for Oh My Zsh and plain zsh, the load order that keeps them working, and when each was last updated. Refreshed monthly.
 edition: December 2026
 published_at: 2026-12-15T01:45:00+03:00
-updated_at: 2026-12-15T01:45:00+03:00
+updated_at: 2026-12-19T01:45:00+03:00
 author: Browse Awesome Team
 author_type: Organization
 heading_anchors: true
@@ -88,7 +88,7 @@ faq:
 
 Most Zsh plugins fail for one of two reasons: they're loaded in the wrong order, or nobody has touched them in years. "Best Zsh plugins" lists rarely mention either. This guide sorts plugins by job and gives the load order each one needs, the install line with and without Oh My Zsh, and when its code last changed on GitHub.
 
-We read each plugin's README and checked its repository through the GitHub API on December 14, 2026. Commit counts cover November 14 to December 13, 2026. All 14 picks are in [Awesome Zsh Plugins](/lists/awesome-zsh-plugins/), which links to 2,803 repositories. Browse Awesome indexes 1,215 of them, and 76 of those are archived. For terminal apps beyond the shell, see [Awesome CLI Apps](/lists/awesome-cli-apps/).
+We read each plugin's README and checked its repository through the GitHub API on December 14, 2026. Commit counts cover November 14 to December 13, 2026. All 14 picks are in [Awesome Zsh Plugins](/lists/awesome-zsh-plugins/), which links to 2,803 repositories. Browse Awesome indexes 1,215 of them, and 76 of those are archived. For modern replacements of grep, find, cat and ls, see our [modern CLI tools guide](/best/modern-cli-tools/); for more terminal apps, see [Awesome CLI Apps](/lists/awesome-cli-apps/).
 
 ## What changed in this edition
 
