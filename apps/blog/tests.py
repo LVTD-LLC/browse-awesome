@@ -638,6 +638,7 @@ BEST_PAGE_SLUGS = [
     "claude-code-plugins",
     "zsh-plugins",
     "claude-code-memory",
+    "modern-cli-tools",
 ]
 
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-19
+
+- Publish a monthly-refreshed `/best/modern-cli-tools/` guide to modern replacements for standard Unix commands: ripgrep (grep), fd (find), bat (cat), eza (ls), zoxide (cd), dust and duf (du and df), btop and bottom (top), procs (ps), sd (sed), delta (Git diffs), tealdeer (man examples), hyperfine (time) and xh (curl). For each it lists the defaults that differ from the original (for example, ripgrep and fd skip hidden and `.gitignore`d files, sd edits files in place, and eza's `-h`, `-S` and `-t` flags mean something different from `ls`), whether it is safe to alias over the original, install commands, license, last commit and commits in the past 30 days, from the projects' READMEs and the GitHub API on December 18. The Zsh plugins guide links to it.
+
 ## 2026-12-18
 
 - Publish a monthly-refreshed `/best/claude-code-memory/` guide. It explains Claude Code's built-in memory (`CLAUDE.md` files and auto memory: where each is stored, what loads at session start, and how to turn auto memory off), then compares memory add-ons: claude-mem, MCP Memory Service, AgentMemory, Basic Memory, MemPalace and the reference memory server. For each it lists where memories are stored, which hooks run without you asking, what leaves your machine by default, what it costs and its license, from the projects' docs read on December 17. The open-source AI agents guide now points its Claude Code memory question to this page and no longer targets that keyword. Its claude-mem entry is corrected: the cloud-sync trial now needs no card, and the observer runs on your Claude subscription by default. The Claude Code plugins guide links to the new page from its claude-md-management section.
