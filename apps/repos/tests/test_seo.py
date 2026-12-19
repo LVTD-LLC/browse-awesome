@@ -1,3 +1,4 @@
+import re
 from datetime import date, timedelta
 
 import pytest
@@ -603,9 +604,61 @@ def test_robots_txt_blocks_repository_details_and_advertises_sitemap(client):
         "Allow: /repos/$\n"
         "Allow: /repos/*/*/updates/\n"
         "Disallow: /repos/*/\n"
+        "Disallow: /repos/?\n"
+        "Disallow: /lists/*/?\n"
+        "Disallow: /tools/compare-github-repositories/?\n"
+        "Disallow: /tools/similar-github-repositories/?\n"
         "Disallow: /accounts/\n"
         "Sitemap: https://awesome.example/sitemap.xml\n"
     )
+
+
+def _robots_allows(rules, path):
+    """Longest-match robots.txt evaluation (RFC 9309, as Google and Bing apply it)."""
+    best_length, allowed = -1, True
+    for directive, pattern in rules:
+        regex = re.escape(pattern).replace(r"\*", ".*")
+        if regex.endswith(r"\$"):
+            regex = regex[:-2] + "$"
+        if re.match(regex, path) and len(pattern) >= best_length:
+            if len(pattern) > best_length or directive == "allow":
+                allowed = directive == "allow"
+            best_length = len(pattern)
+    return allowed
+
+
+@pytest.mark.parametrize(
+    ("path", "expected"),
+    [
+        ("/", True),
+        ("/guides/", True),
+        ("/best/modern-cli-tools/", True),
+        ("/lists/", True),
+        ("/lists/?page=2", True),
+        ("/lists/awesome-python/", True),
+        ("/repos/", True),
+        ("/repos/django/django/updates/", True),
+        ("/tools/compare-github-repositories/", True),
+        ("/tools/similar-github-repositories/", True),
+        ("/repos/django/django/", False),
+        ("/repos/?topic=koa", False),
+        ("/repos/?list=awesome-zig&sort=stars_growth_7d&page=2", False),
+        ("/lists/awesome-python/?topic=cli", False),
+        ("/lists/awesome-python/?page=2", False),
+        ("/tools/compare-github-repositories/?first=psf/requests", False),
+        ("/tools/similar-github-repositories/?repo=psf/requests", False),
+        ("/accounts/login/", False),
+    ],
+)
+def test_robots_txt_keeps_crawlers_off_filtered_catalog_urls(client, path, expected):
+    lines = response_text(client.get("/robots.txt")).splitlines()
+    rules = [
+        (line.split(":", 1)[0].lower(), line.split(":", 1)[1].strip())
+        for line in lines
+        if line.startswith(("Allow:", "Disallow:"))
+    ]
+
+    assert _robots_allows(rules, path) is expected
 
 
 @override_settings(

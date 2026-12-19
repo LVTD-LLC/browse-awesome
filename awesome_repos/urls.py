@@ -44,6 +44,14 @@ def robots_txt(_request):
         "Allow: /repos/$",
         "Allow: /repos/*/*/updates/",
         "Disallow: /repos/*/",
+        # Filtered, sorted and paginated catalog views and tool results already
+        # send noindex and canonicalize to the unfiltered page. Their topic,
+        # sort and pair combinations took most crawler fetches. The /lists/
+        # directory stays crawlable because its pages link to every list.
+        "Disallow: /repos/?",
+        "Disallow: /lists/*/?",
+        "Disallow: /tools/compare-github-repositories/?",
+        "Disallow: /tools/similar-github-repositories/?",
         "Disallow: /accounts/",
         f"Sitemap: {site_url}/sitemap.xml",
         "",
