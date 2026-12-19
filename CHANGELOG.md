@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-20
+
+- robots.txt now asks crawlers to skip filtered, sorted and paginated catalog views and tool results: `/repos/?…`, `/lists/<slug>/?…`, `/tools/compare-github-repositories/?…` and `/tools/similar-github-repositories/?…`. These URLs have sent `noindex, follow` since December 16 and canonicalize to the unfiltered page, but their topic, sort and repository-pair combinations were still about 73% of all requests to the site in a 20-hour sample of December 19 access logs, mostly from GPTBot, PerplexityBot, OAI-SearchBot, ClaudeBot and Bingbot. The unfiltered pages, the `/lists/` directory and its pagination (the only links to every list), guides, `/best/` pages and repository update pages stay crawlable. Pages work the same for visitors.
+
 ## 2026-12-19
 
 - Publish a monthly-refreshed `/best/modern-cli-tools/` guide to modern replacements for standard Unix commands: ripgrep (grep), fd (find), bat (cat), eza (ls), zoxide (cd), dust and duf (du and df), btop and bottom (top), procs (ps), sd (sed), delta (Git diffs), tealdeer (man examples), hyperfine (time) and xh (curl). For each it lists the defaults that differ from the original (for example, ripgrep and fd skip hidden and `.gitignore`d files, sd edits files in place, and eza's `-h`, `-S` and `-t` flags mean something different from `ls`), whether it is safe to alias over the original, install commands, license, last commit and commits in the past 30 days, from the projects' READMEs and the GitHub API on December 18. The Zsh plugins guide links to it.
