@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-21
+
+- Publish a monthly-refreshed `/best/self-hosted-google-photos-alternatives/` guide comparing Immich, Ente, PhotoPrism, LibrePhotos, Nextcloud Memories, Photoview and PiGallery2 on how phone photos get to the server, whether each app can use photo folders you already have, where face recognition runs, how a Google Takeout gets in, the minimum hardware its docs ask for, license, last commit, commits in the past 30 days and latest release, from the projects' READMEs, docs and the GitHub API on December 20. It covers Immich v4.0.0 (December 18) upgrade notes and points out that LibrePhotos' mobile app is not released yet and that immich-go's README lists Immich v2 and v3 support only.
+
 ## 2026-12-20
 
 - robots.txt now asks crawlers to skip filtered, sorted and paginated catalog views and tool results: `/repos/?…`, `/lists/<slug>/?…`, `/tools/compare-github-repositories/?…` and `/tools/similar-github-repositories/?…`. These URLs have sent `noindex, follow` since December 16 and canonicalize to the unfiltered page, but their topic, sort and repository-pair combinations were still about 73% of all requests to the site in a 20-hour sample of December 19 access logs, mostly from GPTBot, PerplexityBot, OAI-SearchBot, ClaudeBot and Bingbot. The unfiltered pages, the `/lists/` directory and its pagination (the only links to every list), guides, `/best/` pages and repository update pages stay crawlable. Pages work the same for visitors.
