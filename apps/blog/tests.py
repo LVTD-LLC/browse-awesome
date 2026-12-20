@@ -639,6 +639,7 @@ BEST_PAGE_SLUGS = [
     "zsh-plugins",
     "claude-code-memory",
     "modern-cli-tools",
+    "self-hosted-google-photos-alternatives",
 ]
 
 
