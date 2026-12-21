@@ -8,7 +8,7 @@ description: >-
   checks to choose a small trial, not to declare a repository production-ready.
 meta_description: Find GitHub repositories through awesome lists, understand activity filters, and compare candidates with a practical evidence worksheet.
 published_at: 2026-10-10T01:20:00+03:00
-updated_at: 2026-11-04T22:19:23+00:00
+updated_at: 2026-12-22T01:45:00+03:00
 author: Browse Awesome Team
 author_type: Organization
 categories:
@@ -42,7 +42,7 @@ Finish this step with a short requirement statement and a rejection rule. For ex
 
 ## 2. Build a shortlist
 
-Start with the [awesome-list directory](/lists/) when you need a topic map. A curated list can introduce categories and vocabulary you did not know to search for. Read the relevant list's own descriptions as well as the linked projects; inclusion gives you a discovery lead, not a suitability assessment.
+Start with the [awesome-list directory](/lists/) when you need a topic map. A curated list can introduce categories and vocabulary you did not know to search for. Read the relevant list's own descriptions as well as the linked projects; inclusion gives you a discovery lead, not a suitability assessment. In our [audit of 218 awesome lists](/blog/awesome-lists-audit/), about 6% of linked repositories were gone or archived and another 38% had had no commit in over a year.
 
 Use [repository search](/repos/) when you already have a term. For the Django example, open this [Django search with archive and recent-push filters](/repos/?q=django&archived=no&updated_days=90). It searches for `django`, excludes repositories recorded as archived, and requires a stored last-push date within 90 days. It does not isolate task queues. You still need to inspect each candidate's purpose.
 
