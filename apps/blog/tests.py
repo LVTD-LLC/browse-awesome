@@ -460,6 +460,7 @@ def test_published_repository_shortlist_guide_renders_body_and_structured_data(c
         "search-awesome-lists-with-mcp",
         "github-star-growth",
         "find-django-github-projects",
+        "awesome-lists-audit",
     ],
 )
 def test_published_guides_are_in_blog_sitemap(client, slug):
@@ -467,6 +468,21 @@ def test_published_guides_are_in_blog_sitemap(client, slug):
 
     assert response.status_code == 200
     assert f"<loc>https://browseawesome.com/blog/{slug}/</loc>" in response_text(response)
+
+
+def test_awesome_lists_audit_publishes_results_faq_and_directory_link(client):
+    path = reverse("blog:post_detail", kwargs={"slug": "awesome-lists-audit"})
+    post = get_blog_post("awesome-lists-audit")
+    response = client.get(path)
+    content = response_text(response)
+
+    assert response.status_code == 200
+    assert "51,377" in content
+    assert 'href="/lists/awesome-selfhosted/"' in content
+    graph = next(block for block in _schema_blocks(content) if "@graph" in block)["@graph"]
+    faq = next(node for node in graph if node["@type"] == "FAQPage")
+    assert [entry["name"] for entry in faq["mainEntity"]] == [question for question, _ in post.faq]
+    assert f'href="{path}"' in response_text(client.get(reverse("repos:list")))
 
 
 @pytest.mark.parametrize("page_name", ["landing", "repos:search", "guides:index"])

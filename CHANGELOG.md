@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-22
+
+- Publish `/blog/awesome-lists-audit/`, an original audit of the 51,377 GitHub repositories linked from the READMEs of 218 awesome lists, checked live through GitHub's GraphQL API on December 21. It reports how many are gone (1.4%), archived (4.6%) or without a commit in over a year (37.9%), breaks the results down by stars and language, compares four lists' maintenance rules, and gives figures for 117 lists with links to their catalog pages. The `/lists/` directory intro and the repository shortlisting guide link to it.
+
 ## 2026-12-21
 
 - Publish a monthly-refreshed `/best/self-hosted-google-photos-alternatives/` guide comparing Immich, Ente, PhotoPrism, LibrePhotos, Nextcloud Memories, Photoview and PiGallery2 on how phone photos get to the server, whether each app can use photo folders you already have, where face recognition runs, how a Google Takeout gets in, the minimum hardware its docs ask for, license, last commit, commits in the past 30 days and latest release, from the projects' READMEs, docs and the GitHub API on December 20. It covers Immich v4.0.0 (December 18) upgrade notes and points out that LibrePhotos' mobile app is not released yet and that immich-go's README lists Immich v2 and v3 support only.
