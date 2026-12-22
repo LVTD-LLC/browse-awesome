@@ -60,12 +60,17 @@ If you've read an older comparison, note that two things have changed this year.
 
 | Input | argparse | Click | Typer | Cyclopts | Fire |
 | --- | --- | --- | --- | --- | --- |
-| `1.10` as the version | `'1.10'` | `'1.10'` | `'1.10'` | `'1.10'` | **`1.1`, a float** |
-| `--env qa` (not allowed) | Rejected | Rejected | Rejected | Rejected | **Accepted** |
-| `--replicas three` | Rejected | Rejected | Rejected | Rejected | **Accepted as text** |
-| `--label a --label b` | Both kept | Both kept | Both kept | Both kept | **Only `b` kept** |
-| `--replica 3` (missing the s) | **Accepted as `--replicas`** | Rejected, suggests fix | Rejected, suggests fix | Rejected, suggests fix | **Ran, then reported an error** |
-| `--replcas 3` (typo) | Rejected | Rejected, suggests fix | Rejected, suggests fix | Rejected, suggests fix | **Ran, then reported an error** |
+| `1.10` | Text | Text | Text | Text | **Number** |
+| `--env qa` | Rejected | Rejected | Rejected | Rejected | **Accepted** |
+| `--replicas three` | Rejected | Rejected | Rejected | Rejected | **Accepted** |
+| Two `--label`s | Both | Both | Both | Both | **Last only** |
+| `--replica 3` | **Accepted** | Rejected | Rejected | Rejected | **Ran first** |
+| `--replcas 3` | Rejected | Rejected | Rejected | Rejected | **Ran first** |
+
+- **Version:** Fire passed `1.10` to the function as the number `1.1`.
+- **Wrong values:** `qa` isn't an allowed environment and `three` isn't an integer. Fire passed both through.
+- **Misspelled options:** argparse read `--replica 3` as `--replicas 3`. "Ran first" means Fire ran the command with the default value, then reported the unknown option.
+- **Suggestions:** Click, Typer and Cyclopts pointed to `--replicas` for both misspellings.
 
 Versions: Python 3.13.15, Click 8.5.1, Typer 0.29.5, Cyclopts 5.8.1 and Fire 0.7.1. Every rejection exited with code 2.
 
