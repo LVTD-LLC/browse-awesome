@@ -85,7 +85,8 @@
   const comparisonStates = new Set(["empty", "example", "prepared", "compared", "unobserved", "invalid"]);
   const similarStates = new Set(["empty", "example", "found", "unavailable", "unobserved", "invalid"]);
   ph.init(config.posthogKey, {
-    api_host: config.posthogHost,
+    api_host: window.location.hostname === "browseawesome.com" && config.posthogHost === "https://us.i.posthog.com" ? "https://e.browseawesome.com" : config.posthogHost,
+    ui_host: "https://us.posthog.com",
     defaults: "2025-05-24",
     person_profiles: "identified_only",
     capture_pageview: false,
