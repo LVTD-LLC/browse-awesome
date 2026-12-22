@@ -93,6 +93,36 @@
         </aside>
     </div>
 </section>
+<section id="similar" class="discovery-similar" aria-labelledby="similar-heading">
+    <div class="discovery-toolbar">
+        <h2 id="similar-heading">Find similar GitHub repositories</h2>
+        <a class="index-link" href="{% url 'similar_repositories' %}#similar-how-to-read" data-discovery-action="landing_similar_tool">How the matching works <span aria-hidden="true">→</span></a>
+    </div>
+    <p class="ranking-note">Paste the URL of a project you know to see the closest matches in the catalog.</p>
+    <form action="{% url 'similar_repositories' %}" method="get" class="discovery-search">
+        <label class="sr-only" for="similar-repo">GitHub repository URL or owner/repo</label>
+        <input id="similar-repo" type="text" name="repo" maxlength="255" required placeholder="https://github.com/psf/requests">
+        <button type="submit">Find similar</button>
+    </form>
+</section>
+{% if landing_lists %}
+    <section id="lists" class="discovery-best" aria-labelledby="landing-lists-heading">
+        <div class="discovery-toolbar">
+            <h2 id="landing-lists-heading">Browse by awesome list</h2>
+            <a class="index-link" href="{% url 'repos:list' %}" data-discovery-action="landing_lists_index">All awesome lists <span aria-hidden="true">→</span></a>
+        </div>
+        <p class="ranking-note">Search, filter and sort the projects in each list. These pages also have a short introduction reviewed by our editors.</p>
+        <ul>
+            {% for item in landing_lists %}
+                <li>
+                    <a class="project-name" href="{{ item.url }}" data-discovery-action="landing_list">{{ item.name }}</a>
+                    {% if item.description %}<p class="project-description">{{ item.description }}</p>{% endif %}
+                    <p class="recent-meta">{{ item.indexed_repo_count|intcomma }} indexed repositor{{ item.indexed_repo_count|pluralize:"y,ies" }}</p>
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+{% endif %}
 {% if best_guides %}
     <section id="guides" class="discovery-best" aria-labelledby="best-guides-heading">
         <div class="discovery-toolbar">

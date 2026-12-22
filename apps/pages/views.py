@@ -11,7 +11,9 @@ from django_q.tasks import async_task
 from apps.blog.services import cached_best_pages
 from apps.core.analytics import queue_track_event
 from apps.pages.newsletter import NewsletterForm, enabled
+from apps.repos.editorial import get_list_intro, list_intro_slugs
 from apps.repos.models import AwesomeList
+from apps.repos.search_services import visible_awesome_list_item_count
 from apps.repos.services import (
     annotate_repository_recent_growth_metrics,
     visible_repository_queryset,
@@ -19,6 +21,33 @@ from apps.repos.services import (
 from awesome_repos.utils import get_awesome_repos_logger
 
 logger = get_awesome_repos_logger(__name__)
+
+
+def landing_awesome_lists():
+    """Return the active lists with a reviewed intro, most starred first."""
+    key = "landing:lists:v1"
+    entries = cache.get(key)
+    if entries is None:
+        awesome_lists = (
+            AwesomeList.objects.filter(
+                slug__in=list_intro_slugs(), is_active=True, is_disabled=False, is_archived=False
+            )
+            .annotate(indexed_repo_count=visible_awesome_list_item_count())
+            .order_by("-stars", "slug")
+        )
+        entries = [
+            {
+                "name": awesome_list.name,
+                "url": awesome_list.get_absolute_url(),
+                "description": awesome_list.description,
+                "indexed_repo_count": awesome_list.indexed_repo_count,
+            }
+            for awesome_list in awesome_lists
+            if awesome_list.indexed_repo_count
+            and get_list_intro(awesome_list.slug, awesome_list.repo_full_name)
+        ]
+        cache.set(key, entries, timeout=300)
+    return entries
 
 
 class LandingPageView(TemplateView):
@@ -109,6 +138,7 @@ class LandingPageView(TemplateView):
                 "recent_repositories": repositories.only(*fields).order_by(
                     "-created_at", "full_name"
                 )[:5],
+                "landing_lists": landing_awesome_lists(),
                 "best_guides": cached_best_pages(),
                 "newsletter_enabled": enabled(),
                 "newsletter_form": NewsletterForm(),
