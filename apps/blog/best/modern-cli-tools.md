@@ -8,7 +8,7 @@ description: >-
 meta_description: Modern replacements for grep, find, cat, ls, du, top, sed and more, with the defaults that differ, which are safe to alias and when each was last updated. Refreshed monthly.
 edition: December 2026
 published_at: 2026-12-19T01:45:00+03:00
-updated_at: 2026-12-19T01:45:00+03:00
+updated_at: 2026-12-22T13:10:00+03:00
 author: Browse Awesome Team
 author_type: Organization
 heading_anchors: true
@@ -261,5 +261,7 @@ xh reimplements HTTPie's syntax in a single fast binary: `xh httpbin.org/post na
 We started from command-line tools that appear in lists Browse Awesome indexes, mainly [Awesome Alternatives in Rust](/lists/awesome-alternatives-in-rust/) and [Awesome CLI Apps](/lists/awesome-cli-apps/), and kept tools that do one everyday job better than a standard Unix command. For each we read the README and checked on GitHub on December 18, 2026: last commit, commits since November 18, latest release, license, and whether the repository is archived. The alias column comes from each project's documented defaults and flags, not from benchmarks; we didn't run speed tests, so we make no speed claims here.
 
 We left out well-known tools that don't replace a standard command, such as [fzf](https://github.com/junegunn/fzf) (covered in the [Zsh plugins guide](/best/zsh-plugins/#fzf-fuzzy-ctrl-r-and-file-search)) and jq. We left out exa because it is unmaintained. Star counts aren't shown: they say more about a project's age and launch than about whether it suits your terminal today.
+
+Writing your own command instead of installing one? We [tested five Python CLI libraries](/blog/python-cli-library-comparison/) with the same command and the same mistakes.
 
 To explore further, [browse every repository in Awesome Alternatives in Rust](/repos/?list=awesome-alternatives-in-rust) or open a tool's page on Browse Awesome to see which other lists include it.

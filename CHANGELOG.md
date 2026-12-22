@@ -2,6 +2,7 @@
 
 ## 2026-12-22
 
+- Publish `/blog/python-cli-library-comparison/`, a tested comparison of argparse, Click, Typer, Cyclopts and Python Fire. The same command was built in each library and run with the same good and bad input on December 22. It covers what each accepted or rejected, packages installed, startup time, current releases, and two recent changes: Typer no longer installs Click, and Click supports help text for arguments. The Python CLI section on the Awesome Python list page and the modern CLI tools guide link to it.
 - Publish `/blog/awesome-lists-audit/`, an original audit of the 51,377 GitHub repositories linked from the READMEs of 218 awesome lists, checked live through GitHub's GraphQL API on December 21. It reports how many are gone (1.4%), archived (4.6%) or without a commit in over a year (37.9%), breaks the results down by stars and language, compares four lists' maintenance rules, and gives figures for 117 lists with links to their catalog pages. The `/lists/` directory intro and the repository shortlisting guide link to it.
 
 ## 2026-12-21

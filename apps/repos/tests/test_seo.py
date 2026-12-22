@@ -450,6 +450,7 @@ def test_python_cli_pair_is_same_list_available_and_does_not_interrupt_search(cl
     content = response_text(response)
     assert "Building a Python command-line app?" in content
     assert "not a ranking or a compatibility test" in content
+    assert 'href="/blog/python-cli-library-comparison/"' in content
     comparison_url = (
         reverse("compare_repositories") + "?first=pallets%2Fclick&second=fastapi%2Ftyper"
     )

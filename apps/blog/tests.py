@@ -461,6 +461,7 @@ def test_published_repository_shortlist_guide_renders_body_and_structured_data(c
         "github-star-growth",
         "find-django-github-projects",
         "awesome-lists-audit",
+        "python-cli-library-comparison",
     ],
 )
 def test_published_guides_are_in_blog_sitemap(client, slug):
@@ -483,6 +484,23 @@ def test_awesome_lists_audit_publishes_results_faq_and_directory_link(client):
     faq = next(node for node in graph if node["@type"] == "FAQPage")
     assert [entry["name"] for entry in faq["mainEntity"]] == [question for question, _ in post.faq]
     assert f'href="{path}"' in response_text(client.get(reverse("repos:list")))
+
+
+def test_python_cli_comparison_publishes_results_faq_and_inbound_links(client):
+    path = reverse("blog:post_detail", kwargs={"slug": "python-cli-library-comparison"})
+    post = get_blog_post("python-cli-library-comparison")
+    response = client.get(path)
+    content = response_text(response)
+
+    assert response.status_code == 200
+    assert "Could not consume arg: --replcas" in content
+    assert 'href="/lists/awesome-python/"' in content
+    graph = next(block for block in _schema_blocks(content) if "@graph" in block)["@graph"]
+    faq = next(node for node in graph if node["@type"] == "FAQPage")
+    assert [entry["name"] for entry in faq["mainEntity"]] == [question for question, _ in post.faq]
+    assert f'href="{path}"' in response_text(client.get(reverse("guides:index")))
+    cli_guide = client.get(reverse("best:page_detail", kwargs={"slug": "modern-cli-tools"}))
+    assert f'href="{path}"' in response_text(cli_guide)
 
 
 @pytest.mark.parametrize("page_name", ["landing", "repos:search", "guides:index"])
