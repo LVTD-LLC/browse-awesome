@@ -96,7 +96,7 @@
 <section id="similar" class="discovery-similar" aria-labelledby="similar-heading">
     <div class="discovery-toolbar">
         <h2 id="similar-heading">Find similar GitHub repositories</h2>
-        <a class="index-link" href="{% url 'similar_repositories' %}" data-discovery-action="landing_similar_tool">How the matching works <span aria-hidden="true">→</span></a>
+        <a class="index-link" href="{% url 'similar_repositories' %}#similar-how-to-read" data-discovery-action="landing_similar_tool">How the matching works <span aria-hidden="true">→</span></a>
     </div>
     <p class="ranking-note">Paste the URL of a project you know to see the closest matches in the catalog.</p>
     <form action="{% url 'similar_repositories' %}" method="get" class="discovery-search">

@@ -46,7 +46,7 @@ def landing_awesome_lists():
             if awesome_list.indexed_repo_count
             and get_list_intro(awesome_list.slug, awesome_list.repo_full_name)
         ]
-        cache.set(key, entries, timeout=3600)
+        cache.set(key, entries, timeout=300)
     return entries
 
 

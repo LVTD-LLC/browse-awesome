@@ -171,6 +171,15 @@ def test_invalid_lookups_render_errors_without_results(client, catalog, params):
 
 
 @pytest.mark.django_db
+@pytest.mark.parametrize("suffix", ["?tab=readme-ov-file", "#readme", "/?tab=readme-ov-file#usage"])
+def test_lookup_accepts_urls_copied_from_the_address_bar(client, catalog, suffix):
+    html = client.get(
+        reverse("similar_repositories"), {"repo": f"https://github.com/psf/requests{suffix}"}
+    ).content.decode()
+    assert _state(html) == "found"
+
+
+@pytest.mark.django_db
 def test_lookup_is_read_only_and_refuses_post(client, catalog):
     before = list(Repository.objects.values())
     assert client.post(reverse("similar_repositories"), {"repo": "psf/requests"}).status_code == 405

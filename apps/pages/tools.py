@@ -1,5 +1,7 @@
 """Public server-rendered tools. No upstream fetching or catalog mutations."""
 
+import re
+
 from django import forms
 from django.conf import settings
 from django.db.models import Count
@@ -160,7 +162,11 @@ class SimilarRepositoryForm(forms.Form):
 
     def clean_repo(self):
         try:
-            return parse_repository_identity(self.cleaned_data["repo"])
+            value = self.cleaned_data["repo"].strip()
+            if value.lower().startswith("https://github.com/"):
+                # URLs copied from the address bar often carry ?tab=… or #readme.
+                value = re.split(r"[?#]", value, maxsplit=1)[0]
+            return parse_repository_identity(value)
         except ValueError as exc:
             raise forms.ValidationError(str(exc)) from exc
 

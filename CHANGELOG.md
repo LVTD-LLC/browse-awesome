@@ -2,7 +2,8 @@
 
 ## 2026-12-23
 
-- The homepage now links straight to ten awesome-list pages and to the similar-repository tool, neither of which it linked to before. "Find similar GitHub repositories" takes a GitHub URL and opens the results on `/tools/similar-github-repositories/`. "Browse by awesome list" shows the lists that have a reviewed introduction, most starred first, with each list's description and indexed repository count (cached for an hour). A list drops out if it is deactivated or no longer tracks the repository its introduction was reviewed against. The homepage search title is now "Browse Awesome: Search Projects From GitHub Awesome Lists", with a matching description. Clicks are recorded as fixed `landing_list`, `landing_lists_index` and `landing_similar_tool` discovery actions.
+- The homepage now links straight to ten awesome-list pages and to the similar-repository tool, neither of which it linked to before. "Find similar GitHub repositories" takes a GitHub URL and opens the results on `/tools/similar-github-repositories/`. "Browse by awesome list" shows the lists that have a reviewed introduction, most starred first, with each list's description and indexed repository count. The section is cached for five minutes. A list drops out if it is deactivated or no longer tracks the repository its introduction was reviewed against. The homepage search title is now "Browse Awesome: Search Projects From GitHub Awesome Lists", with a matching description. Clicks are recorded as fixed `landing_list`, `landing_lists_index` and `landing_similar_tool` discovery actions.
+- The similar-repository tool accepts GitHub URLs copied from the address bar with a query string or fragment, such as `?tab=readme-ov-file` or `#readme`. Before, they returned an error.
 
 ## 2026-12-22
 

@@ -75,5 +75,5 @@ def test_landing_form_opens_the_similar_repository_tool(client):
     form = re.search(rf'<form action="{tool}" method="get".*?</form>', html, re.S)[0]
     assert 'name="repo"' in form
     assert '<label class="sr-only" for="similar-repo">' in form
-    assert f'href="{tool}" data-discovery-action="landing_similar_tool"' in html
+    assert f'href="{tool}#similar-how-to-read" data-discovery-action="landing_similar_tool"' in html
     assert "<title>Browse Awesome: Search Projects From GitHub Awesome Lists</title>" in html
