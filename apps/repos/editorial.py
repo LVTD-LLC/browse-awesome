@@ -112,6 +112,11 @@ def get_list_intro(slug: str, repo_full_name: str = "") -> ListIntro | None:
     return intro
 
 
+def list_intro_slugs() -> list[str]:
+    """Return the slugs of every list that has a reviewed intro file."""
+    return list(_list_intro_index(str(get_list_intros_dir().resolve())))
+
+
 def iter_list_intro_validation_errors() -> list[ListIntroValidationError]:
     directory = get_list_intros_dir()
     if not directory.is_dir():
