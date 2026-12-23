@@ -26,9 +26,13 @@ COPY pyproject.toml uv.lock .python-version ./
 RUN uv sync --locked --no-dev --no-install-project
 
 COPY . .
-RUN chmod +x deployment/entrypoint.sh
+RUN chmod +x deployment/entrypoint.sh deployment/readiness.sh
 COPY --from=assets /app/frontend/static/ ./frontend/static/
 
 EXPOSE 80
+
+# Startup (database wait, collectstatic, migrations, app import) takes about 90 seconds.
+HEALTHCHECK --start-period=300s --start-interval=5s --interval=30s --timeout=10s --retries=10 \
+    CMD ["sh", "deployment/readiness.sh"]
 
 CMD ["sh", "deployment/entrypoint.sh"]

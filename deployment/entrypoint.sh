@@ -4,6 +4,9 @@ set -eu
 export PROJECT_NAME=awesome_repos
 export DJANGO_SETTINGS_MODULE="awesome_repos.settings"
 APP_PORT="${PORT:-80}"
+READY_FILE="${READY_FILE:-/tmp/awesome-ready}"
+# A restarted container keeps its files, so readiness must be proven again.
+rm -f "$READY_FILE"
 
 process_type="${APP_PROCESS_TYPE:-}"
 
@@ -77,6 +80,8 @@ case "$process_type" in
         ;;
     worker)
         echo "Starting Awesome workers..."
+        # Workers serve no HTTP; they count as ready once the database answers.
+        touch "$READY_FILE"
         exec uv run --no-sync python manage.py qcluster
         ;;
     *)
