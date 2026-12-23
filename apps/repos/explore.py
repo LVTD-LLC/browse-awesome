@@ -24,7 +24,8 @@ HIDDEN_GEM_MIN_STARS = 50
 HIDDEN_GEM_ACTIVE_DAYS = 180
 HIDDEN_GEM_MIN_LISTS = 2
 NEW_REPOSITORY_DAYS = 365
-SPARKLINE_DAYS = 30
+# Many repositories are refreshed less than weekly, so a month rarely holds two captures.
+SPARKLINE_DAYS = 90
 SPARKLINE_WIDTH = 88
 SPARKLINE_HEIGHT = 28
 CACHED_LENS_SIZE = 300
@@ -195,7 +196,7 @@ def build_sparkline(values: list[int]) -> dict | None:
 
 
 def attach_repository_sparklines(repositories, *, days: int = SPARKLINE_DAYS) -> list:
-    """Attach a 30-day star sparkline to each repository using one grouped query."""
+    """Attach a star sparkline to each repository using one grouped query."""
     repository_list = list(repositories)
     repository_ids = [repository.pk for repository in repository_list]
     if not repository_ids:
