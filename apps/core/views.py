@@ -15,7 +15,7 @@ from django.contrib.auth.models import User
 from django.core.cache import cache
 from django.core.mail import send_mail
 from django.db import transaction
-from django.db.models import Count, Q
+from django.db.models import Count, Max, Q
 from django.http import HttpResponse, HttpResponseBadRequest, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -44,6 +44,7 @@ from apps.core.payments import (
     stripe_configured,
     verify_webhook_signature,
 )
+from apps.mcp_server.models import McpOAuthAccessToken, McpOAuthClient, McpOAuthRefreshToken
 from apps.repos.forms import AwesomeListCreateForm
 from apps.repos.models import (
     AwesomeList,
@@ -532,15 +533,18 @@ class UserSettingsView(LoginRequiredMixin, TemplateView):
         )
         context["remove_ads_enabled"] = profile.remove_ads
         mcp_endpoint_url = f"{settings.SITE_URL.rstrip('/')}/mcp"
+        context["mcp_endpoint_url"] = mcp_endpoint_url
         context["mcp_agent_setup_prompt"] = (
             "Set up the Browse Awesome MCP server in this AI agent.\n\n"
             "Use Streamable HTTP with this configuration:\n"
             "- Server name: awesome\n"
             f"- Endpoint URL: {mcp_endpoint_url}\n"
-            "- Authentication: none required\n\n"
+            "- Authentication: OAuth. When the browser opens, sign in to Browse Awesome "
+            "and choose Allow.\n\n"
             "After setup, use the Browse Awesome tools to search GitHub repositories and "
             "awesome lists."
         )
+        context["mcp_connections"] = active_mcp_connections(user)
         if self.request.GET.get("remove_ads") == "success":
             session_id = self.request.GET.get("session_id", "")
             if session_id and remove_ads_checkout_configured():
@@ -568,6 +572,36 @@ class UserSettingsView(LoginRequiredMixin, TemplateView):
                 )
 
         return context
+
+
+def active_mcp_connections(user):
+    """MCP clients that can still act for this user, newest authorization first."""
+    now = timezone.now()
+    return (
+        McpOAuthClient.objects.filter(
+            refresh_tokens__user=user,
+            refresh_tokens__revoked_at__isnull=True,
+            refresh_tokens__expires_at__gt=now,
+        )
+        .annotate(connected_at=Max("refresh_tokens__created_at"))
+        .order_by("-connected_at")
+    )
+
+
+@login_required
+@require_POST
+def disconnect_mcp_client(request, client_id: int):
+    """Revoke every token one MCP client holds for the signed-in user."""
+    now = timezone.now()
+    revoked = McpOAuthRefreshToken.objects.filter(
+        client_id=client_id, user=request.user, revoked_at__isnull=True
+    ).update(revoked_at=now)
+    McpOAuthAccessToken.objects.filter(
+        client_id=client_id, user=request.user, revoked_at__isnull=True
+    ).update(revoked_at=now)
+    if revoked:
+        messages.success(request, "Disconnected that MCP client.")
+    return redirect(f"{reverse('settings')}#agents")
 
 
 @login_required

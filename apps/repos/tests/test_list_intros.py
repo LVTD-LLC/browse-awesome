@@ -46,8 +46,8 @@ def test_list_intro_renders_on_unfiltered_list_page(client):
     assert "Reviewed by Browse Awesome editors" in content
     assert '<time datetime="2026-12-16">December 16, 2026</time>' in content
     assert 'href="https://github.com/pennersr/django-allauth"' in content
-    # The intro sits above the repository table and leaves page metadata alone.
-    assert content.index(INTRO_MARKER) < content.index("Indexed repositories")
+    # Repositories come first; the intro follows them and leaves page metadata alone.
+    assert content.index("data-list-repositories") < content.index(INTRO_MARKER)
     assert '<link rel="canonical" href="https://testserver/lists/awesome-django/" />' in content
 
 

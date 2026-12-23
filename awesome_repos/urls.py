@@ -85,6 +85,7 @@ urlpatterns += [
     path("favicon.ico", favicon, name="favicon"),
     path("robots.txt", robots_txt, name="robots_txt"),
     path("indexnow-key.txt", indexnow_key, name="indexnow_key"),
+    path("", include("apps.mcp_server.urls")),
     path("", include("apps.repos.urls")),
     path("", include("apps.pages.urls")),
     path("", include("apps.core.urls")),

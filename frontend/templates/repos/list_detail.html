@@ -22,7 +22,7 @@
             <a href="{% url 'repos:list' %}" class="touch-inline-link ba-muted hover:text-[var(--ba-accent)]">← All awesome lists</a>
             <a href="{% url 'repos:search' %}?list={{ awesome_list.slug }}" class="touch-inline-link ba-muted hover:text-[var(--ba-accent)]">Search these repos</a>
             {% if awesome_list.is_active and not awesome_list.is_disabled and not awesome_list.is_archived %}
-                <a class="touch-inline-link ba-muted hover:text-[var(--ba-accent)]" href="{% url 'landing' %}?category={{ awesome_list.slug|urlencode }}#rankings">Weekly rankings</a>
+<a class="touch-inline-link ba-muted hover:text-[var(--ba-accent)]" href="{{ awesome_list.get_absolute_url }}?view=trending" rel="nofollow">Trending this week</a>
             {% endif %}
         </nav>
         <header class="ba-card ba-card-pad">
@@ -53,7 +53,9 @@
                     <a href="{{ awesome_list.source_url }}" target="_blank" rel="noopener" class="ba-btn ba-btn-primary">Open GitHub <span aria-hidden="true">&nearr;</span></a>
                 </div>
             </div>
-            <dl class="ba-statgrid mt-6">
+            <div class="mt-6 grid gap-5{% if awesome_list_history_chart_data %} xl:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]{% endif %}">
+                <div class="min-w-0">
+            <dl class="ba-statgrid">
                 <div class="ba-stat">
                     <dt class="ba-stat-label">Indexed repos</dt>
                     <dd class="ba-stat-value">{{ awesome_list.indexed_repo_count|intcomma }}</dd>
@@ -106,29 +108,33 @@
                     </div>
                 </div>
             {% endif %}
+                </div>
+                {% if awesome_list_history_chart_data %}
+                    {{ awesome_list_history_chart_data|json_script:"awesome-list-history-data" }}
+                    <section class="ba-chart"
+                             aria-labelledby="list-growth-heading"
+                             data-repository-history-chart
+                             data-history-source="awesome-list-history-data"
+                             data-chart-mode="observed"
+                             data-metric="stars"
+                             data-label="Stars">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h2 id="list-growth-heading" class="ba-h3">Tracked list growth</h2>
+                            <div class="ba-seg" role="group" aria-label="Chart metric">
+                                <button type="button" data-chart-metric="stars" data-chart-label="Stars" data-chart-note="GitHub stars on the list's own repository." aria-pressed="true">Stars</button>
+                                {% if list_history_has_repo_counts %}
+                                    <button type="button" data-chart-metric="repos" data-chart-label="Repos" data-chart-note="GitHub repositories linked from the README at each scan." aria-pressed="false">Repos</button>
+                                {% endif %}
+                                <button type="button" data-chart-metric="commit_count" data-chart-label="Commits" data-chart-note="Default-branch commits to the list." aria-pressed="false">Commits</button>
+                            </div>
+                        </div>
+                        <div class="mt-2 h-44 w-full" data-chart-plot></div>
+                        <p class="pb-2 text-xs ba-muted"><span data-chart-metric-note>GitHub stars on the list's own repository.</span> Latest scan {{ awesome_list.last_scanned_at|date:"Y-m-d H:i"|default:"-" }}.</p>
+                    </section>
+                {% endif %}
+            </div>
         </header>
-        {% if list_intro %}
-            {% include "repos/_list_intro.html" %}
-        {% endif %}
-        {% if show_bookmark_discovery %}
-            {% include "repos/_bookmark_discovery.html" %}
-        {% endif %}
-        {% if show_chatgpt_discovery %}
-            {% include "repos/_chatgpt_discovery.html" %}
-        {% endif %}
-        {% if show_django_discovery %}
-            {% include "repos/_django_discovery.html" %}
-        {% endif %}
-        {% if python_cli_comparison %}
-            {% include "repos/_python_cli_comparison.html" %}
-        {% endif %}
-        {% if show_coding_agent_discovery %}
-            {% include "repos/_coding_agent_discovery.html" %}
-        {% endif %}
-        {% if best_guides %}
-            {% include "repos/_best_guides.html" with best_guides_heading_id="list-best-guides-heading" best_guides_heading="Guides built from this list" best_guides_intro="These Browse Awesome guides draw on repositories from this list, compare monthly GitHub snapshots, and explain what each pick does, how to try it, and what to check first. They are editorial picks, not endorsements by the list's curators." best_guides_action="list_best_guide" best_guides_class="mt-8" %}
-        {% endif %}
-        <section class="mt-8" aria-labelledby="list-repositories-heading">
+        <section class="mt-8" aria-labelledby="list-repositories-heading" data-list-repositories>
             <div class="ba-panel-head">
                 <div>
                     <h2 id="list-repositories-heading" class="ba-h2">Indexed repositories</h2>
@@ -175,44 +181,29 @@
             </div>
             {% include "repos/_pagination.html" with pagination_label="List repositories pagination" %}
         </section>
-        {% if awesome_list_history_chart_data %}
-            {{ awesome_list_history_chart_data|json_script:"awesome-list-history-data" }}
-            <section class="ba-card ba-card-pad mt-10" aria-labelledby="list-growth-heading">
-                <div class="ba-panel-head">
-                    <div>
-                        <h2 id="list-growth-heading" class="ba-h2">Tracked list growth</h2>
-                        <p class="mt-1 text-sm ba-muted">
-                            GitHub stars and default-branch commits for {{ awesome_list.repo_full_name|default:awesome_list.name }}.
-                        </p>
-                    </div>
-                    <div class="text-sm ba-muted">Latest scan {{ awesome_list.last_scanned_at|date:"Y-m-d H:i"|default:"-" }}</div>
-                </div>
-                <div class="grid gap-4 lg:grid-cols-2">
-                    <section class="ba-chart"
-                             data-repository-history-chart
-                             data-history-source="awesome-list-history-data"
-                             data-metric="stars"
-                             data-label="Likes">
-                        <div class="flex items-baseline justify-between gap-3">
-                            <h3 class="ba-h3">Likes history</h3>
-                            <span class="text-xs ba-muted">GitHub stars</span>
-                        </div>
-                        <div class="mt-2 h-60 w-full" data-chart-plot></div>
-                    </section>
-                    <section class="ba-chart"
-                             data-repository-history-chart
-                             data-history-source="awesome-list-history-data"
-                             data-metric="commit_count"
-                             data-label="Commits">
-                        <div class="flex items-baseline justify-between gap-3">
-                            <h3 class="ba-h3">Commits history</h3>
-                            <span class="text-xs ba-muted">Default branch commits</span>
-                        </div>
-                        <div class="mt-2 h-60 w-full" data-chart-plot></div>
-                    </section>
-                </div>
-            </section>
-        {% endif %}
+        <div class="mt-10 space-y-6" data-list-background>
+            {% if list_intro %}
+                {% include "repos/_list_intro.html" %}
+            {% endif %}
+            {% if show_bookmark_discovery %}
+                {% include "repos/_bookmark_discovery.html" %}
+            {% endif %}
+            {% if show_chatgpt_discovery %}
+                {% include "repos/_chatgpt_discovery.html" %}
+            {% endif %}
+            {% if show_django_discovery %}
+                {% include "repos/_django_discovery.html" %}
+            {% endif %}
+            {% if python_cli_comparison %}
+                {% include "repos/_python_cli_comparison.html" %}
+            {% endif %}
+            {% if show_coding_agent_discovery %}
+                {% include "repos/_coding_agent_discovery.html" %}
+            {% endif %}
+            {% if best_guides %}
+                {% include "repos/_best_guides.html" with best_guides_heading_id="list-best-guides-heading" best_guides_heading="Guides built from this list" best_guides_intro="These Browse Awesome guides draw on repositories from this list, compare monthly GitHub snapshots, and explain what each pick does, how to try it, and what to check first. They are editorial picks, not endorsements by the list's curators." best_guides_action="list_best_guide" best_guides_class="mt-8" %}
+            {% endif %}
+        </div>
         <details class="ba-card mt-6 p-4" aria-label="Awesome list activity and repository mix">
             <summary class="cursor-pointer text-sm font-semibold">About this list's GitHub repository</summary>
             <dl class="mt-4 grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-4">

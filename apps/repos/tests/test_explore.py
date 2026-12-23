@@ -10,6 +10,7 @@ from apps.repos.explore import (
     HIDDEN_GEM_MAX_STARS,
     attach_repository_sparklines,
     build_sparkline,
+    hidden_gem_queryset,
     html_excerpt,
     is_hidden_gem,
     language_mix,
@@ -20,6 +21,7 @@ from apps.repos.explore import (
 from apps.repos.models import (
     AwesomeList,
     AwesomeListItem,
+    AwesomeListSnapshot,
     NewsletterCadence,
     Repository,
     RepositoryNewsletterIssue,
@@ -534,3 +536,60 @@ def test_ago_and_language_color_filters():
     )
 
     assert rendered == "3d ago|3mo ago|2.2y ago||#3572A5|#8a988f"
+
+
+@pytest.mark.django_db
+def test_list_page_offers_repo_count_chart_once_two_scans_exist(client):
+    awesome_list = make_list("awesome-python", stars=10, readme_repository_count=120)
+    for days_ago, count in ((30, 100), (1, 120)):
+        AwesomeListSnapshot.objects.create(
+            awesome_list=awesome_list,
+            captured_at=timezone.now() - timedelta(days=days_ago),
+            stars=10,
+            readme_repository_count=count,
+        )
+
+    response = client.get(awesome_list.get_absolute_url())
+
+    assert response.context["list_history_has_repo_counts"] is True
+    assert b'data-chart-metric="repos"' in response.content
+    assert b'"repos": 100' in response.content
+    assert b'"repos": 120' in response.content
+
+
+@pytest.mark.django_db
+def test_hidden_gem_pool_excludes_repositories_on_a_single_list(client):
+    only_list = make_list("awesome-one")
+    solo = make_repository("acme/solo", stars=400)
+    AwesomeListItem.objects.create(awesome_list=only_list, repository=solo)
+
+    assert list(hidden_gem_queryset(Repository.objects.all())) == []
+
+
+@pytest.mark.django_db
+def test_account_menu_holds_personal_links_and_theme_switch(auth_client):
+    client = auth_client
+    signed_in = auth_client.get(reverse("repos:search")).content.decode()
+    menu = signed_in[signed_in.index("data-user-menu") :]
+
+    for name in ("repos:liked", "repos:starred", "settings"):
+        assert f'href="{reverse(name)}"' in menu
+    assert 'data-theme-set="system"' in menu
+    assert "Sign out" in menu
+
+    client.logout()
+    anonymous = client.get(reverse("repos:search")).content.decode()
+    assert "data-user-menu" not in anonymous
+    assert ">Discover<" not in anonymous
+    assert "data-theme-toggle" in anonymous
+
+
+@pytest.mark.django_db
+def test_settings_page_has_sections_and_theme_choice(auth_client):
+    content = auth_client.get(reverse("settings")).content.decode()
+
+    for anchor in ("account", "github", "updates", "appearance", "agents", "danger"):
+        assert f'href="#{anchor}"' in content
+        assert f'id="{anchor}"' in content
+    for choice in ("light", "dark", "system"):
+        assert f'data-theme-set="{choice}"' in content

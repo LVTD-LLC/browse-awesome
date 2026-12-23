@@ -147,18 +147,28 @@ def enqueue_awesome_list_missing_repo_syncs_task(limit_per_list: int | None = No
     return enqueue_missing_repositories_from_awesome_lists_task(limit_per_list=limit_per_list)
 
 
+def _daily_list_order(items, day: int):
+    # All lists share one daily budget. Give each a turn ahead of large backlogs.
+    if not items:
+        return []
+    start = day % len(items)
+    return items[start:] + items[:start]
+
+
 def enqueue_missing_repositories_from_awesome_lists_task(
     limit_per_list: int | None = None,
     daily_limit: int | None = None,
 ):
     task_ids = []
     resolved_daily_limit = _daily_missing_repository_limit(daily_limit)
-    awesome_lists = AwesomeList.objects.filter(is_active=True).order_by("name")
-    for awesome_list in awesome_lists:
+    list_ids = list(
+        AwesomeList.objects.filter(is_active=True).order_by("id").values_list("id", flat=True)
+    )
+    for list_id in _daily_list_order(list_ids, timezone.now().date().toordinal()):
         task_ids.append(
             async_task(
                 "apps.repos.tasks.enqueue_missing_repositories_for_awesome_list_task",
-                awesome_list.id,
+                list_id,
                 limit=limit_per_list,
                 daily_limit=resolved_daily_limit,
                 group="Daily awesome-list missing repo discovery",

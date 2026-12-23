@@ -451,7 +451,7 @@ def test_admin_panel_bounds_recent_awesome_lists_height(
 
     assert response.status_code == 200
     assert "Recent awesome lists" in content
-    assert "max-h-96 space-y-4 overflow-y-auto pr-2" in content
+    assert "max-h-[32rem] overflow-y-auto" in content
 
 
 @pytest.mark.django_db

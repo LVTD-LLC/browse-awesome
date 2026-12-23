@@ -1,7 +1,11 @@
+from datetime import timedelta
+
 import pytest
+from django.utils import timezone
 from starlette.testclient import TestClient
 
 from apps.mcp_server import monitoring
+from apps.mcp_server.models import McpOAuthAccessToken, McpOAuthClient
 from apps.mcp_server.monitoring import MCPToolUserError, record_mcp_tool_call
 from apps.repos.models import AwesomeList, AwesomeListItem, Repository
 
@@ -14,11 +18,30 @@ def asgi_client():
         yield client
 
 
-def _mcp_headers() -> dict:
-    return {
+def _mcp_headers(token: str = "") -> dict:
+    headers = {
         "accept": "application/json, text/event-stream",
         "mcp-protocol-version": "2025-11-25",
     }
+    if token:
+        headers["authorization"] = f"Bearer {token}"
+    return headers
+
+
+@pytest.fixture
+def access_token(django_user_model):
+    user = django_user_model.objects.create_user(
+        username="mcpuser", email="mcpuser@example.com", password="password123"
+    )
+    oauth_client = McpOAuthClient.objects.create(
+        client_name="pytest", redirect_uris=["http://127.0.0.1:1/callback"]
+    )
+    return McpOAuthAccessToken.objects.create(
+        client=oauth_client,
+        user=user,
+        resource="https://testserver/mcp",
+        expires_at=timezone.now() + timedelta(hours=1),
+    ).token
 
 
 def test_mcp_tool_user_errors_are_not_tracked_as_server_failures(monkeypatch):
@@ -50,7 +73,7 @@ def test_mcp_tool_user_errors_are_not_tracked_as_server_failures(monkeypatch):
 
 
 @pytest.mark.django_db(transaction=True)
-def test_mcp_initialize_and_tools_list(asgi_client):
+def test_mcp_initialize_and_tools_list(asgi_client, access_token):
     initialize_response = asgi_client.post(
         "/mcp",
         json={
@@ -63,7 +86,7 @@ def test_mcp_initialize_and_tools_list(asgi_client):
                 "clientInfo": {"name": "pytest", "version": "1.0.0"},
             },
         },
-        headers=_mcp_headers(),
+        headers=_mcp_headers(access_token),
     )
 
     assert initialize_response.status_code == 200
@@ -75,7 +98,7 @@ def test_mcp_initialize_and_tools_list(asgi_client):
     tools_response = asgi_client.post(
         "/mcp",
         json={"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
-        headers=_mcp_headers(),
+        headers=_mcp_headers(access_token),
     )
 
     assert tools_response.status_code == 200
@@ -93,7 +116,7 @@ def test_mcp_initialize_and_tools_list(asgi_client):
 
 
 @pytest.mark.django_db(transaction=True)
-def test_mcp_search_repositories_tool_uses_shared_search_service(asgi_client):
+def test_mcp_search_repositories_tool_uses_shared_search_service(asgi_client, access_token):
     awesome_list = AwesomeList.objects.create(
         name="Awesome Django",
         slug="awesome-django",
@@ -150,7 +173,7 @@ def test_mcp_search_repositories_tool_uses_shared_search_service(asgi_client):
                 },
             },
         },
-        headers=_mcp_headers(),
+        headers=_mcp_headers(access_token),
     )
 
     assert response.status_code == 200
@@ -162,18 +185,35 @@ def test_mcp_search_repositories_tool_uses_shared_search_service(asgi_client):
 
 
 @pytest.mark.django_db(transaction=True)
-def test_mcp_is_public_and_handles_notifications(asgi_client):
-    public_response = asgi_client.post(
-        "/mcp",
-        json={"jsonrpc": "2.0", "id": 1, "method": "tools/list"},
-        headers=_mcp_headers(),
-    )
+def test_mcp_requires_an_oauth_access_token(asgi_client, access_token):
+    request = {"jsonrpc": "2.0", "id": 1, "method": "tools/list"}
 
-    assert public_response.status_code == 200
+    anonymous = asgi_client.post("/mcp", json=request, headers=_mcp_headers())
+    assert anonymous.status_code == 401
+    challenge = anonymous.headers["www-authenticate"]
+    assert challenge.startswith("Bearer ")
+    assert "/.well-known/oauth-protected-resource/mcp" in challenge
+    assert "invalid_token" not in challenge
 
+    wrong = asgi_client.post("/mcp", json=request, headers=_mcp_headers("not-a-real-token"))
+    assert wrong.status_code == 401
+    assert 'error="invalid_token"' in wrong.headers["www-authenticate"]
+
+    assert asgi_client.get("/mcp", headers={"accept": "text/event-stream"}).status_code == 401
+
+    allowed = asgi_client.post("/mcp", json=request, headers=_mcp_headers(access_token))
+    assert allowed.status_code == 200
+
+    McpOAuthAccessToken.objects.update(revoked_at=timezone.now())
+    revoked = asgi_client.post("/mcp", json=request, headers=_mcp_headers(access_token))
+    assert revoked.status_code == 401
+
+
+@pytest.mark.django_db(transaction=True)
+def test_mcp_handles_get_and_notifications_for_signed_in_clients(asgi_client, access_token):
     get_response = asgi_client.get(
         "/mcp",
-        headers={"accept": "text/event-stream"},
+        headers={"accept": "text/event-stream", "authorization": f"Bearer {access_token}"},
     )
 
     assert get_response.status_code == 405
@@ -181,7 +221,7 @@ def test_mcp_is_public_and_handles_notifications(asgi_client):
     notification_response = asgi_client.post(
         "/mcp",
         json={"jsonrpc": "2.0", "method": "notifications/initialized"},
-        headers=_mcp_headers(),
+        headers=_mcp_headers(access_token),
     )
 
     assert notification_response.status_code == 202

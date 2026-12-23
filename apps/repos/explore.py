@@ -256,12 +256,13 @@ def hidden_gem_queryset(queryset):
         .annotate(
             awesome_count=models.Subquery(mention_count, output_field=models.IntegerField()),
         )
+        .filter(awesome_count__gte=HIDDEN_GEM_MIN_LISTS)
     )
 
 
 def random_repository_pool(queryset) -> list[int]:
     """Cache a pool of gem ids so 'Surprise me' never scans the catalog per click."""
-    key = "repos:random-pool:v1"
+    key = "repos:random-pool:v2"
     ids = cache.get(key)
     if ids is None:
         ids = list(

@@ -51,8 +51,7 @@ GEM_TOPICS = (
         "terminal",
         "Terminal tools",
         "Command-line programs, text interfaces and shell helpers.",
-        "awesome-cli-apps awesome-tuis awesome-zsh-plugins awesome-neovim "
-        "awesome-alternatives-in-rust",
+        "awesome-cli-apps awesome-tuis awesome-zsh-plugins awesome-neovim",
     ),
     _topic(
         "databases",
@@ -90,7 +89,7 @@ GEM_TOPICS = (
         "Games and emulators",
         "Playable open-source games, emulators and game development tools.",
         "awesome-bevy awesome-emulators awesome-game-security awesome-gbdev awesome-godot "
-        "awesome-open-source-games magictools open-source-games awesome-graphics-libraries",
+        "awesome-open-source-games magictools open-source-games",
     ),
     _topic(
         "audio-video",

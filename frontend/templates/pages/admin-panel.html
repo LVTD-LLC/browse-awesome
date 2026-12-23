@@ -1,19 +1,17 @@
 {% extends 'base_app.html' %}
-{% load humanize static %}
+{% load humanize static catalog_tags %}
 {% block meta %}
     {% include "components/seo_meta.html" with title="Admin Panel · Browse Awesome" description="Admin tools for managing Browse Awesome repository and awesome-list indexing." robots="noindex, nofollow" canonical_path=request.path twitter_card="summary" %}
 {% endblock meta %}
 {% block content %}
     {% url 'admin_panel' as admin_panel_url %}
-    <div class="mx-auto max-w-7xl overflow-hidden rounded-2xl border border-gray-200 bg-gray-50 shadow-sm dark:border-gray-800 dark:bg-gray-950">
-        <header class="border-b border-gray-200 bg-white px-5 py-6 dark:border-gray-800 dark:bg-gray-900 sm:px-8">
-            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div class="pb-12 pt-1" data-admin-panel>
+        <header class="ba-hero px-5 py-7 sm:px-8 sm:py-8">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <p class="text-xs font-semibold uppercase tracking-[0.18em] text-green-700 dark:text-green-400">Operations</p>
-                    <h1 class="mt-1 text-2xl font-bold tracking-tight text-gray-950 dark:text-white sm:text-3xl">Admin Panel</h1>
-                    <p class="mt-2 max-w-2xl text-sm text-gray-600 dark:text-gray-300">
-                        Repository ingestion, parser coverage, and account health in one place.
-                    </p>
+                    <p class="ba-eyebrow">Operations</p>
+                    <h1 class="ba-h1 mt-2">Admin Panel</h1>
+                    <p class="ba-lede mt-2">Repository ingestion, parser coverage, and account health in one place.</p>
                 </div>
                 <a href="{{ admin_panel_url }}"
                    hx-get="{{ admin_panel_url }}"
@@ -21,220 +19,216 @@
                    hx-select="#admin-monitoring"
                    hx-swap="outerHTML"
                    hx-indicator="#admin-refresh-indicator"
-                   class="inline-flex items-center gap-2 rounded-full border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm transition hover:border-green-600 hover:text-green-700 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200 dark:hover:border-green-500 dark:hover:text-green-400">
-                    <svg class="h-4 w-4"
-                         fill="none"
-                         stroke="currentColor"
-                         viewBox="0 0 24 24"
-                         aria-hidden="true">
-                        <path stroke-linecap="round"
-                              stroke-linejoin="round"
-                              stroke-width="2"
-                              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15">
-                        </path>
+                   class="ba-btn ba-btn-secondary">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
                     </svg>
                     Refresh metrics
-                    <span id="admin-refresh-indicator"
-                          class="htmx-indicator text-xs font-normal text-gray-500">Updating…</span>
+                    <span id="admin-refresh-indicator" class="htmx-indicator text-xs font-normal ba-muted">Updating…</span>
                 </a>
             </div>
         </header>
 
-        <div id="admin-monitoring" class="space-y-8 p-5 sm:p-8">
+        <div id="admin-monitoring" class="mt-6 space-y-10">
+            <dl class="ba-statgrid" aria-label="Key numbers">
+                <div class="ba-stat">
+                    <dt class="ba-stat-label">Catalog</dt>
+                    <dd class="ba-stat-value">{{ total_repositories|intcomma }}</dd>
+                    <dd class="ba-stat-sub">{{ total_repositories|intcomma }} total repos</dd>
+                </div>
+                <div class="ba-stat">
+                    <dt class="ba-stat-label">Added, 7 days</dt>
+                    <dd class="ba-stat-value {% if repositories_added.week %}ba-up{% endif %}">+{{ repositories_added.week }}</dd>
+                    <dd class="ba-stat-sub">24h: <strong>{{ repositories_added.day }}</strong> · 30d: <strong>{{ repositories_added.month }}</strong></dd>
+                </div>
+                <div class="ba-stat">
+                    <dt class="ba-stat-label">30-day coverage</dt>
+                    <dd class="ba-stat-value">{{ analysis_coverage_month }}%</dd>
+                    <dd class="ba-stat-sub">{{ repositories_not_analyzed_month|intcomma }} repo{{ repositories_not_analyzed_month|pluralize }} not analyzed</dd>
+                </div>
+                <div class="ba-stat">
+                    <dt class="ba-stat-label">Latest analysis</dt>
+                    <dd class="ba-stat-value text-xl">
+                        {% if latest_analysis_at %}
+                            {{ latest_analysis_at|ago }}
+                        {% else %}
+                            –
+                        {% endif %}
+                    </dd>
+                    <dd class="ba-stat-sub">
+                        {% if latest_analysis_at %}
+                            Latest run {{ latest_analysis_at|timesince }} ago
+                        {% else %}
+                            No analysis recorded
+                        {% endif %}
+                    </dd>
+                </div>
+                <div class="ba-stat">
+                    <dt class="ba-stat-label">Users</dt>
+                    <dd class="ba-stat-value">{{ total_users|intcomma }}</dd>
+                    <dd class="ba-stat-sub">7d: {{ new_users_week }} · 30d: {{ new_users_month }}</dd>
+                </div>
+                <div class="ba-stat">
+                    <dt class="ba-stat-label">GitHub API left</dt>
+                    <dd class="ba-stat-value">
+                        {% if github_rate_limit.ok %}
+                            {{ github_rate_limit.core.remaining }}
+                        {% else %}
+                            <span class="ba-down">!</span>
+                        {% endif %}
+                    </dd>
+                    <dd class="ba-stat-sub">
+                        {% if github_rate_limit.ok %}
+                            of {{ github_rate_limit.core.limit }}
+                        {% else %}
+                            status unavailable
+                        {% endif %}
+                    </dd>
+                </div>
+            </dl>
+
             <section aria-labelledby="repository-analysis-heading">
-                <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                <div class="ba-panel-head">
                     <div>
-                        <h2 id="repository-analysis-heading"
-                            class="text-lg font-semibold text-gray-950 dark:text-white">Repository analysis</h2>
-                        <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                        <h2 id="repository-analysis-heading" class="ba-h2">Repository analysis</h2>
+                        <p class="mt-1 text-sm ba-muted">
                             Distinct repositories parsed in each monitoring window. A repository can produce multiple analysis runs.
                         </p>
                     </div>
-                    <div class="flex flex-wrap items-center gap-2 text-xs">
-                        <span class="rounded-full bg-gray-200 px-3 py-1 font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-300">
-                            {{ total_repositories|intcomma }} total repos
-                        </span>
-                        {% if latest_analysis_at %}
-                            <span class="rounded-full bg-green-100 px-3 py-1 font-medium text-green-800 dark:bg-green-950 dark:text-green-300">
-                                Latest run {{ latest_analysis_at|timesince }} ago
-                            </span>
-                        {% else %}
-                            <span class="rounded-full bg-yellow-100 px-3 py-1 font-medium text-yellow-800 dark:bg-yellow-950 dark:text-yellow-300">
-                                No analysis recorded
-                            </span>
-                        {% endif %}
-                    </div>
                 </div>
-
-                <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                    <article class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-                        <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Last 24 hours</p>
-                        <p class="mt-3 text-3xl font-bold text-gray-950 dark:text-white">{{ repositories_analyzed.day|intcomma }}</p>
-                        <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">distinct repos analyzed</p>
-                    </article>
-                    <article class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-                        <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Last 7 days</p>
-                        <p class="mt-3 text-3xl font-bold text-gray-950 dark:text-white">{{ repositories_analyzed.week|intcomma }}</p>
-                        <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">distinct repos analyzed</p>
-                    </article>
-                    <article class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-                        <p class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Last 30 days</p>
-                        <p class="mt-3 text-3xl font-bold text-gray-950 dark:text-white">{{ repositories_analyzed.month|intcomma }}</p>
-                        <p class="mt-2 text-xs text-gray-500 dark:text-gray-400">
-                            {{ analysis_runs_month|intcomma }} total parser run{{ analysis_runs_month|pluralize }}
-                        </p>
-                    </article>
-                    <article class="rounded-xl border border-green-200 bg-green-50 p-5 shadow-sm dark:border-green-900 dark:bg-green-950/40">
-                        <p class="text-xs font-semibold uppercase tracking-wider text-green-700 dark:text-green-400">30-day coverage</p>
-                        <p class="mt-3 text-3xl font-bold text-green-950 dark:text-green-100">{{ analysis_coverage_month }}%</p>
-                        <p class="mt-2 text-xs text-green-800 dark:text-green-300">
-                            {{ repositories_not_analyzed_month|intcomma }} repo{{ repositories_not_analyzed_month|pluralize }} not analyzed
-                        </p>
-                    </article>
-                </div>
-
-                <div class="mt-6 grid grid-cols-1 gap-6">
-                    <article class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-                        <div class="flex items-start justify-between gap-4">
-                            <div>
-                                <h3 class="font-semibold text-gray-950 dark:text-white">30-day analysis activity</h3>
-                                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Daily parser runs; gaps should be easy to spot.</p>
+                <div class="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+                    <article class="ba-card ba-card-pad">
+                        <dl class="grid grid-cols-3 gap-4">
+                            <div class="ba-stat">
+                                <dt class="ba-stat-label">Last 24 hours</dt>
+                                <dd class="ba-stat-value">{{ repositories_analyzed.day|intcomma }}</dd>
                             </div>
-                            <span class="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-semibold text-gray-600 dark:bg-gray-800 dark:text-gray-300">
-                                {{ analysis_runs_month|intcomma }} runs
-                            </span>
+                            <div class="ba-stat">
+                                <dt class="ba-stat-label">Last 7 days</dt>
+                                <dd class="ba-stat-value">{{ repositories_analyzed.week|intcomma }}</dd>
+                            </div>
+                            <div class="ba-stat">
+                                <dt class="ba-stat-label">Last 30 days</dt>
+                                <dd class="ba-stat-value">{{ repositories_analyzed.month|intcomma }}</dd>
+                            </div>
+                        </dl>
+                        <p class="mt-2 text-xs ba-muted">distinct repos analyzed · {{ analysis_runs_month|intcomma }} total parser run{{ analysis_runs_month|pluralize }}</p>
+                        <div class="mt-6 flex items-baseline justify-between gap-3">
+                            <div>
+                                <h3 class="ba-h3">30-day analysis activity</h3>
+                                <p class="text-xs ba-muted">Daily parser runs; gaps should be easy to spot.</p>
+                            </div>
+                            <span class="ba-pill ba-num">{{ analysis_runs_month|intcomma }} runs</span>
                         </div>
-                        <div class="mt-6 flex h-44 items-end gap-1 border-b border-gray-200 px-1 dark:border-gray-700"
+                        <div class="ba-bars mt-4"
                              role="img"
                              aria-label="Daily repository analysis runs for the last 30 days">
                             {% for day in analysis_activity %}
-                                <div class="group relative flex h-full min-w-0 flex-1 items-end">
-                                    <div class="w-full rounded-t-sm {% if day.run_count %}bg-green-600 dark:bg-green-500{% else %}bg-gray-100 dark:bg-gray-800{% endif %}"
-                                         style="height: {% if day.run_count %}{{ day.bar_height }}{% else %}2{% endif %}%"
-                                         title="{{ day.date|date:'M j' }}: {{ day.run_count }} run{{ day.run_count|pluralize }}, {{ day.repository_count }} distinct repo{{ day.repository_count|pluralize }}">
-                                    </div>
-                                </div>
+                                <div style="height: {% if day.run_count %}{{ day.bar_height }}{% else %}2{% endif %}%"
+                                     {% if not day.run_count %}data-empty{% endif %}
+                                     title="{{ day.date|date:'M j' }}: {{ day.run_count }} run{{ day.run_count|pluralize }}, {{ day.repository_count }} distinct repo{{ day.repository_count|pluralize }}"></div>
                             {% endfor %}
                         </div>
-                        <div class="mt-2 flex justify-between text-[0.7rem] text-gray-500 dark:text-gray-400">
+                        <div class="mt-2 flex justify-between font-mono text-[0.68rem] ba-muted">
                             <span>{{ analysis_activity.0.date|date:"M j" }}</span>
                             <span>{{ analysis_activity.14.date|date:"M j" }}</span>
                             <span>Today</span>
                         </div>
                     </article>
-
-                    <article class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
-                        <div class="flex flex-col gap-3 border-b border-gray-200 p-5 dark:border-gray-800 sm:flex-row sm:items-start sm:justify-between">
+                    <article class="ba-card overflow-hidden">
+                        <div class="ba-section-head">
                             <div>
-                                <h3 class="font-semibold text-gray-950 dark:text-white">Analysis distribution by stars</h3>
-                                <p class="mt-1 max-w-2xl text-xs text-gray-500 dark:text-gray-400">
+                                <h3 class="ba-h3">Analysis distribution by stars</h3>
+                                <p class="mt-1 max-w-2xl text-xs ba-muted">
                                     Compare catalog share with parser-run share. Lower-star bands may run less often, but none should disappear.
                                 </p>
                             </div>
-                            <span class="inline-flex w-fit rounded-full px-2.5 py-1 text-xs font-semibold {% if analysis_distribution_status_tone == 'ok' %}bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300{% elif analysis_distribution_status_tone == 'warning' %}bg-yellow-100 text-yellow-800 dark:bg-yellow-950 dark:text-yellow-300{% else %}bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300{% endif %}">
+                            <span class="ba-pill {% if analysis_distribution_gap_count %}ba-pill-warn{% else %}ba-pill-accent{% endif %}">
                                 {{ analysis_distribution_status }}
                                 {% if analysis_distribution_gap_count %} · {{ analysis_distribution_gap_count }} gap{{ analysis_distribution_gap_count|pluralize }}{% endif %}
                             </span>
                         </div>
                         <div class="overflow-x-auto">
-                            <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-800">
-                                <thead class="bg-gray-50 dark:bg-gray-950/50">
+                            <table class="ba-table">
+                                <thead>
                                     <tr>
-                                        <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Stars</th>
-                                        <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Catalog / analyzed</th>
-                                        <th class="min-w-52 px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Catalog vs run share</th>
-                                        <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Runs / repo</th>
-                                        <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Coverage</th>
+                                        <th>Stars</th>
+                                        <th class="text-right">Catalog / analyzed</th>
+                                        <th>Catalog vs run share</th>
+                                        <th class="text-right">Runs / repo</th>
+                                        <th class="text-right">Coverage</th>
                                     </tr>
                                 </thead>
-                                <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
+                                <tbody>
                                     {% for band in analysis_distribution %}
                                         <tr>
-                                            <td class="whitespace-nowrap px-4 py-4 text-sm font-semibold text-gray-900 dark:text-gray-100">{{ band.label }}</td>
-                                            <td class="whitespace-nowrap px-4 py-4 text-sm text-gray-600 dark:text-gray-300">
-                                                {{ band.repository_count|intcomma }} / {{ band.analyzed_repository_count|intcomma }}
+                                            <td class="font-semibold">{{ band.label }}</td>
+                                            <td class="ba-num text-right">{{ band.repository_count|intcomma }} / {{ band.analyzed_repository_count|intcomma }}</td>
+                                            <td class="min-w-48">
+                                                <div class="ba-sharebar" title="Catalog {{ band.catalog_share_percent }}%"><i style="width: {{ band.catalog_bar_width }}%"></i><span>{{ band.catalog_share_percent }}%</span></div>
+                                                <div class="ba-sharebar ba-sharebar-accent mt-1" title="Runs {{ band.analysis_share_percent }}%"><i style="width: {{ band.analysis_bar_width }}%"></i><span>{{ band.analysis_share_percent }}%</span></div>
                                             </td>
-                                            <td class="px-4 py-4">
-                                                <div class="space-y-2">
-                                                    <div class="flex items-center gap-2">
-                                                        <span class="w-12 text-[0.65rem] font-medium uppercase text-gray-500 dark:text-gray-400">Catalog</span>
-                                                        <div class="h-1.5 flex-1 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
-                                                            <div class="h-full rounded-full bg-gray-500"
-                                                                 style="width: {{ band.catalog_bar_width }}%"></div>
-                                                        </div>
-                                                        <span class="w-8 text-right text-xs text-gray-500">{{ band.catalog_share_percent }}%</span>
-                                                    </div>
-                                                    <div class="flex items-center gap-2">
-                                                        <span class="w-12 text-[0.65rem] font-medium uppercase text-green-700 dark:text-green-400">Runs</span>
-                                                        <div class="h-1.5 flex-1 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
-                                                            <div class="h-full rounded-full bg-green-600"
-                                                                 style="width: {{ band.analysis_bar_width }}%"></div>
-                                                        </div>
-                                                        <span class="w-8 text-right text-xs text-gray-500">{{ band.analysis_share_percent }}%</span>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td class="whitespace-nowrap px-4 py-4 text-right text-sm text-gray-600 dark:text-gray-300">{{ band.runs_per_repository }}</td>
-                                            <td class="whitespace-nowrap px-4 py-4 text-right text-sm font-semibold {% if band.repository_count and not band.analyzed_repository_count %}text-yellow-700 dark:text-yellow-400{% else %}text-gray-900 dark:text-gray-100{% endif %}">
-                                                {{ band.coverage_percent }}%
-                                            </td>
+                                            <td class="ba-num text-right">{{ band.runs_per_repository }}</td>
+                                            <td class="ba-num text-right font-semibold">{{ band.coverage_percent }}%</td>
                                         </tr>
                                     {% endfor %}
                                 </tbody>
                             </table>
                         </div>
+                        <p class="px-5 py-3 text-xs ba-muted">Grey bar: share of catalog. Green bar: share of parser runs.</p>
                     </article>
                 </div>
             </section>
 
-            <section aria-labelledby="recent-repositories-heading"
-                     class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
-                <div class="flex flex-col gap-3 border-b border-gray-200 p-5 dark:border-gray-800 sm:flex-row sm:items-center sm:justify-between">
+            <section aria-labelledby="recent-repositories-heading">
+                <div class="ba-panel-head">
                     <div>
-                        <h2 id="recent-repositories-heading"
-                            class="font-semibold text-gray-950 dark:text-white">Recently added repositories</h2>
-                        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Confirms that discovery is still adding fresh catalog entries.</p>
-                    </div>
-                    <div class="flex gap-2 text-xs">
-                        <span class="rounded-full bg-gray-100 px-2.5 py-1 text-gray-600 dark:bg-gray-800 dark:text-gray-300">24h: <strong>{{ repositories_added.day }}</strong></span>
-                        <span class="rounded-full bg-gray-100 px-2.5 py-1 text-gray-600 dark:bg-gray-800 dark:text-gray-300">7d: <strong>{{ repositories_added.week }}</strong></span>
-                        <span class="rounded-full bg-gray-100 px-2.5 py-1 text-gray-600 dark:bg-gray-800 dark:text-gray-300">30d: <strong>{{ repositories_added.month }}</strong></span>
+                        <h2 id="recent-repositories-heading" class="ba-h2">Recently added repositories</h2>
+                        <p class="mt-1 text-sm ba-muted">Confirms that discovery is still adding fresh catalog entries.</p>
                     </div>
                 </div>
-                <div class="overflow-x-auto">
-                    <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-800">
-                        <thead class="bg-gray-50 dark:bg-gray-950/50">
+                <div class="ba-card overflow-x-auto">
+                    <table class="ba-table">
+                        <thead>
                             <tr>
-                                <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Repository</th>
-                                <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Language</th>
-                                <th class="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Stars</th>
-                                <th class="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Lists</th>
-                                <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Added</th>
-                                <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Last analyzed</th>
+                                <th>Repository</th>
+                                <th>Language</th>
+                                <th class="text-right">Stars</th>
+                                <th class="text-right">Lists</th>
+                                <th>Added</th>
+                                <th>Last analyzed</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
+                        <tbody>
                             {% for repository in recent_repositories %}
-                                <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/50">
-                                    <td class="whitespace-nowrap px-5 py-4 text-sm font-semibold">
-                                        <a href="{{ repository.get_absolute_url }}"
-                                           class="text-gray-950 hover:text-green-700 dark:text-gray-100 dark:hover:text-green-400">{{ repository.full_name }}</a>
+                                <tr>
+                                    <td>
+                                        <a href="{{ repository.get_absolute_url }}" class="flex items-center gap-2.5 font-semibold hover:text-[var(--ba-accent)]">
+                                            <img class="ba-avatar ba-avatar-sm" src="{{ repository.owner|owner_avatar:48 }}" alt="" width="24" height="24" loading="lazy" />
+                                            {{ repository.full_name }}
+                                        </a>
                                     </td>
-                                    <td class="whitespace-nowrap px-5 py-4 text-sm text-gray-600 dark:text-gray-300">{{ repository.language|default:"—" }}</td>
-                                    <td class="whitespace-nowrap px-5 py-4 text-right text-sm text-gray-600 dark:text-gray-300">{{ repository.stars|intcomma }}</td>
-                                    <td class="whitespace-nowrap px-5 py-4 text-right text-sm text-gray-600 dark:text-gray-300">{{ repository.source_list_count }}</td>
-                                    <td class="whitespace-nowrap px-5 py-4 text-sm text-gray-600 dark:text-gray-300">{{ repository.created_at|date:"M d, Y" }}</td>
-                                    <td class="whitespace-nowrap px-5 py-4 text-sm text-gray-600 dark:text-gray-300">
+                                    <td>
+                                        {% if repository.language %}
+                                            <span class="inline-flex items-center gap-1.5"><span class="ba-dot" style="--ba-dot: {{ repository.language|language_color }}"></span>{{ repository.language }}</span>
+                                        {% else %}
+                                            —
+                                        {% endif %}
+                                    </td>
+                                    <td class="ba-num text-right">{{ repository.stars|intcomma }}</td>
+                                    <td class="ba-num text-right">{{ repository.source_list_count }}</td>
+                                    <td class="ba-num">{{ repository.created_at|date:"M d, Y" }}</td>
+                                    <td>
                                         {% if repository.latest_analysis_at %}
                                             {{ repository.latest_analysis_at|timesince }} ago
                                         {% else %}
-                                            <span class="font-medium text-yellow-700 dark:text-yellow-400">Never</span>
+                                            <span class="ba-pill ba-pill-warn">Never</span>
                                         {% endif %}
                                     </td>
                                 </tr>
                             {% empty %}
                                 <tr>
-                                    <td colspan="6" class="px-5 py-8 text-center text-sm text-gray-500 dark:text-gray-400">No repositories have been added yet.</td>
+                                    <td colspan="6" class="py-8 text-center ba-muted">No repositories have been added yet.</td>
                                 </tr>
                             {% endfor %}
                         </tbody>
@@ -243,65 +237,58 @@
             </section>
 
             <section aria-labelledby="operations-heading">
-                <div>
-                    <h2 id="operations-heading" class="text-lg font-semibold text-gray-950 dark:text-white">Scanner operations</h2>
-                    <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Add sources, watch API capacity, and retry list scans.</p>
+                <div class="ba-panel-head">
+                    <div>
+                        <h2 id="operations-heading" class="ba-h2">Scanner operations</h2>
+                        <p class="mt-1 text-sm ba-muted">Add sources, watch API capacity, and retry list scans.</p>
+                    </div>
                 </div>
-                <div class="mt-5 grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
-                    <article class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-                        <h3 class="font-semibold text-gray-950 dark:text-white">Add awesome list</h3>
-                        <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Add a GitHub awesome-list repo and queue its first scan.</p>
-                        <form method="post" class="mt-6 space-y-4">
-                            {% csrf_token %}
-                            <input type="hidden" name="action" value="add_awesome_list" />
-                            <div>
-                                <label for="id_source_url"
-                                       class="block text-sm font-medium text-gray-700 dark:text-gray-300">GitHub URL</label>
-                                <input id="id_source_url"
-                                       name="source_url"
-                                       type="url"
-                                       value="{{ awesome_list_form.source_url.value|default_if_none:'' }}"
-                                       placeholder="https://github.com/owner/awesome-repo"
-                                       class="mt-1 block w-full rounded-md border-gray-300 bg-white text-gray-900 shadow-sm focus:border-green-500 focus:ring-green-500 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100"
-                                       required />
-                                {% if awesome_list_form.source_url.errors %}
-                                    <p class="mt-2 text-sm text-red-600 dark:text-red-400">{{ awesome_list_form.source_url.errors|striptags }}</p>
+                <div class="grid items-start gap-4 lg:grid-cols-3">
+                    <div class="space-y-4">
+                        <article class="ba-card ba-card-pad">
+                            <h3 class="ba-h3">Add awesome list</h3>
+                            <p class="mt-1 text-sm ba-muted">Add a GitHub awesome-list repo and queue its first scan.</p>
+                            <form method="post" class="mt-4 space-y-3">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="add_awesome_list" />
+                                <div>
+                                    <label for="id_source_url" class="ba-field-label">GitHub URL</label>
+                                    <input id="id_source_url"
+                                           name="source_url"
+                                           type="url"
+                                           value="{{ awesome_list_form.source_url.value|default_if_none:'' }}"
+                                           placeholder="https://github.com/owner/awesome-repo"
+                                           class="ba-input"
+                                           required />
+                                    {% if awesome_list_form.source_url.errors %}
+                                        <p class="mt-2 text-sm ba-down">{{ awesome_list_form.source_url.errors|striptags }}</p>
+                                    {% endif %}
+                                </div>
+                                {% if awesome_list_form.non_field_errors %}
+                                    <div class="text-sm ba-down">{{ awesome_list_form.non_field_errors|striptags }}</div>
                                 {% endif %}
-                            </div>
-                            {% if awesome_list_form.non_field_errors %}
-                                <div class="rounded-md bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950 dark:text-red-200">
-                                    {{ awesome_list_form.non_field_errors|striptags }}
-                                </div>
-                            {% endif %}
-                            <button type="submit"
-                                    class="rounded-full bg-green-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-800">
-                                Add awesome list
-                            </button>
-                        </form>
-                    </article>
-
-                    <article class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
-                        <div class="border-b border-gray-200 p-6 dark:border-gray-800">
-                            <h3 class="font-semibold text-gray-950 dark:text-white">GitHub API status</h3>
-                            <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Current scanner rate limit from the configured token.</p>
-                        </div>
-                        <div class="p-6">
+                                <button type="submit" class="ba-btn ba-btn-primary w-full">Add awesome list</button>
+                            </form>
+                        </article>
+                        <article class="ba-card ba-card-pad">
+                            <h3 class="ba-h3">GitHub API status</h3>
+                            <p class="mt-1 text-sm ba-muted">Current scanner rate limit from the configured token.</p>
                             {% if github_rate_limit.ok %}
-                                <div class="grid grid-cols-3 gap-3 text-center">
-                                    <div class="rounded-lg bg-green-50 p-3 dark:bg-green-950">
-                                        <p class="text-xs font-medium text-green-700 dark:text-green-400">Remaining</p>
-                                        <p class="mt-1 text-2xl font-bold text-green-900 dark:text-green-100">{{ github_rate_limit.core.remaining }}</p>
+                                <dl class="mt-4 grid grid-cols-3 gap-3">
+                                    <div class="ba-stat">
+                                        <dt class="ba-stat-label">Remaining</dt>
+                                        <dd class="ba-stat-value ba-up">{{ github_rate_limit.core.remaining }}</dd>
                                     </div>
-                                    <div class="rounded-lg bg-gray-50 p-3 dark:bg-gray-800">
-                                        <p class="text-xs font-medium text-gray-600 dark:text-gray-400">Used</p>
-                                        <p class="mt-1 text-2xl font-bold text-gray-900 dark:text-white">{{ github_rate_limit.core.used }}</p>
+                                    <div class="ba-stat">
+                                        <dt class="ba-stat-label">Used</dt>
+                                        <dd class="ba-stat-value">{{ github_rate_limit.core.used }}</dd>
                                     </div>
-                                    <div class="rounded-lg bg-gray-50 p-3 dark:bg-gray-800">
-                                        <p class="text-xs font-medium text-gray-600 dark:text-gray-400">Limit</p>
-                                        <p class="mt-1 text-2xl font-bold text-gray-900 dark:text-white">{{ github_rate_limit.core.limit }}</p>
+                                    <div class="ba-stat">
+                                        <dt class="ba-stat-label">Limit</dt>
+                                        <dd class="ba-stat-value">{{ github_rate_limit.core.limit }}</dd>
                                     </div>
-                                </div>
-                                <p class="mt-4 text-xs text-gray-500 dark:text-gray-400">
+                                </dl>
+                                <p class="mt-3 text-xs ba-muted">
                                     Resets
                                     {% if github_rate_limit.core.reset_at %}
                                         {{ github_rate_limit.core.reset_at|date:"M d, H:i T" }}
@@ -311,110 +298,100 @@
                                     .
                                 </p>
                             {% else %}
-                                <div class="rounded-md bg-yellow-50 p-3 text-sm text-yellow-800 dark:bg-yellow-950 dark:text-yellow-200">
+                                <div class="mt-4 text-sm font-semibold ba-down">
                                     {{ github_rate_limit.error|default:"Unable to fetch GitHub API status." }}
                                 </div>
-                                <p class="mt-3 text-xs text-gray-500 dark:text-gray-400">
+                                <p class="mt-3 text-xs ba-muted">
                                     Set <code>GITHUB_TOKEN</code> in both web and worker environments to use authenticated limits.
                                 </p>
                             {% endif %}
+                        </article>
+                    </div>
+                    <article class="ba-card overflow-hidden lg:col-span-2">
+                        <div class="ba-section-head">
+                            <h3 class="ba-h3">Recent awesome lists</h3>
                         </div>
-                    </article>
-
-                    <article class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
-                        <div class="border-b border-gray-200 p-6 dark:border-gray-800">
-                            <h3 class="font-semibold text-gray-950 dark:text-white">Recent awesome lists</h3>
-                        </div>
-                        <div class="p-6">
-                            <ul class="max-h-96 space-y-4 overflow-y-auto pr-2">
-                                {% for awesome_list in recent_awesome_lists %}
-                                    <li class="border-b border-gray-200 pb-4 last:border-0 last:pb-0 dark:border-gray-800">
-                                        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                                            <div class="min-w-0">
-                                                <p class="text-sm font-medium text-gray-900 dark:text-gray-100">{{ awesome_list.name }}</p>
-                                                <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                                                    {{ awesome_list.repo_full_name|default:awesome_list.source_url }} ·
-                                                    {{ awesome_list.item_count }} repo{{ awesome_list.item_count|pluralize }} ·
-                                                    {% if awesome_list.last_scanned_at %}
-                                                        {{ awesome_list.last_scanned_at|date:"M d, Y" }}
-                                                    {% else %}
-                                                        Not scanned yet
-                                                    {% endif %}
-                                                </p>
-                                                {% if awesome_list.last_error %}<p class="mt-2 text-xs text-red-600 dark:text-red-400">{{ awesome_list.last_error }}</p>{% endif %}
-                                            </div>
-                                            <form method="post" class="shrink-0">
-                                                {% csrf_token %}
-                                                <input type="hidden" name="action" value="retry_awesome_list" />
-                                                <input type="hidden" name="awesome_list_id" value="{{ awesome_list.id }}" />
-                                                <button type="submit"
-                                                        class="rounded-full border border-gray-300 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-200 dark:hover:bg-gray-800">
-                                                    Retry scan
-                                                </button>
-                                            </form>
-                                        </div>
-                                    </li>
-                                {% empty %}
-                                    <li class="text-center text-sm text-gray-500 dark:text-gray-400">No awesome lists yet</li>
-                                {% endfor %}
-                            </ul>
-                        </div>
+                        <ul class="ba-rowlist max-h-[32rem] overflow-y-auto">
+                            {% for awesome_list in recent_awesome_lists %}
+                                <li>
+                                    <div class="min-w-0">
+                                        <p class="text-sm font-semibold text-[var(--ba-text)]">{{ awesome_list.name }}</p>
+                                        <p class="mt-0.5 text-xs ba-muted">
+                                            {{ awesome_list.repo_full_name|default:awesome_list.source_url }} ·
+                                            {{ awesome_list.item_count }} repo{{ awesome_list.item_count|pluralize }} ·
+                                            {% if awesome_list.last_scanned_at %}
+                                                {{ awesome_list.last_scanned_at|date:"M d, Y" }}
+                                            {% else %}
+                                                Not scanned yet
+                                            {% endif %}
+                                        </p>
+                                        {% if awesome_list.last_error %}<p class="mt-1 text-xs ba-down">{{ awesome_list.last_error }}</p>{% endif %}
+                                    </div>
+                                    <form method="post" class="shrink-0">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="retry_awesome_list" />
+                                        <input type="hidden" name="awesome_list_id" value="{{ awesome_list.id }}" />
+                                        <button type="submit" class="ba-btn ba-btn-secondary ba-btn-sm">Retry scan</button>
+                                    </form>
+                                </li>
+                            {% empty %}
+                                <li class="justify-center text-sm ba-muted">No awesome lists yet</li>
+                            {% endfor %}
+                        </ul>
                     </article>
                 </div>
             </section>
 
             <section aria-labelledby="accounts-heading">
-                <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                <div class="ba-panel-head">
                     <div>
-                        <h2 id="accounts-heading" class="text-lg font-semibold text-gray-950 dark:text-white">Accounts</h2>
-                        <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">Recent signups and GitHub-star import adoption.</p>
+                        <h2 id="accounts-heading" class="ba-h2">Accounts</h2>
+                        <p class="mt-1 text-sm ba-muted">Recent signups and GitHub-star import adoption.</p>
                     </div>
-                    <div class="flex flex-wrap gap-2 text-xs">
-                        <span class="rounded-full bg-blue-100 px-3 py-1 font-medium text-blue-800 dark:bg-blue-950 dark:text-blue-300">{{ total_users|intcomma }} total users</span>
-                        <span class="rounded-full bg-gray-200 px-3 py-1 font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-300">{{ total_profiles|intcomma }} profiles</span>
-                        <span class="rounded-full bg-gray-200 px-3 py-1 font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-300">7d: {{ new_users_week }}</span>
-                        <span class="rounded-full bg-gray-200 px-3 py-1 font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-300">30d: {{ new_users_month }}</span>
+                    <div class="ba-chiprow">
+                        <span class="ba-pill ba-num">{{ total_users|intcomma }} total users</span>
+                        <span class="ba-pill ba-num">{{ total_profiles|intcomma }} profiles</span>
+                        <span class="ba-pill ba-num">7d: {{ new_users_week }}</span>
+                        <span class="ba-pill ba-num">30d: {{ new_users_month }}</span>
                     </div>
                 </div>
-                <div class="mt-5 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
-                    <div class="border-b border-gray-200 p-5 dark:border-gray-800">
-                        <h3 class="font-semibold text-gray-950 dark:text-white">Recent Users</h3>
-                    </div>
+                <div class="ba-card overflow-hidden">
+                    <h3 class="sr-only">Recent Users</h3>
                     <div class="overflow-x-auto">
-                        <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-800">
-                            <thead class="bg-gray-50 dark:bg-gray-950/50">
+                        <table class="ba-table">
+                            <thead>
                                 <tr>
-                                    <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Email</th>
-                                    <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Username</th>
-                                    <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Starred repos</th>
-                                    <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Starred import</th>
-                                    <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">Joined</th>
+                                    <th>Email</th>
+                                    <th>Username</th>
+                                    <th class="text-right">Starred repos</th>
+                                    <th>Starred import</th>
+                                    <th>Joined</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
+                            <tbody>
                                 {% for user in recent_users %}
                                     <tr>
-                                        <td class="whitespace-nowrap px-5 py-4 text-sm text-gray-900 dark:text-gray-100">{{ user.email }}</td>
-                                        <td class="whitespace-nowrap px-5 py-4 text-sm text-gray-500 dark:text-gray-400">{{ user.username }}</td>
-                                        <td class="whitespace-nowrap px-5 py-4 text-sm text-gray-500 dark:text-gray-400">{{ user.starred_repository_count|intcomma }}</td>
-                                        <td class="whitespace-nowrap px-5 py-4 text-sm">
+                                        <td class="font-semibold">{{ user.email }}</td>
+                                        <td>{{ user.username }}</td>
+                                        <td class="ba-num text-right">{{ user.starred_repository_count|intcomma }}</td>
+                                        <td>
                                             {% if user.profile.github_starred_repos_import_enabled %}
-                                                <span class="inline-flex rounded-full bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-700 dark:bg-green-950 dark:text-green-300">Enabled</span>
+                                                <span class="ba-pill ba-pill-accent">Enabled</span>
                                             {% else %}
-                                                <span class="inline-flex rounded-full bg-gray-100 px-2.5 py-1 text-xs font-semibold text-gray-600 dark:bg-gray-800 dark:text-gray-300">Disabled</span>
+                                                <span class="ba-pill">Disabled</span>
                                             {% endif %}
                                         </td>
-                                        <td class="whitespace-nowrap px-5 py-4 text-sm text-gray-500 dark:text-gray-400">{{ user.date_joined|date:"M d, Y" }}</td>
+                                        <td class="ba-num">{{ user.date_joined|date:"M d, Y" }}</td>
                                     </tr>
                                 {% empty %}
                                     <tr>
-                                        <td colspan="5" class="px-5 py-8 text-center text-sm text-gray-500 dark:text-gray-400">No users yet</td>
+                                        <td colspan="5" class="py-8 text-center ba-muted">No users yet</td>
                                     </tr>
                                 {% endfor %}
                             </tbody>
                         </table>
                     </div>
-                    <div class="border-t border-gray-200 bg-blue-50 px-5 py-3 text-xs text-blue-800 dark:border-gray-800 dark:bg-blue-950/40 dark:text-blue-300">
+                    <div class="border-t px-5 py-3 text-xs ba-muted" style="border-color: var(--ba-line)">
                         Average users per day over the last 30 days: <strong>{{ avg_users_per_day|floatformat:1 }}</strong>
                     </div>
                 </div>
