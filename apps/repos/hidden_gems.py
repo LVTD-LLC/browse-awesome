@@ -13,14 +13,20 @@ from apps.repos.services import visible_repository_queryset
 HIDDEN_GEMS_PER_TOPIC = 8
 HIDDEN_GEMS_MIN_PER_TOPIC = 3
 HIDDEN_GEMS_LISTS_SHOWN = 4
-HIDDEN_GEMS_CACHE_KEY = "repos:hidden-gems-page:v1"
+HIDDEN_GEMS_CACHE_KEY = "repos:hidden-gems-page:v2"
 HIDDEN_GEMS_TIMEOUT_SECONDS = 6 * 60 * 60
 
-# Lists that must not count as a second opinion.
+# Lists that must not count as a second opinion, by the GitHub URL they were added with.
+# The stored full name follows GitHub renames, so match both.
 # - Correia-jpv/fucking-awesome-mac republishes jaywcjlove/awesome-mac with star counts added.
-# - miantiao-me/awesome-homelab now holds dashboards for a hardware display, so the
-#   repositories stored from its former README are no longer picks.
-UNCOUNTED_LIST_SOURCES = ("Correia-jpv/fucking-awesome-mac", "miantiao-me/awesome-homelab")
+# - miantiao-me/awesome-homelab was renamed agili-app/Awesome.Metrix.Bar and now holds
+#   dashboards for a hardware display, so the repositories stored from its former README are
+#   no longer picks.
+UNCOUNTED_LIST_SOURCES = (
+    "Correia-jpv/fucking-awesome-mac",
+    "miantiao-me/awesome-homelab",
+    "agili-app/Awesome.Metrix.Bar",
+)
 
 
 @dataclass(frozen=True)
@@ -149,6 +155,9 @@ def _counted_items(prefix: str = "") -> Q:
     )
     for source in UNCOUNTED_LIST_SOURCES:
         counted &= ~Q(**{f"{prefix}awesome_list__repo_full_name__iexact": source})
+        counted &= ~Q(
+            **{f"{prefix}awesome_list__source_url__iexact": f"https://github.com/{source}"}
+        )
     return counted
 
 

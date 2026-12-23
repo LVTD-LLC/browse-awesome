@@ -27,13 +27,13 @@ def clear_cache():
     cache.clear()
 
 
-def make_list(slug, *, source=None, **fields):
+def make_list(slug, *, source=None, full_name=None, **fields):
     source = source or f"example/{slug}"
     return AwesomeList.objects.create(
         name=slug.replace("-", " ").title(),
         slug=slug,
         source_url=f"https://github.com/{source}",
-        repo_full_name=source,
+        repo_full_name=full_name or source,
         **fields,
     )
 
@@ -113,6 +113,14 @@ def test_copies_and_repurposed_lists_are_not_a_second_opinion(lists, source):
         make_repository(f"only/one-{index}", lists["awesome-tuis"], uncounted, inactive)
 
     assert hidden_gem_page() == {"total": 0, "topics": []}
+
+
+def test_uncounted_list_stays_uncounted_after_a_github_rename(lists):
+    renamed = make_list("renamed", source=UNCOUNTED_LIST_SOURCES[0], full_name="new-owner/new-name")
+    for index in range(3):
+        make_repository(f"only/one-{index}", lists["awesome-tuis"], renamed)
+
+    assert hidden_gem_page()["total"] == 0
 
 
 def test_topics_are_capped_and_thin_topics_are_hidden(lists):
