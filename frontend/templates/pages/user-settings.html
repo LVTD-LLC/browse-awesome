@@ -1,227 +1,53 @@
 {% extends "base_app.html" %}
-{% load humanize socialaccount %}
+{% load humanize socialaccount catalog_tags %}
 {% block meta %}
     {% include "components/seo_meta.html" with title="Settings · Browse Awesome" description="Manage your Browse Awesome account, GitHub imports, and repository update preferences." robots="noindex, nofollow" canonical_path=request.path twitter_card="summary" %}
 {% endblock meta %}
 {% block content %}
-    <div class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
-        <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div class="mx-auto max-w-6xl pb-12 pt-1" data-settings-page>
+        <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-                <h1 class="text-3xl font-black tracking-tight text-gray-950 dark:text-white">Settings</h1>
-                <p class="app-text-muted mt-3 max-w-2xl text-base leading-7">
+                <p class="ba-eyebrow">Your account</p>
+                <h1 class="ba-h1 mt-2">Settings</h1>
+                <p class="ba-lede mt-3">
                     Manage the GitHub data Browse Awesome uses for your account and the repository update emails you follow.
                 </p>
             </div>
-            <a href="{% url 'repos:search' %}" class="app-button-secondary shrink-0">Browse repositories</a>
-        </div>
-        {% include "components/confirm-email.html" with email_verified=email_verified %}
-        <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
-            <div class="space-y-6">
-                <section class="app-card overflow-hidden"
-                         aria-labelledby="github-settings-heading">
-                    <div class="border-b border-gray-200 p-6 dark:border-gray-800">
-                        <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                            <div class="flex gap-4">
-                                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gray-950 text-white dark:bg-white dark:text-gray-950">
-                                    <svg class="h-5 w-5 fill-current" viewBox="0 0 20 20" aria-hidden="true">
-                                        <path fill-rule="evenodd" d="M10 0C4.477 0 0 4.484 0 10.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 10 4.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.203 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.942.359.31.678.921.678 1.856 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 20 10.017C20 4.484 15.522 0 10 0z" clip-rule="evenodd" />
-                                    </svg>
-                                </span>
-                                <div>
-                                    <h2 id="github-settings-heading"
-                                        class="text-xl font-bold text-gray-950 dark:text-white">GitHub connection</h2>
-                                    <p class="app-text-muted mt-2 max-w-2xl text-sm leading-6">
-                                        GitHub is the account source for Browse Awesome. Connect it to import starred repositories and keep your personal search surface current.
-                                    </p>
-                                </div>
-                            </div>
-                            <span class="inline-flex w-fit items-center rounded-full px-3 py-1 text-sm font-semibold {% if github_connected %}bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-200{% else %}bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-100{% endif %}">
-                                {% if github_connected %}
-                                    Connected
-                                {% else %}
-                                    Not connected
-                                {% endif %}
-                            </span>
-                        </div>
-                    </div>
-                    <div class="grid divide-y divide-gray-200 dark:divide-gray-800 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-                        <div class="p-5">
-                            <div class="text-2xl font-black text-gray-950 dark:text-white">{{ github_starred_count|intcomma }}</div>
-                            <div class="app-text-muted mt-1 text-sm">starred repo{{ github_starred_count|pluralize }} imported</div>
-                        </div>
-                        <div class="p-5">
-                            <div class="text-sm font-semibold text-gray-950 dark:text-white">
-                                {% if github_starred_import_enabled %}
-                                    Daily refresh
-                                {% else %}
-                                    Manual import
-                                {% endif %}
-                            </div>
-                            <div class="app-text-muted mt-1 text-sm">
-                                {% if github_starred_import_enabled %}
-                                    Enabled for this account
-                                {% else %}
-                                    Starts when you import
-                                {% endif %}
-                            </div>
-                        </div>
-                        <div class="p-5">
-                            <div class="text-sm font-semibold text-gray-950 dark:text-white">
-                                {% if github_starred_last_imported_at %}
-                                    {{ github_starred_last_imported_at|date:"M d, Y H:i" }}
-                                {% else %}
-                                    Not imported yet
-                                {% endif %}
-                            </div>
-                            <div class="app-text-muted mt-1 text-sm">last successful import</div>
-                        </div>
-                    </div>
-                    <div class="border-t border-gray-200 p-6 dark:border-gray-800">
-                        {% if github_starred_last_error %}
-                            <p class="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm font-medium text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-100">
-                                {{ github_starred_last_error }}
-                            </p>
-                        {% endif %}
-                        <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                            {% if github_connected %}
-                                <form method="post" action="{% url 'import_starred_repositories' %}">
-                                    {% csrf_token %}
-                                    <button type="submit" class="app-button-primary w-full sm:w-auto">
-                                        {% if github_starred_import_enabled %}
-                                            Refresh starred repos now
-                                        {% else %}
-                                            Import starred repos
-                                        {% endif %}
-                                    </button>
-                                </form>
-                                {% if github_starred_import_enabled %}
-                                    <form method="post" action="{% url 'disable_starred_repository_import' %}">
-                                        {% csrf_token %}
-                                        <button type="submit" class="app-button-secondary w-full sm:w-auto">Disable daily refresh</button>
-                                    </form>
-                                {% endif %}
-                                {% if github_starred_count %}
-                                    <a href="{% url 'repos:starred' %}" class="app-button-secondary">Search starred repos</a>
-                                {% endif %}
-                            {% elif github_auth_enabled %}
-                                <a href="{% provider_login_url 'github' process='connect' %}"
-                                   class="app-button-primary">Connect GitHub</a>
-                            {% else %}
-                                <button type="button"
-                                        disabled
-                                        aria-disabled="true"
-                                        class="app-button-secondary">GitHub auth unavailable</button>
+            <a href="{% url 'repos:search' %}" class="ba-btn ba-btn-secondary shrink-0">Browse repositories</a>
+        </header>
+        <div class="mt-6">{% include "components/confirm-email.html" with email_verified=email_verified %}</div>
+        <div class="mt-8 grid gap-8 lg:grid-cols-[13rem_minmax(0,1fr)]">
+            <nav class="ba-sidenav" aria-label="Settings sections">
+                <a href="#account">Account</a>
+                <a href="#github">GitHub stars</a>
+                <a href="#updates">Repository updates</a>
+                <a href="#appearance">Appearance</a>
+                <a href="#agents">AI agents</a>
+                <a href="#danger">Delete account</a>
+            </nav>
+            <div class="min-w-0 space-y-6">
+                <section id="account" class="ba-card ba-section" aria-labelledby="account-settings-heading">
+                    <div class="ba-section-head">
+                        <div class="flex items-center gap-4">
+                            {% if github_login %}
+                                <img class="ba-avatar ba-avatar-lg" src="{{ github_login|owner_avatar:160 }}" alt="" width="64" height="64" />
                             {% endif %}
+                            <div>
+                                <h2 id="account-settings-heading" class="ba-h2">Account</h2>
+                                <p class="mt-1 text-sm ba-muted">Your imported stars, liked repositories, and future watch preferences are attached to this account.</p>
+                            </div>
                         </div>
                     </div>
-                </section>
-                <section class="app-card overflow-hidden"
-                         aria-labelledby="repo-updates-heading">
-                    <div class="border-b border-gray-200 p-6 dark:border-gray-800">
-                        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                            <div>
-                                <h2 id="repo-updates-heading"
-                                    class="text-xl font-bold text-gray-950 dark:text-white">Repository updates</h2>
-                                <p class="app-text-muted mt-2 max-w-2xl text-sm leading-6">
-                                    Follow generated weekly or monthly development summaries for repositories you care about.
-                                </p>
-                            </div>
-                            <span class="inline-flex w-fit rounded-full bg-green-50 px-3 py-1 text-sm font-semibold text-green-700 dark:bg-green-950/40 dark:text-green-200">
-                                Live
-                            </span>
-                        </div>
-                    </div>
-                    <div class="divide-y divide-gray-200 dark:divide-gray-800">
-                        <div class="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
-                            <div>
-                                <h3 class="text-sm font-semibold text-gray-950 dark:text-white">Watchlist source</h3>
-                                <p class="app-text-muted mt-1 text-sm">
-                                    {{ liked_repository_count|intcomma }} liked repo{{ liked_repository_count|pluralize }} ready to become watch candidates.
-                                </p>
-                            </div>
-                            <a href="{% url 'repos:liked' %}" class="app-button-secondary shrink-0">Review liked repos</a>
-                        </div>
-                        <div class="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
-                            <div>
-                                <h3 class="text-sm font-semibold text-gray-950 dark:text-white">Update directory</h3>
-                                <p class="app-text-muted mt-1 text-sm">Browse repositories that already publish generated update archives.</p>
-                            </div>
-                            <a href="{% url 'repos:updates_index' %}"
-                               class="app-button-secondary shrink-0">Browse updates</a>
-                        </div>
-                        <div class="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
-                            <div>
-                                <h3 class="text-sm font-semibold text-gray-950 dark:text-white">Per-repo subscriptions</h3>
-                                <p class="app-text-muted mt-1 text-sm">
-                                    {{ newsletter_subscriptions|length|intcomma }} active email subscription{{ newsletter_subscriptions|length|pluralize }}.
-                                </p>
-                            </div>
-                            <a href="{% url 'repos:search' %}" class="app-button-secondary shrink-0">Find repos</a>
-                        </div>
-                        {% for subscription in newsletter_subscriptions %}
-                            <div class="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
-                                <div class="min-w-0">
-                                    <h3 class="break-words text-sm font-semibold text-gray-950 dark:text-white">
-                                        {{ subscription.repository.full_name }}
-                                    </h3>
-                                    <p class="app-text-muted mt-1 text-sm">{{ subscription.get_cadence_display }} updates to {{ subscription.email }}</p>
-                                </div>
-                                <div class="flex flex-wrap gap-2">
-                                    <a href="{% url 'repos:newsletter_issue_list' owner=subscription.repository.owner name=subscription.repository.name %}"
-                                       class="app-button-secondary shrink-0">Updates</a>
-                                    <a href="{{ subscription.unsubscribe_url }}"
-                                       class="app-button-secondary shrink-0">Manage</a>
-                                </div>
-                            </div>
-                        {% empty %}
-                            <div class="p-5">
-                                <p class="app-text-muted text-sm">No repository update emails yet.</p>
-                            </div>
-                        {% endfor %}
-                    </div>
-                </section>
-            </div>
-            <aside class="space-y-6">
-                <section class="app-card p-6" aria-labelledby="mcp-settings-heading">
-                    <div class="flex items-start justify-between gap-4">
+                    <dl class="ba-deflist">
                         <div>
-                            <h2 id="mcp-settings-heading"
-                                class="text-lg font-bold text-gray-950 dark:text-white">MCP for AI agents</h2>
-                            <p class="app-text-muted mt-2 text-sm leading-6">
-                                Browse Awesome exposes a read-only MCP server for repository and awesome-list search. Copy this prompt into an AI agent to have it configure the connection.
-                            </p>
-                        </div>
-                        <span class="inline-flex shrink-0 rounded-full bg-green-50 px-3 py-1 text-sm font-semibold text-green-700 dark:bg-green-950 dark:text-green-200">
-                            Available
-                        </span>
-                    </div>
-                    <pre id="mcp-agent-setup-prompt"
-                         class="mt-5 max-h-44 overflow-auto rounded-xl border border-gray-200 bg-gray-50 p-4 text-xs font-medium leading-6 text-gray-800 dark:border-gray-800 dark:bg-gray-950/70 dark:text-gray-200">{{ mcp_agent_setup_prompt }}</pre>
-                    <button type="button"
-                            class="app-button-primary mt-4 w-full"
-                            data-copy-button
-                            data-copy-source="#mcp-agent-setup-prompt">
-                        <span data-copy-label>Copy setup prompt</span>
-                    </button>
-                </section>
-                <section class="app-card p-6" aria-labelledby="account-settings-heading">
-                    <h2 id="account-settings-heading"
-                        class="text-lg font-bold text-gray-950 dark:text-white">Account</h2>
-                    <dl class="mt-5 space-y-4">
-                        <div>
-                            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Sign-in method</dt>
-                            <dd class="mt-1 text-sm font-semibold text-gray-950 dark:text-white">
-                                GitHub OAuth
-                            </dd>
+                            <dt>Sign-in method</dt>
+                            <dd>GitHub OAuth</dd>
                         </div>
                         <div>
-                            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">GitHub user</dt>
-                            <dd class="mt-1 text-sm font-semibold text-gray-950 dark:text-white">
+                            <dt>GitHub user</dt>
+                            <dd>
                                 {% if github_profile_url %}
-                                    <a href="{{ github_profile_url }}"
-                                       target="_blank"
-                                       rel="noopener noreferrer"
-                                       class="text-green-700 hover:text-green-800 dark:text-green-300 dark:hover:text-green-200">
+                                    <a href="{{ github_profile_url }}" target="_blank" rel="noopener noreferrer" class="ba-link">
                                         @{{ github_login|default:request.user.username }}
                                     </a>
                                 {% elif github_login %}
@@ -234,15 +60,13 @@
                             </dd>
                         </div>
                         <div>
-                            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Email</dt>
-                            <dd class="mt-1 break-words text-sm font-semibold text-gray-950 dark:text-white">
-                                {{ request.user.email|default:"No email on file" }}
-                            </dd>
+                            <dt>Email</dt>
+                            <dd class="break-words">{{ request.user.email|default:"No email on file" }}</dd>
                         </div>
                         <div>
-                            <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Email status</dt>
-                            <dd class="mt-2">
-                                <span class="inline-flex rounded-full px-3 py-1 text-sm font-semibold {% if email_verified %}bg-green-50 text-green-700 dark:bg-green-950 dark:text-green-200{% else %}bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-100{% endif %}">
+                            <dt>Email status</dt>
+                            <dd>
+                                <span class="ba-pill {% if email_verified %}ba-pill-accent{% else %}ba-pill-warn{% endif %}">
                                     {% if email_verified %}
                                         Confirmed
                                     {% else %}
@@ -252,42 +76,197 @@
                             </dd>
                         </div>
                     </dl>
-                </section>
-                <section class="app-card p-6" aria-labelledby="account-data-heading">
-                    <h2 id="account-data-heading"
-                        class="text-lg font-bold text-gray-950 dark:text-white">Account data</h2>
-                    <p class="app-text-muted mt-2 text-sm leading-6">
-                        Your imported stars, liked repositories, and future watch preferences are attached to this account.
-                    </p>
-                    <div class="mt-5 grid grid-cols-2 gap-3 text-sm">
-                        <div class="rounded-xl bg-gray-50 p-3 dark:bg-gray-950/70">
-                            <div class="font-bold text-gray-950 dark:text-white">{{ github_starred_count|intcomma }}</div>
-                            <div class="app-text-muted mt-1">imported</div>
-                        </div>
-                        <div class="rounded-xl bg-gray-50 p-3 dark:bg-gray-950/70">
-                            <div class="font-bold text-gray-950 dark:text-white">{{ liked_repository_count|intcomma }}</div>
-                            <div class="app-text-muted mt-1">liked</div>
-                        </div>
+                    <div class="ba-statgrid m-5 mt-0">
+                        <a href="{% url 'repos:starred' %}" class="ba-stat transition hover:bg-[var(--ba-surface-2)]">
+                            <div class="ba-stat-label">Starred on GitHub</div>
+                            <div class="ba-stat-value">{{ github_starred_count|intcomma }}</div>
+                            <div class="ba-stat-sub">imported</div>
+                        </a>
+                        <a href="{% url 'repos:liked' %}" class="ba-stat transition hover:bg-[var(--ba-surface-2)]">
+                            <div class="ba-stat-label">Liked here</div>
+                            <div class="ba-stat-value">{{ liked_repository_count|intcomma }}</div>
+                            <div class="ba-stat-sub">liked</div>
+                        </a>
+                        <a href="#updates" class="ba-stat transition hover:bg-[var(--ba-surface-2)]">
+                            <div class="ba-stat-label">Update emails</div>
+                            <div class="ba-stat-value">{{ newsletter_subscriptions|length|intcomma }}</div>
+                            <div class="ba-stat-sub">active</div>
+                        </a>
                     </div>
                 </section>
-            </aside>
-        </div>
-        <section class="mt-6 rounded-2xl border border-red-200 bg-red-50 p-6 dark:border-red-900/50 dark:bg-red-950/20"
-                 aria-labelledby="delete-account-heading"
-                 x-data="{ open: false, confirmation: '', previousFocus: null, focusableSelector: 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex=\'-1\'])', openDeleteAccount() { this.previousFocus = document.activeElement; this.open = true; this.confirmation = ''; this.$nextTick(() => this.$refs.deleteConfirmation.focus()); }, closeDeleteAccount() { this.open = false; this.$nextTick(() => { if (this.previousFocus && typeof this.previousFocus.focus === 'function') { this.previousFocus.focus(); } }); }, handleDeleteAccountTab(event) { const focusable = Array.from(this.$refs.deleteAccountDialog.querySelectorAll(this.focusableSelector)).filter((element) => element.offsetParent !== null); if (focusable.length === 0) { event.preventDefault(); return; }  const first = focusable[0]; const last = focusable[focusable.length - 1]; if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); } else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); } } }"
+
+                <section id="github" class="ba-card ba-section" aria-labelledby="github-settings-heading">
+                    <div class="ba-section-head">
+                        <div>
+                            <h2 id="github-settings-heading" class="ba-h2">GitHub connection</h2>
+                            <p class="mt-1 max-w-2xl text-sm ba-muted">
+                                GitHub is the account source for Browse Awesome. Connect it to import starred repositories and keep your personal search surface current.
+                            </p>
+                        </div>
+                        <span class="ba-pill {% if github_connected %}ba-pill-accent{% else %}ba-pill-warn{% endif %}">
+                            {% if github_connected %}
+                                Connected
+                            {% else %}
+                                Not connected
+                            {% endif %}
+                        </span>
+                    </div>
+                    <dl class="ba-deflist">
+                        <div>
+                            <dt>Imported</dt>
+                            <dd><span class="ba-num">{{ github_starred_count|intcomma }}</span> starred repo{{ github_starred_count|pluralize }} imported</dd>
+                        </div>
+                        <div>
+                            <dt>
+                                {% if github_starred_import_enabled %}
+                                    Daily refresh
+                                {% else %}
+                                    Manual import
+                                {% endif %}
+                            </dt>
+                            <dd>
+                                {% if github_starred_import_enabled %}
+                                    Enabled for this account
+                                {% else %}
+                                    Starts when you import
+                                {% endif %}
+                            </dd>
+                        </div>
+                        <div>
+                            <dt>last successful import</dt>
+                            <dd class="ba-num">
+                                {% if github_starred_last_imported_at %}
+                                    {{ github_starred_last_imported_at|date:"M d, Y H:i" }}
+                                {% else %}
+                                    Not imported yet
+                                {% endif %}
+                            </dd>
+                        </div>
+                    </dl>
+                    <div class="ba-section-foot">
+                        {% if github_starred_last_error %}
+                            <p class="mb-4 w-full rounded-xl border px-4 py-3 text-sm font-medium"
+                               style="border-color: color-mix(in srgb, var(--ba-warn) 35%, transparent); background: var(--ba-warn-soft); color: var(--ba-warn)">
+                                {{ github_starred_last_error }}
+                            </p>
+                        {% endif %}
+                        {% if github_connected %}
+                            <form method="post" action="{% url 'import_starred_repositories' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="ba-btn ba-btn-primary w-full sm:w-auto">
+                                    {% if github_starred_import_enabled %}
+                                        Refresh starred repos now
+                                    {% else %}
+                                        Import starred repos
+                                    {% endif %}
+                                </button>
+                            </form>
+                            {% if github_starred_import_enabled %}
+                                <form method="post" action="{% url 'disable_starred_repository_import' %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="ba-btn ba-btn-secondary w-full sm:w-auto">Disable daily refresh</button>
+                                </form>
+                            {% endif %}
+                            {% if github_starred_count %}
+                                <a href="{% url 'repos:starred' %}" class="ba-btn ba-btn-ghost">Search starred repos</a>
+                            {% endif %}
+                        {% elif github_auth_enabled %}
+                            <a href="{% provider_login_url 'github' process='connect' %}" class="ba-btn ba-btn-primary">Connect GitHub</a>
+                        {% else %}
+                            <button type="button" disabled aria-disabled="true" class="ba-btn ba-btn-secondary opacity-60">GitHub auth unavailable</button>
+                        {% endif %}
+                    </div>
+                </section>
+
+                <section id="updates" class="ba-card ba-section" aria-labelledby="repo-updates-heading">
+                    <div class="ba-section-head">
+                        <div>
+                            <h2 id="repo-updates-heading" class="ba-h2">Repository updates</h2>
+                            <p class="mt-1 max-w-2xl text-sm ba-muted">
+                                Follow generated weekly or monthly development summaries for repositories you care about.
+                            </p>
+                        </div>
+                        <span class="ba-pill ba-num">{{ newsletter_subscriptions|length|intcomma }} active email subscription{{ newsletter_subscriptions|length|pluralize }}.</span>
+                    </div>
+                    <ul class="ba-rowlist">
+                        {% for subscription in newsletter_subscriptions %}
+                            <li>
+                                <div class="flex min-w-0 items-center gap-3">
+                                    <img class="ba-avatar ba-avatar-md" src="{{ subscription.repository.owner|owner_avatar:64 }}" alt="" width="32" height="32" loading="lazy" />
+                                    <div class="min-w-0">
+                                        <h3 class="break-words text-sm font-semibold text-[var(--ba-text)]">{{ subscription.repository.full_name }}</h3>
+                                        <p class="text-sm ba-muted">{{ subscription.get_cadence_display }} updates to {{ subscription.email }}</p>
+                                    </div>
+                                </div>
+                                <div class="flex shrink-0 flex-wrap gap-2">
+                                    <a href="{% url 'repos:newsletter_issue_list' owner=subscription.repository.owner name=subscription.repository.name %}"
+                                       class="ba-btn ba-btn-secondary ba-btn-sm">Updates</a>
+                                    <a href="{{ subscription.unsubscribe_url }}" class="ba-btn ba-btn-ghost ba-btn-sm">Manage</a>
+                                </div>
+                            </li>
+                        {% empty %}
+                            <li><p class="text-sm ba-muted">No repository update emails yet.</p></li>
+                        {% endfor %}
+                    </ul>
+                    <div class="ba-section-foot">
+                        <a href="{% url 'repos:updates_index' %}" class="ba-btn ba-btn-secondary">Browse updates</a>
+                        <a href="{% url 'repos:liked' %}" class="ba-btn ba-btn-ghost">Review liked repos</a>
+                        <a href="{% url 'repos:search' %}" class="ba-btn ba-btn-ghost">Find repos</a>
+                        <p class="w-full text-xs ba-muted">
+                            {{ liked_repository_count|intcomma }} liked repo{{ liked_repository_count|pluralize }} ready to become watch candidates.
+                            Open a repository and choose “Follow updates” to subscribe.
+                        </p>
+                    </div>
+                </section>
+
+                <section id="appearance" class="ba-card ba-section" aria-labelledby="appearance-heading">
+                    <div class="ba-section-head">
+                        <div>
+                            <h2 id="appearance-heading" class="ba-h2">Appearance</h2>
+                            <p class="mt-1 text-sm ba-muted">Choose a theme for this browser. System follows your device setting.</p>
+                        </div>
+                        {% include "components/theme_switch.html" %}
+                    </div>
+                </section>
+
+                <section id="agents" class="ba-card ba-section" aria-labelledby="mcp-settings-heading">
+                    <div class="ba-section-head">
+                        <div>
+                            <h2 id="mcp-settings-heading" class="ba-h2">MCP for AI agents</h2>
+                            <p class="mt-1 max-w-2xl text-sm ba-muted">
+                                Browse Awesome exposes a read-only MCP server for repository and awesome-list search. Copy this prompt into an AI agent to have it configure the connection.
+                            </p>
+                        </div>
+                        <span class="ba-pill ba-pill-accent">Available</span>
+                    </div>
+                    <div class="p-5 pt-0">
+                        <pre id="mcp-agent-setup-prompt"
+                             class="max-h-48 overflow-auto rounded-xl border bg-[var(--ba-surface-2)] p-4 font-mono text-xs leading-6 text-[var(--ba-text-2)]"
+                             style="border-color: var(--ba-line)">{{ mcp_agent_setup_prompt }}</pre>
+                        <button type="button"
+                                class="ba-btn ba-btn-primary mt-4"
+                                data-copy-button
+                                data-copy-source="#mcp-agent-setup-prompt">
+                            <span data-copy-label>Copy setup prompt</span>
+                        </button>
+                    </div>
+                </section>
+
+                <section id="danger"
+                         class="ba-card ba-section"
+                         style="border-color: color-mix(in srgb, var(--ba-down) 35%, var(--ba-line))"
+                         aria-labelledby="delete-account-heading"
+                         x-data="{ open: false, confirmation: '', previousFocus: null, focusableSelector: 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex=\'-1\'])', openDeleteAccount() { this.previousFocus = document.activeElement; this.open = true; this.confirmation = ''; this.$nextTick(() => this.$refs.deleteConfirmation.focus()); }, closeDeleteAccount() { this.open = false; this.$nextTick(() => { if (this.previousFocus && typeof this.previousFocus.focus === 'function') { this.previousFocus.focus(); } }); }, handleDeleteAccountTab(event) { const focusable = Array.from(this.$refs.deleteAccountDialog.querySelectorAll(this.focusableSelector)).filter((element) => element.offsetParent !== null); if (focusable.length === 0) { event.preventDefault(); return; }  const first = focusable[0]; const last = focusable[focusable.length - 1]; if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); } else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); } } }"
                  @keydown.escape.window="open && closeDeleteAccount()">
-            <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                    <h2 id="delete-account-heading"
-                        class="text-lg font-bold text-red-950 dark:text-red-100">Delete account</h2>
-                    <p class="mt-2 max-w-2xl text-sm leading-6 text-red-800 dark:text-red-200">
-                        This permanently removes your account and related data from Browse Awesome. This action cannot be undone.
-                    </p>
-                </div>
-                <button type="button"
-                        @click="openDeleteAccount()"
-                        class="app-button-danger shrink-0">Delete account</button>
-            </div>
+                    <div class="ba-section-head">
+                        <div>
+                            <h2 id="delete-account-heading" class="ba-h2">Delete account</h2>
+                            <p class="mt-1 max-w-2xl text-sm ba-muted">
+                                This permanently removes your account and related data from Browse Awesome. This action cannot be undone.
+                            </p>
+                        </div>
+                        <button type="button" @click="openDeleteAccount()" class="app-button-danger shrink-0">Delete account</button>
+                    </div>
             <div x-cloak
                  x-show="open"
                  x-transition.opacity
@@ -352,6 +331,8 @@
                     </form>
                 </div>
             </div>
-        </section>
+                </section>
+            </div>
+        </div>
     </div>
 {% endblock content %}

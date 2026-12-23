@@ -1657,7 +1657,12 @@ class AwesomeListDetailView(DetailView):
             list(context["language_counts"]),
             all_list_repos.exclude(language="").count(),
         )
-        context["awesome_list_history_chart_data"] = awesome_list_history_chart_data(self.object)
+        history = awesome_list_history_chart_data(self.object)
+        context["awesome_list_history_chart_data"] = history
+        # A repo-count line needs at least two scanned captures to say anything.
+        context["list_history_has_repo_counts"] = (
+            sum(1 for point in history if point.get("repos")) >= 2
+        )
         context["page_obj"] = Paginator(repos, 50).get_page(self.request.GET.get("page"))
         context["page_obj"].object_list = attach_repository_sparklines(
             context["page_obj"].object_list

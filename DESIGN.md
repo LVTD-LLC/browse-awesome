@@ -215,6 +215,8 @@ Catalog pages (repositories, lists, updates, liked) are built from the `ba-*` cl
 - `ba-repo` rows: avatar, name, two-line description, one meta line, then a sparkline, one headline number and actions. Everything else sits behind "Lists, topics and stats".
 - `ba-tile` for list, similar-repository and update cards. `ba-statgrid` for the few numbers that describe a page.
 - `ba-prose` for README previews and update posts. `ba-chart` wraps a D3 history chart.
+- `ba-menu` and `ba-menu-item` for the account and mobile menus; `ba-section`, `ba-deflist` and `ba-rowlist` for settings-style panels; `ba-table` for admin tables.
+- `ba-mini` rows in a `ba-shelf` for short previews that hand off to a full catalog view, as on the homepage.
 
 ## Layout and type
 

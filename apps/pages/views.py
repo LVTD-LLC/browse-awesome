@@ -1,3 +1,5 @@
+import random
+
 from allauth.account.views import SignupByPasskeyView, SignupView
 from django.conf import settings
 from django.contrib import messages
@@ -12,6 +14,14 @@ from apps.blog.services import cached_best_pages
 from apps.core.analytics import queue_track_event
 from apps.pages.newsletter import NewsletterForm, enabled
 from apps.repos.editorial import get_list_intro, list_intro_slugs
+from apps.repos.explore import (
+    LENSES,
+    LENSES_BY_KEY,
+    cached_lens_repository_ids,
+    hidden_gem_queryset,
+    order_by_id_position,
+    random_repository_pool,
+)
 from apps.repos.models import AwesomeList
 from apps.repos.search_services import visible_awesome_list_item_count
 from apps.repos.services import (
@@ -51,13 +61,12 @@ def landing_awesome_lists():
 
 
 class LandingPageView(TemplateView):
+    """Front door: a search box and three short shelves that hand off to the catalog."""
+
     template_name = "pages/landing-page.html"
-    sample_size = 10
-    rankings = {
-        "stars": ("Stars gained", "stars_growth_7d"),
-        "commits": ("Commits added", "commits_growth_7d"),
-        "growth": ("Fastest growing", "stars_growth_7d_percent"),
-    }
+    shelf_size = 6
+    # Old homepage rankings live on as catalog lenses, so their links keep working.
+    ranking_views = {"stars": "trending", "commits": "active", "growth": "trending"}
     legacy_search_param_names = frozenset(
         {
             "q",
@@ -82,6 +91,7 @@ class LandingPageView(TemplateView):
             "sort",
             "sort_direction",
             "page",
+            "view",
         }
     )
 
@@ -89,55 +99,56 @@ class LandingPageView(TemplateView):
         if self.legacy_search_param_names.intersection(request.GET):
             search_url = reverse("repos:search")
             return redirect(f"{search_url}?{request.GET.urlencode()}")
+        if "category" in request.GET or "ranking" in request.GET:
+            return self.redirect_legacy_ranking(request)
         return super().dispatch(request, *args, **kwargs)
+
+    def redirect_legacy_ranking(self, request):
+        view = self.ranking_views.get(request.GET.get("ranking", "stars"), "trending")
+        category_slug = request.GET.get("category")
+        if not category_slug:
+            return redirect(f"{reverse('repos:search')}?view={view}", permanent=True)
+        category = AwesomeList.objects.filter(
+            slug=category_slug, is_active=True, is_disabled=False, is_archived=False
+        ).first()
+        if category is None:
+            raise Http404("Unknown awesome list")
+        return redirect(f"{category.get_absolute_url()}?view={view}", permanent=True)
+
+    def trending_repositories(self):
+        lens = LENSES_BY_KEY["trending"]
+        ranked = annotate_repository_recent_growth_metrics(visible_repository_queryset())
+        ids = cached_lens_repository_ids(
+            lens,
+            ranked.filter(stars_growth_7d__gt=0).order_by("-stars_growth_7d", "-stars"),
+        )[: self.shelf_size]
+        return list(order_by_id_position(ranked, ids)) if ids else []
+
+    def hidden_gems(self):
+        """A different handful on each visit, so the homepage rewards coming back."""
+        pool = random_repository_pool(visible_repository_queryset())
+        ids = random.sample(pool, min(self.shelf_size, len(pool)))
+        return list(order_by_id_position(hidden_gem_queryset(visible_repository_queryset()), ids))
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        categories = (
-            AwesomeList.objects.filter(is_active=True, is_disabled=False, is_archived=False)
-            .only("slug", "name")
-            .order_by("name", "slug")
-            .in_bulk(field_name="slug")
-        )
-        category_slug = self.request.GET.get("category")
-        category = categories.get(category_slug)
-        if category_slug and category is None:
-            raise Http404("Unknown awesome list")
-        repositories = visible_repository_queryset()
-        if category:
-            repositories = repositories.filter(awesome_items__awesome_list=category)
-
-        ranking = self.request.GET.get("ranking", "stars")
-        if ranking not in self.rankings:
-            ranking = "stars"
-        metric = self.rankings[ranking][1]
-        fields = ("owner", "name", "description", "language", "stars", "created_at")
-        ranked = annotate_repository_recent_growth_metrics(repositories).filter(
-            **{f"{metric}__gt": 0}
-        )
-        key = f"landing:weekly:v1:{category.pk if category else 'all'}:{ranking}:{self.sample_size}"
-        ranked_ids = cache.get(key)
-        if ranked_ids is None:
-            winners = list(
-                ranked.only(*fields).order_by(f"-{metric}", "-stars", "full_name")[
-                    : self.sample_size
-                ]
-            )
-            cache.set(key, [repo.pk for repo in winners], timeout=300)
-        else:
-            visible = ranked.only(*fields).in_bulk(ranked_ids)
-            winners = [visible[pk] for pk in ranked_ids if pk in visible]
-
+        fields = ("owner", "name", "full_name", "description", "language", "stars", "created_at")
+        totals = cache.get("landing:totals:v1")
+        if totals is None:
+            totals = {
+                "repositories": visible_repository_queryset().count(),
+                "lists": AwesomeList.objects.filter(is_active=True).count(),
+            }
+            cache.set("landing:totals:v1", totals, timeout=600)
         context.update(
             {
-                "categories": categories.values(),
-                "category": category,
-                "ranking": ranking,
-                "rankings": self.rankings,
-                "ranked_repositories": winners,
-                "recent_repositories": repositories.only(*fields).order_by(
-                    "-created_at", "full_name"
-                )[:5],
+                "totals": totals,
+                "lenses": LENSES,
+                "trending_repositories": self.trending_repositories(),
+                "hidden_gems": self.hidden_gems(),
+                "recent_repositories": visible_repository_queryset()
+                .only(*fields)
+                .order_by("-created_at", "full_name")[: self.shelf_size],
                 "landing_lists": landing_awesome_lists(),
                 "best_guides": cached_best_pages(),
                 "newsletter_enabled": enabled(),
