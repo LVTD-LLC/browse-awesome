@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-23
+- Rotate the starting list for daily discovery to prevent alphabetically early lists from repeatedly consuming the shared GitHub budget.
 
 - Star sparklines on repository rows now cover 90 days instead of 30. Many repositories are captured less than once a week, so a 30-day window often held a single point and showed no line.
 - Redesign the repository, list and update pages around discovery. `/repos/`, repository pages, `/lists/`, list pages, `/updates/`, repository update pages and `/liked/` share a new design system: self-hosted Geist and Geist Mono fonts, sage-tinted neutrals site-wide, and one set of buttons, pills, inputs, tabs and cards (`frontend/src/styles/catalog.css`, documented in `DESIGN.md`).
