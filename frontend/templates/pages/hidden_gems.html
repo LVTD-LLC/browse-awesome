@@ -1,0 +1,118 @@
+{% extends "base_landing.html" %}
+{% load humanize catalog_tags %}
+{% block meta %}
+    {% include "components/seo_meta.html" with title="GitHub Hidden Gems: Underrated Repos by Topic | Browse Awesome" description="Underrated GitHub repositories by topic: 3,000 stars or fewer, updated in the last six months, and included in at least two awesome lists. No sign-up." canonical_path=canonical_path %}
+{% endblock meta %}
+{% block content %}
+    <div class="pb-12 pt-1" data-hidden-gems-page>
+        <header class="ba-hero px-5 py-7 sm:px-8 sm:py-9">
+            <p class="ba-eyebrow">Picked by awesome lists, not by star count</p>
+            <h1 class="ba-h1 mt-2">GitHub hidden gems, by topic</h1>
+            <p class="ba-lede mt-3">
+                These repositories have {{ min_stars|intcomma }} to {{ max_stars|intcomma }} stars and a push in the last {{ active_days }} days, and at least two awesome lists include them. {% if total %}<span class="ba-num text-white">{{ total|intcomma }}</span> repositories qualify; below are up to {{ per_topic }} for each topic.{% endif %}
+            </p>
+            {% if topics %}
+                <nav class="mt-6" aria-label="Topics">
+                    <ul class="ba-chiprow">
+                        {% for topic in topics %}
+                            <li>
+                                <a href="#{{ topic.key }}" class="ba-pill ba-pill-lg">{{ topic.label }}</a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </nav>
+            {% endif %}
+        </header>
+        {% for topic in topics %}
+            <section class="mt-10 scroll-mt-6"
+                     id="{{ topic.key }}"
+                     aria-labelledby="{{ topic.key }}-heading">
+                <h2 id="{{ topic.key }}-heading" class="ba-h2">{{ topic.label }}</h2>
+                <p class="mt-1 text-sm ba-text-2">{{ topic.intro }}</p>
+                <ul class="mt-4 grid gap-4 lg:grid-cols-2">
+                    {% for repo in topic.repositories %}
+                        <li class="ba-card ba-card-pad min-w-0">
+                            <h3 class="break-words">
+                                <a href="{{ repo.path }}"
+                                   data-discovery-action="hidden_gems_repository"
+                                   class="ba-repo-name"><span class="ba-owner">{{ repo.owner }}/</span>{{ repo.name }}</a>
+                            </h3>
+                            <p class="mt-1 break-words text-sm ba-text-2">{{ repo.description|truncatechars:180 }}</p>
+                            <div class="ba-meta">
+                                <span><span class="ba-num">{{ repo.stars|intcomma }}</span> stars</span>
+                                {% if repo.language %}
+                                    <span><span class="ba-dot" style="--ba-dot: {{ repo.language|language_color }}"></span>{{ repo.language }}</span>
+                                {% endif %}
+                                {% if repo.first_commit_at %}<span>First commit {{ repo.first_commit_at|date:"Y" }}</span>{% endif %}
+                                <span>Last push {{ repo.pushed_at|date:"M j, Y" }}</span>
+                                <a href="{{ repo.url }}"
+                                   target="_blank"
+                                   rel="noopener"
+                                   aria-label="Open {{ repo.full_name }} on GitHub">GitHub</a>
+                            </div>
+                            <div class="ba-chiprow mt-3"
+                                 aria-label="Awesome lists that include {{ repo.full_name }}"
+                                 role="group">
+                                {% for list in repo.lists %}
+                                    <a href="{% url 'repos:list_detail' slug=list.slug %}"
+                                       data-discovery-action="hidden_gems_list"
+                                       class="ba-pill ba-pill-accent">{{ list.name }}</a>
+                                {% endfor %}
+                                {% if repo.more_lists %}<span class="ba-pill">+{{ repo.more_lists }} more</span>{% endif %}
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% empty %}
+            <p class="mt-8 ba-text-2">
+                No repositories qualify right now. <a href="{% url 'repos:search' %}" class="ba-link">Search the full catalog</a> instead.
+            </p>
+        {% endfor %}
+        <section class="mt-12 max-w-3xl" aria-labelledby="gems-method-heading">
+            <h2 id="gems-method-heading" class="ba-h2">How the picks are made</h2>
+            <p class="mt-3 leading-7 ba-text-2">
+                Browse Awesome reads the repositories linked from the <a href="{% url 'repos:list' %}" class="ba-link">awesome lists it tracks</a>. Within each topic, repositories on more lists come first, then those with more stars. Two of those lists are not counted here: one is a copy of Awesome Mac, and one has since become a different project.
+            </p>
+            <p class="mt-3 leading-7 ba-text-2">
+                A repository appears under one topic only. Anything on an AI list goes to the AI section; everything else goes where most of its topic-specific lists point. The page is rebuilt from the catalog every few hours, so picks come and go as projects gain stars or go quiet.
+            </p>
+            <h2 class="ba-h2 mt-8">What a place on this page does not tell you</h2>
+            <ul class="mt-3 list-disc space-y-2 pl-5 leading-7 ba-text-2">
+                <li>
+                    <strong>It is not a code review.</strong> Nobody here has tested or audited these projects. Read the code, license and open issues before you depend on one.
+                </li>
+                <li>
+                    <strong>Many lists can mean good promotion.</strong> Many awesome lists take suggestions from anyone, including a project’s own author. If a project started this year and is already on eight lists, its author may simply be good at getting it listed. The first-commit year on each card helps you spot this.
+                </li>
+                <li>
+                    <strong>Few stars can mean a small audience.</strong> A library for reading map files will rarely collect as many stars as a web framework, however good it is.
+                </li>
+            </ul>
+            <p class="mt-4 leading-7 ba-text-2">
+                The <a href="{% url 'blog:post_detail' slug='how-to-shortlist-github-repositories' %}" class="ba-link">repository shortlisting guide</a> walks through the checks to make next.
+            </p>
+            <h2 class="ba-h2 mt-8">Find more hidden gems</h2>
+            <ul class="mt-3 list-disc space-y-2 pl-5 leading-7 ba-text-2">
+                <li>
+                    <a href="{% url 'repos:search' %}?view=gems"
+                       rel="nofollow"
+                       data-discovery-action="hidden_gems_filter"
+                       class="ba-link">Open the Hidden gems view</a> of the full catalog and filter it by language, topic, license or list. It applies the same star and activity limits but also shows repositories that are on one list.
+                </li>
+                <li>
+                    <a href="{% url 'repos:random' %}"
+                       rel="nofollow"
+                       data-discovery-action="surprise_me"
+                       class="ba-link">Open a random hidden gem</a>.
+                </li>
+                <li>
+                    Found one you like? <a href="{% url 'similar_repositories' %}" class="ba-link">Find similar repositories</a> by pasting its GitHub URL.
+                </li>
+            </ul>
+        </section>
+    </div>
+{% endblock content %}
+{% block schema %}
+    <script type="application/ld+json">{{ schema_json|safe }}</script>
+{% endblock schema %}

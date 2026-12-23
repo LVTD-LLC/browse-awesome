@@ -72,6 +72,10 @@
                 <div class="site-gutters border-t border-gray-200 py-8 dark:border-gray-800 md:flex md:items-center md:justify-between">
                     <div class="flex flex-wrap justify-center gap-x-6 gap-y-2 md:order-2">
                         <a href="https://x.com/browseawesome" rel="me" class="touch-inline-link text-sm text-gray-600 hover:underline dark:text-gray-300">Browse Awesome on X</a>
+                        {% url 'hidden_gems' as hidden_gems_url %}
+                        <a href="{{ hidden_gems_url|default:'/hidden-gems/' }}"
+                           data-discovery-action="hidden_gems_page"
+                           class="touch-inline-link text-sm text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-gray-100">Hidden gems</a>
                         {% url 'tools' as tools_url %}
                         <a href="{{ tools_url|default:'/tools/' }}"
                            class="touch-inline-link text-sm text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-gray-100">Tools</a>
