@@ -2,6 +2,7 @@
 
 ## 2026-12-23
 
+- Star sparklines on repository rows now cover 90 days instead of 30. Many repositories are captured less than once a week, so a 30-day window often held a single point and showed no line.
 - Redesign the repository, list and update pages around discovery. `/repos/`, repository pages, `/lists/`, list pages, `/updates/`, repository update pages and `/liked/` share a new design system: self-hosted Geist and Geist Mono fonts, sage-tinted neutrals site-wide, and one set of buttons, pills, inputs, tabs and cards (`frontend/src/styles/catalog.css`, documented in `DESIGN.md`).
 - `/repos/` and list pages have lens tabs: Popular, Trending (stars gained in 7 days), Hidden gems (50 to 3,000 stars, pushed in the last 6 months, ranked by how many lists include them), New (created in the last year), Most active (commits in 7 days) and Curators' picks (most list mentions). A lens is a `view=` URL parameter that fills in filters and a sort you have not set, so it combines with search and every existing filter. Unfiltered Trending and Most active rankings are cached for 10 minutes.
 - Repository rows now show the owner's avatar, a two-line description, language, last push, list count, a 30-day star sparkline and one headline number that follows the active lens or sort. Lists, topics, tags and the remaining counts are behind "Lists, topics and stats". Repositories that qualify are labelled "Hidden gem".

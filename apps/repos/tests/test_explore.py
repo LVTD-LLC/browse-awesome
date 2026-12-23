@@ -8,6 +8,7 @@ from django.utils import timezone
 
 from apps.repos.explore import (
     HIDDEN_GEM_MAX_STARS,
+    attach_repository_sparklines,
     build_sparkline,
     html_excerpt,
     is_hidden_gem,
@@ -99,6 +100,22 @@ def test_html_excerpt_keeps_words_apart_across_block_tags():
     assert html_excerpt("<p>First.</p><h2>Second</h2><ul><li>Third &amp; last</li></ul>") == (
         "First. Second Third & last"
     )
+
+
+@pytest.mark.django_db
+def test_sparkline_uses_captures_older_than_a_month():
+    repository = make_repository("acme/slow-refresh", stars=130)
+    for days_ago, stars in ((80, 100), (45, 115), (120, 1)):
+        RepositorySnapshot.objects.create(
+            repository=repository,
+            captured_at=timezone.now() - timedelta(days=days_ago),
+            stars=stars,
+        )
+
+    [annotated] = attach_repository_sparklines([repository])
+
+    assert annotated.sparkline["delta"] == 30
+    assert annotated.sparkline_days == 90
 
 
 @pytest.mark.django_db
