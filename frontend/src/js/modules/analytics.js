@@ -73,6 +73,11 @@
     ["similar_tool_compare", "similar_tool_compare"],
     ["similar_tool_search", "similar_tool_search"],
     ["repository_similar_tool", "repository_similar_tool"],
+    ["hidden_gems_page", "hidden_gems_page"],
+    ["hidden_gems_repository", "hidden_gems_repository"],
+    ["hidden_gems_github", "hidden_gems_github"],
+    ["hidden_gems_list", "hidden_gems_list"],
+    ["hidden_gems_filter", "hidden_gems_filter"],
   ]);
   const catalogFilters = new Set([
     "mode", "list", "also_in", "language", "topic", "generated_tag", "framework", "stack",

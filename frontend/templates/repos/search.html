@@ -134,6 +134,9 @@
         {% include "repos/_stack_starting_points.html" %}
         <div class="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm">
             {% if not is_personal_starred_search %}
+                <a class="ba-link"
+                   href="{% url 'hidden_gems' %}"
+                   data-discovery-action="hidden_gems_page">Hidden gems by topic</a>
                 <a class="ba-link" href="{% url 'repos:list' %}">Browse awesome lists</a>
                 <a class="ba-link" href="{% url 'compare_repositories' %}">Compare two repositories</a>
                 <a class="ba-link" href="{% url 'similar_repositories' %}">Find similar repositories</a>

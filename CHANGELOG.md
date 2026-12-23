@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-24
+
+- Publish `/hidden-gems/`, an indexable page of lesser-known GitHub repositories grouped into topics such as self-hosted apps, terminal tools, games and maps. A repository qualifies with 50 to 3,000 stars, a push in the last 180 days and a place on at least two awesome lists. Each topic shows up to eight, ordered by number of lists and then stars, with the lists that include it, first-commit year and last push. Two tracked lists do not count: `Correia-jpv/fucking-awesome-mac` republishes Awesome Mac, and `miantiao-me/awesome-homelab` now holds dashboards for a hardware display instead of a homelab list. Page data is cached for six hours. The footer, tools page and `/repos/` link to it, and it is in the sitemap. Clicks are recorded as fixed `hidden_gems_*` discovery actions.
+
 ## 2026-12-23
 
 - Star sparklines on repository rows now cover 90 days instead of 30. Many repositories are captured less than once a week, so a 30-day window often held a single point and showed no line.

@@ -1,6 +1,6 @@
 from django.urls import path
 
-from apps.pages import newsletter, tools, views
+from apps.pages import hidden_gems, newsletter, tools, views
 
 urlpatterns = [
     path("tools/", tools.tools_index, name="tools"),
@@ -14,6 +14,7 @@ urlpatterns = [
         tools.similar_repositories,
         name="similar_repositories",
     ),
+    path("hidden-gems/", hidden_gems.hidden_gems, name="hidden_gems"),
     path("newsletter/", newsletter.subscribe, name="newsletter"),
     path("newsletter/thanks/", newsletter.thanks, name="newsletter_thanks"),
     path("", views.LandingPageView.as_view(), name="landing"),

@@ -123,6 +123,11 @@ test("task shortcuts emit fixed labels without link text, URLs or query input", 
     similar_tool_compare: "similar_tool_compare",
     similar_tool_search: "similar_tool_search",
     repository_similar_tool: "repository_similar_tool",
+    hidden_gems_page: "hidden_gems_page",
+    hidden_gems_repository: "hidden_gems_repository",
+    hidden_gems_github: "hidden_gems_github",
+    hidden_gems_list: "hidden_gems_list",
+    hidden_gems_filter: "hidden_gems_filter",
   };
   for (const [input, output] of Object.entries(actions)) {
     const link = {
