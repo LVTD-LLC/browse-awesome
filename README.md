@@ -176,5 +176,5 @@ touching. Keep changes small, tested, and aligned with the existing Django app s
 
 ## License
 
-This project is intended to remain open source. License terms should be added before
-publishing reuse guidance.
+Browse Awesome is licensed under the [MIT License](LICENSE). Third-party assets and
+projects listed in the catalog retain their own licenses.

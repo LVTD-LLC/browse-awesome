@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-23
+- Add the MIT license for Browse Awesome, matching the existing package metadata.
 - Rotate the starting list for daily discovery to prevent alphabetically early lists from repeatedly consuming the shared GitHub budget.
 
 - Rework the homepage as a front door to the catalog instead of a second ranking page. It keeps the search box, adds one-click links to every `/repos/` view (Popular, Trending, Hidden gems, New, Most active, Curators' picks, Surprise me) and shows three short shelves: Trending this week, Hidden gems (a different handful on each visit) and Recently indexed. The category picker and ranking tabs are gone; old `/?category=…` and `/?ranking=…` links permanently redirect to the matching list or `/repos/` view. The list, similar-repository tool, guide and newsletter sections stay.
