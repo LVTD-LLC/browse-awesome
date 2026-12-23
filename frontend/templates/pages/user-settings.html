@@ -234,14 +234,30 @@
                         <div>
                             <h2 id="mcp-settings-heading" class="ba-h2">MCP for AI agents</h2>
                             <p class="mt-1 max-w-2xl text-sm ba-muted">
-                                Browse Awesome exposes a read-only MCP server for repository and awesome-list search. Copy this prompt into an AI agent to have it configure the connection.
+                                Browse Awesome exposes a read-only MCP server for repository and awesome-list search. Clients connect with OAuth: they open this site in your browser and you choose Allow. There is nothing to copy or paste.
                             </p>
                         </div>
                         <span class="ba-pill ba-pill-accent">Available</span>
                     </div>
-                    <div class="p-5 pt-0">
+                    <dl class="ba-deflist">
+                        <div>
+                            <dt>Endpoint</dt>
+                            <dd class="break-all font-mono text-xs" id="mcp-endpoint-url">{{ mcp_endpoint_url }}</dd>
+                        </div>
+                        <div>
+                            <dt>Transport</dt>
+                            <dd>Streamable HTTP</dd>
+                        </div>
+                        <div>
+                            <dt>Sign-in</dt>
+                            <dd>OAuth with your Browse Awesome account</dd>
+                        </div>
+                    </dl>
+                    <div class="border-t p-5" style="border-color: var(--ba-line)">
+                        <h3 class="ba-h3">Set it up with a prompt</h3>
+                        <p class="mt-1 text-sm ba-muted">Copy this prompt into an AI agent to have it configure the connection.</p>
                         <pre id="mcp-agent-setup-prompt"
-                             class="max-h-48 overflow-auto rounded-xl border bg-[var(--ba-surface-2)] p-4 font-mono text-xs leading-6 text-[var(--ba-text-2)]"
+                             class="mt-3 max-h-48 overflow-auto whitespace-pre-wrap rounded-xl border bg-[var(--ba-surface-2)] p-4 font-mono text-xs leading-6 text-[var(--ba-text-2)]"
                              style="border-color: var(--ba-line)">{{ mcp_agent_setup_prompt }}</pre>
                         <button type="button"
                                 class="ba-btn ba-btn-primary mt-4"
@@ -249,6 +265,25 @@
                                 data-copy-source="#mcp-agent-setup-prompt">
                             <span data-copy-label>Copy setup prompt</span>
                         </button>
+                    </div>
+                    <div class="border-t" style="border-color: var(--ba-line)">
+                        <h3 class="ba-h3 px-5 pt-5">Connected clients</h3>
+                        <ul class="ba-rowlist mt-3" data-mcp-connections>
+                            {% for connection in mcp_connections %}
+                                <li>
+                                    <div class="min-w-0">
+                                        <p class="break-words text-sm font-semibold text-[var(--ba-text)]">{{ connection.client_name|default:"MCP client" }}</p>
+                                        <p class="text-xs ba-muted">Connected {{ connection.connected_at|date:"M d, Y" }}</p>
+                                    </div>
+                                    <form method="post" action="{% url 'disconnect_mcp_client' client_id=connection.pk %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="ba-btn ba-btn-secondary ba-btn-sm">Disconnect</button>
+                                    </form>
+                                </li>
+                            {% empty %}
+                                <li><p class="text-sm ba-muted">No MCP clients are connected to your account yet.</p></li>
+                            {% endfor %}
+                        </ul>
                     </div>
                 </section>
 

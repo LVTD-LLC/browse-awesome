@@ -6,6 +6,11 @@ urlpatterns = [
     # App pages
     path("home", views.HomeView.as_view(), name="home"),
     path("settings", views.UserSettingsView.as_view(), name="settings"),
+    path(
+        "settings/mcp/<int:client_id>/disconnect/",
+        views.disconnect_mcp_client,
+        name="disconnect_mcp_client",
+    ),
     path("admin-panel", views.AdminPanelView.as_view(), name="admin_panel"),
     # Utils
     path(
