@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-24
+- Use only the application credential for catalog sync. Replace the 250/day discovery cap with per-list continuations, shared GitHub rate-limit pauses and exponential retry delays for failed repositories.
 
 - Publish `/hidden-gems/`, an indexable page of lesser-known GitHub repositories grouped into topics such as self-hosted apps, terminal tools, games and maps. A repository qualifies with 50 to 3,000 stars, a push in the last 180 days and a place on at least two awesome lists. Each topic shows up to eight, ordered by number of lists and then stars, with the lists that include it, first-commit year and last push. Two tracked lists do not count: `Correia-jpv/fucking-awesome-mac` republishes Awesome Mac, and `miantiao-me/awesome-homelab` now holds dashboards for a hardware display instead of a homelab list. Page data is cached for six hours. The homepage's Hidden gems shelf, the footer, the tools page and `/repos/` link to it, and it is in the sitemap. Clicks on its repository, list and filter links are recorded as fixed `hidden_gems_*` discovery actions.
 - Record clicks on the links added in the December 23 redesign: view tabs, language and topic shortcuts, homepage shelves, Surprise me and tool cards. Their action names were missing from the analytics allowlist, so those clicks were not sent. Only the fixed names are recorded.

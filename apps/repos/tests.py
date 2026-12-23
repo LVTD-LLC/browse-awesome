@@ -2423,11 +2423,10 @@ def test_upsert_repository_from_github_preserves_ai_signals_when_tree_is_truncat
 
 
 @pytest.mark.django_db
-def test_enqueue_awesome_list_missing_repo_syncs_task_queues_daily_budget(
+def test_enqueue_awesome_list_missing_repo_syncs_task_queues_active_lists(
     monkeypatch,
     settings,
 ):
-    settings.GITHUB_DAILY_DISCOVERY_REPOSITORY_LIMIT = 1
     active = AwesomeList.objects.create(
         name="Awesome Django",
         slug="awesome-django",
@@ -2454,7 +2453,6 @@ def test_enqueue_awesome_list_missing_repo_syncs_task_queues_daily_budget(
     assert result == {
         "queued": 1,
         "task_ids": ["task-1"],
-        "daily_limit": 1,
     }
     assert queued == [
         (
@@ -2462,7 +2460,6 @@ def test_enqueue_awesome_list_missing_repo_syncs_task_queues_daily_budget(
             (active.id,),
             {
                 "limit": 5,
-                "daily_limit": 1,
                 "group": "Daily awesome-list missing repo discovery",
             },
         )
@@ -2497,206 +2494,22 @@ def test_enqueue_missing_repositories_for_awesome_list_task_queues_missing_repos
         "apps.repos.tasks.AwesomeList.discover_missing_repositories_from_source",
         fake_discover,
     )
+    from apps.repos import tasks
+
+    monkeypatch.setattr(tasks, "async_task", fake_async_task)
+    imported = []
     monkeypatch.setattr(
-        "apps.repos.tasks._try_reserve_daily_missing_repository_slot",
-        lambda daily_limit: True,
+        tasks, "add_missing_repository_to_awesome_list_task", lambda pk, name: imported.append(name)
     )
-    monkeypatch.setattr("apps.repos.tasks.async_task", fake_async_task)
-
-    from apps.repos.tasks import enqueue_missing_repositories_for_awesome_list_task
-
-    result = enqueue_missing_repositories_for_awesome_list_task(awesome_list.id, limit=10)
-
-    assert result["queued"] == 2
-    assert result["task_ids"] == ["task-1", "task-2"]
-    assert result["daily_limit"] == 250
-    assert result["budget_exhausted"] is False
-    assert queued == [
-        (
-            "apps.repos.tasks.add_missing_repository_to_awesome_list_task",
-            (awesome_list.id, "django/django"),
-            {"group": "Add missing awesome-list repos"},
-        ),
-        (
-            "apps.repos.tasks.add_missing_repository_to_awesome_list_task",
-            (awesome_list.id, "encode/httpx"),
-            {"group": "Add missing awesome-list repos"},
-        ),
-    ]
-
-
-@pytest.mark.django_db
-def test_enqueue_missing_repositories_for_awesome_list_task_assigns_sync_tokens(monkeypatch):
-    awesome_list = AwesomeList.objects.create(
-        name="Awesome Python",
-        slug="awesome-python",
-        source_url="https://github.com/vinta/awesome-python",
-    )
-    queued = []
-
-    monkeypatch.setattr(
-        "apps.repos.tasks.AwesomeList.discover_missing_repositories_from_source",
-        lambda awesome_list, limit=None: {
-            "awesome_list": awesome_list.slug,
-            "discovered": 2,
-            "missing": ["django/django", "encode/httpx"],
-            "missing_count": 2,
-            "linked_existing": 0,
-            "skipped_existing": 0,
-        },
-    )
-    monkeypatch.setattr(
-        "apps.repos.tasks._try_reserve_daily_missing_repository_slot",
-        lambda daily_limit: True,
-    )
-    monkeypatch.setattr(
-        "apps.repos.tasks.github_repository_sync_token_pool",
-        lambda: ["primary-token", "user-token"],
-    )
-
-    def fake_async_task(func_path, *args, **kwargs):
-        queued.append((func_path, args, kwargs))
-        return f"task-{len(queued)}"
-
-    monkeypatch.setattr("apps.repos.tasks.async_task", fake_async_task)
-
-    from apps.repos.tasks import enqueue_missing_repositories_for_awesome_list_task
-
-    result = enqueue_missing_repositories_for_awesome_list_task(awesome_list.id)
-
-    assert result["queued"] == 2
-    assert queued == [
-        (
-            "apps.repos.tasks.add_missing_repository_to_awesome_list_task",
-            (awesome_list.id, "django/django"),
-            {
-                "github_token_index": 0,
-                "group": "Add missing awesome-list repos",
-            },
-        ),
-        (
-            "apps.repos.tasks.add_missing_repository_to_awesome_list_task",
-            (awesome_list.id, "encode/httpx"),
-            {
-                "github_token_index": 1,
-                "group": "Add missing awesome-list repos",
-            },
-        ),
-    ]
-
-
-@pytest.mark.django_db
-def test_enqueue_missing_repositories_for_awesome_list_task_truncates_logged_ids(
-    monkeypatch,
-):
-    awesome_list = AwesomeList.objects.create(
-        name="Awesome Python",
-        slug="awesome-python",
-        source_url="https://github.com/vinta/awesome-python",
-    )
-    missing = [f"owner/repo-{index}" for index in range(30)]
-    log_events = []
-
-    def fake_discover(awesome_list, limit=None):
-        return {
-            "awesome_list": awesome_list.slug,
-            "discovered": len(missing),
-            "missing": missing,
-            "missing_count": len(missing),
-            "linked_existing": 0,
-            "skipped_existing": 0,
-        }
-
-    def fake_async_task(func_path, *args, **kwargs):
-        return f"task-{args[1]}"
-
-    class FakeLogger:
-        def info(self, event, **kwargs):
-            log_events.append((event, kwargs))
-
-        def error(self, event, **kwargs):
-            log_events.append((event, kwargs))
-
-    monkeypatch.setattr(
-        "apps.repos.tasks.AwesomeList.discover_missing_repositories_from_source",
-        fake_discover,
-    )
-    monkeypatch.setattr(
-        "apps.repos.tasks._try_reserve_daily_missing_repository_slot",
-        lambda daily_limit: True,
-    )
-    monkeypatch.setattr("apps.repos.tasks.async_task", fake_async_task)
-    monkeypatch.setattr("apps.repos.tasks.logger", FakeLogger())
-
-    from apps.repos.tasks import enqueue_missing_repositories_for_awesome_list_task
-
-    result = enqueue_missing_repositories_for_awesome_list_task(awesome_list.id)
-    finished_event = [
-        kwargs
-        for event, kwargs in log_events
-        if event == "awesome_list_missing_repo_discovery_task_finished"
-    ][0]
-
-    assert result["queued"] == 30
-    assert len(result["task_ids"]) == 30
-    assert len(result["missing"]) == 30
-    assert finished_event["result"]["queued"] == 30
-    assert len(finished_event["result"]["task_ids"]) == 25
-    assert len(finished_event["result"]["missing"]) == 25
-
-
-@pytest.mark.django_db
-def test_enqueue_missing_repositories_for_awesome_list_task_stops_at_daily_budget(
-    monkeypatch,
-):
-    awesome_list = AwesomeList.objects.create(
-        name="Awesome Python",
-        slug="awesome-python-budget",
-        source_url="https://github.com/vinta/awesome-python",
-    )
-    queued = []
-    budget_results = iter([True, False])
-
-    monkeypatch.setattr(
-        "apps.repos.tasks.AwesomeList.discover_missing_repositories_from_source",
-        lambda awesome_list, limit=None: {
-            "awesome_list": awesome_list.slug,
-            "discovered": 2,
-            "missing": ["django/django", "encode/httpx"],
-            "missing_count": 2,
-            "linked_existing": 0,
-            "skipped_existing": 0,
-        },
-    )
-    monkeypatch.setattr(
-        "apps.repos.tasks._try_reserve_daily_missing_repository_slot",
-        lambda daily_limit: next(budget_results),
-    )
-
-    def fake_async_task(func_path, *args, **kwargs):
-        queued.append((func_path, args, kwargs))
-        return f"task-{len(queued)}"
-
-    monkeypatch.setattr("apps.repos.tasks.async_task", fake_async_task)
-
-    from apps.repos.tasks import enqueue_missing_repositories_for_awesome_list_task
-
-    result = enqueue_missing_repositories_for_awesome_list_task(
-        awesome_list.id,
-        daily_limit=1,
-    )
-
-    assert result["queued"] == 1
-    assert result["task_ids"] == ["task-1"]
-    assert result["daily_limit"] == 1
-    assert result["budget_exhausted"] is True
-    assert queued == [
-        (
-            "apps.repos.tasks.add_missing_repository_to_awesome_list_task",
-            (awesome_list.id, "django/django"),
-            {"group": "Add missing awesome-list repos"},
-        )
-    ]
+    result = tasks.enqueue_missing_repositories_for_awesome_list_task(awesome_list.id, limit=10)
+    assert result["queued"] == len(queued) == 1
+    assert result["missing_count"] == 2
+    assert "missing" not in result
+    for func, args, kwargs in queued:
+        assert func == tasks.DISCOVERY_STEP
+        assert not kwargs
+        tasks.run_discovery_step(*args)
+    assert imported == ["django/django", "encode/httpx"]
 
 
 @pytest.mark.django_db
@@ -2791,13 +2604,13 @@ def test_fetch_json_uses_github_token(monkeypatch):
 
 
 @pytest.mark.django_db
-def test_github_repository_sync_token_pool_keeps_configured_token_first(
+def test_catalog_sync_never_borrows_star_import_tokens(
     monkeypatch,
     settings,
     profile,
     django_user_model,
 ):
-    settings.GITHUB_REPOSITORY_SYNC_USE_USER_TOKENS = True
+    monkeypatch.setenv("GITHUB_REPOSITORY_SYNC_USE_USER_TOKENS", "True")
     monkeypatch.setenv("GITHUB_TOKEN", "primary-token")
     profile.github_starred_repos_import_enabled = True
     profile.save(update_fields=["github_starred_repos_import_enabled", "updated_at"])
@@ -2831,29 +2644,12 @@ def test_github_repository_sync_token_pool_keeps_configured_token_first(
         expires_at=timezone.now() - timedelta(minutes=5),
     )
 
-    assert github_repository_sync_token_pool() == [
-        "primary-token",
-        "user-token-a",
-        "user-token-b",
-    ]
-    assert github_repository_sync_token_for_index(0) == "primary-token"
-    assert github_repository_sync_token_for_index(1) == "user-token-a"
-    assert github_repository_sync_token_for_index(2) == "user-token-b"
-    assert github_repository_sync_token_for_index(3) == "primary-token"
-
-
-@pytest.mark.django_db
-def test_github_repository_sync_token_pool_can_disable_user_tokens(
-    monkeypatch,
-    settings,
-    profile,
-):
-    settings.GITHUB_REPOSITORY_SYNC_USE_USER_TOKENS = False
-    monkeypatch.setenv("GITHUB_TOKEN", "primary-token")
-    attach_github_token(profile, token="user-token-a", uid="github-a")
-
     assert github_repository_sync_token_pool() == ["primary-token"]
     assert github_repository_sync_token_for_index(1) == "primary-token"
+    for variable in ("GITHUB_TOKEN", "GH_TOKEN", "GITHUB_API_TOKEN"):
+        monkeypatch.delenv(variable, raising=False)
+    assert github_repository_sync_token_pool() == []
+    assert github_repository_sync_token_for_index(3) is None
 
 
 def test_github_rate_limit_status_formats_core_limit(monkeypatch):

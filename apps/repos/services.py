@@ -7,6 +7,7 @@ import os
 import re
 import time
 from collections.abc import Collection, Mapping
+from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from typing import Literal
 from urllib.error import HTTPError, URLError
@@ -15,6 +16,7 @@ from urllib.request import Request, urlopen
 
 from allauth.socialaccount.models import SocialToken
 from django.conf import settings
+from django.core.cache import cache
 from django.core.exceptions import ObjectDoesNotExist
 from django.db import connection, models, transaction
 from django.db.models import Count
@@ -209,45 +211,10 @@ def github_token() -> str:
     )
 
 
-def github_user_tokens_for_repository_sync() -> list[str]:
-    if not getattr(settings, "GITHUB_REPOSITORY_SYNC_USE_USER_TOKENS", True):
-        return []
-
-    now = timezone.now()
-    tokens = []
-    seen = set()
-    queryset = (
-        SocialToken.objects.filter(
-            account__provider="github",
-            account__user__profile__github_starred_repos_import_enabled=True,
-        )
-        .exclude(token="")
-        .filter(models.Q(expires_at__isnull=True) | models.Q(expires_at__gt=now))
-        .order_by("id")
-        .values_list("token", flat=True)
-    )
-    for token in queryset:
-        if token in seen:
-            continue
-        seen.add(token)
-        tokens.append(token)
-    return tokens
-
-
 def github_repository_sync_token_pool() -> list[str]:
-    tokens = []
-    seen = set()
-    primary_token = github_token()
-    if primary_token:
-        tokens.append(primary_token)
-        seen.add(primary_token)
-
-    for token in github_user_tokens_for_repository_sync():
-        if token in seen:
-            continue
-        tokens.append(token)
-        seen.add(token)
-    return tokens
+    # Only the application credential may fund public catalog requests.
+    token = github_token()
+    return [token] if token else []
 
 
 def github_repository_sync_token_from_pool(
@@ -360,77 +327,73 @@ def _github_error_message(url: str, exc: HTTPError) -> str:
     return " | ".join(parts)
 
 
-def fetch_json(
-    url: str,
-    *,
-    token: str | None = None,
-    accept: str = GITHUB_DEFAULT_ACCEPT,
-):
+CATALOG_PAUSE = "github:catalog:resume"
+
+
+def catalog_pause_until() -> int:
+    return cache.get(CATALOG_PAUSE, 0)
+
+
+def observe_catalog_headers(headers, *, limited=False):
+    headers = headers or {}
+    now = int(time.time())
+    if not limited and headers.get("X-RateLimit-Remaining") != "0":
+        return
+    until = now + 60
+    if headers.get("X-RateLimit-Remaining") == "0":
+        reset = headers.get("X-RateLimit-Reset", "")
+        if str(reset).isdigit():
+            until = max(until, int(reset) + 1)
+    retry = headers.get("Retry-After", "")
+    if str(retry).isdigit():
+        until = max(until, now + int(retry) + 1)
+    until = max(until, catalog_pause_until())
+    cache.set(CATALOG_PAUSE, until, timeout=until - now)
+
+
+@contextmanager
+def _github_response(url, *, token=None, accept=GITHUB_DEFAULT_ACCEPT):
+    catalog = token is None or token == github_token()
+    if catalog and catalog_pause_until() > time.time():
+        raise GitHubAPIError("GitHub rate limit pause", status_code=429)
     request = Request(url, headers=github_headers(token=token, accept=accept))
     try:
         with urlopen(request, timeout=30) as response:
-            _capture_github_rate_limit_headers(getattr(response, "headers", None))
-            return json.loads(response.read().decode("utf-8"))
+            if catalog:
+                headers = getattr(response, "headers", None)
+                _capture_github_rate_limit_headers(headers)
+                observe_catalog_headers(headers)
+            yield response
     except HTTPError as exc:
-        _capture_github_rate_limit_headers(exc.headers)
-        raise GitHubAPIError(
+        headers = exc.headers or {}
+        error = GitHubAPIError(
             _github_error_message(url, exc),
             status_code=exc.code,
-            retry_after=exc.headers.get("Retry-After") if exc.headers else None,
-            rate_limit_remaining=(
-                exc.headers.get("X-RateLimit-Remaining") if exc.headers else None
-            ),
-            rate_limit_reset=exc.headers.get("X-RateLimit-Reset") if exc.headers else None,
-        ) from exc
+            retry_after=headers.get("Retry-After"),
+            rate_limit_remaining=headers.get("X-RateLimit-Remaining"),
+            rate_limit_reset=headers.get("X-RateLimit-Reset"),
+        )
+        if catalog:
+            _capture_github_rate_limit_headers(headers)
+            observe_catalog_headers(headers, limited=is_github_rate_limit_error(error))
+        raise error from exc
+
+
+def fetch_json(url: str, *, token: str | None = None, accept: str = GITHUB_DEFAULT_ACCEPT):
+    with _github_response(url, token=token, accept=accept) as response:
+        return json.loads(response.read().decode("utf-8"))
 
 
 def fetch_json_page(
-    url: str,
-    *,
-    token: str | None = None,
-    accept: str = GITHUB_DEFAULT_ACCEPT,
+    url: str, *, token: str | None = None, accept: str = GITHUB_DEFAULT_ACCEPT
 ) -> tuple[object, str]:
-    request = Request(url, headers=github_headers(token=token, accept=accept))
-    try:
-        with urlopen(request, timeout=30) as response:
-            _capture_github_rate_limit_headers(getattr(response, "headers", None))
-            data = json.loads(response.read().decode("utf-8"))
-            return data, response.headers.get("Link", "")
-    except HTTPError as exc:
-        _capture_github_rate_limit_headers(exc.headers)
-        raise GitHubAPIError(
-            _github_error_message(url, exc),
-            status_code=exc.code,
-            retry_after=exc.headers.get("Retry-After") if exc.headers else None,
-            rate_limit_remaining=(
-                exc.headers.get("X-RateLimit-Remaining") if exc.headers else None
-            ),
-            rate_limit_reset=exc.headers.get("X-RateLimit-Reset") if exc.headers else None,
-        ) from exc
+    with _github_response(url, token=token, accept=accept) as response:
+        return json.loads(response.read().decode("utf-8")), response.headers.get("Link", "")
 
 
-def fetch_text(
-    url: str,
-    *,
-    token: str | None = None,
-    accept: str = GITHUB_DEFAULT_ACCEPT,
-) -> str:
-    request = Request(url, headers=github_headers(token=token, accept=accept))
-    try:
-        with urlopen(request, timeout=30) as response:
-            _capture_github_rate_limit_headers(getattr(response, "headers", None))
-            return response.read().decode("utf-8", errors="replace")
-    except HTTPError as exc:
-        _capture_github_rate_limit_headers(exc.headers)
-        raise GitHubAPIError(
-            _github_error_message(url, exc),
-            status_code=exc.code,
-            retry_after=exc.headers.get("Retry-After") if exc.headers else None,
-            rate_limit_remaining=(
-                exc.headers.get("X-RateLimit-Remaining") if exc.headers else None
-            ),
-            rate_limit_reset=exc.headers.get("X-RateLimit-Reset") if exc.headers else None,
-        ) from exc
+def fetch_text(url: str, *, token: str | None = None, accept: str = GITHUB_DEFAULT_ACCEPT) -> str:
+    with _github_response(url, token=token, accept=accept) as response:
+        return response.read().decode("utf-8", errors="replace")
 
 
 def is_github_rate_limit_error(exc: Exception) -> bool:
@@ -479,17 +442,12 @@ def _fetch_github_commits_page(
     if page is not None:
         query_params["page"] = page
     url = f"https://api.github.com/repos/{full_name}/commits?{urlencode(query_params)}"
-    request = Request(url, headers=github_headers(token=token))
     try:
-        with urlopen(request, timeout=30) as response:
-            _capture_github_rate_limit_headers(getattr(response, "headers", None))
-            commits = json.loads(response.read().decode("utf-8"))
-            link_header = response.headers.get("Link", "")
-    except HTTPError as exc:
-        _capture_github_rate_limit_headers(exc.headers)
-        if exc.code == 409:
+        commits, link_header = fetch_json_page(url, token=token)
+    except GitHubAPIError as exc:
+        if exc.status_code == 409:
             return [], ""
-        raise RuntimeError(_github_error_message(url, exc)) from exc
+        raise
 
     return (commits if isinstance(commits, list) else []), link_header
 

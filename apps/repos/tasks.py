@@ -1,12 +1,13 @@
-from datetime import datetime
+from datetime import UTC, datetime
 from math import ceil
+from uuid import uuid4
 
 from allauth.socialaccount.models import SocialToken
 from django.conf import settings
 from django.core.cache import cache
 from django.db.models import Q
 from django.utils import timezone
-from django_q.tasks import async_task
+from django_q.tasks import async_task, schedule
 
 from apps.core.models import Profile
 from apps.repos.models import AwesomeList, Repository
@@ -22,6 +23,7 @@ from apps.repos.newsletters import (
 from apps.repos.services import (
     GitHubTokenUnavailable,
     add_repository_to_awesome_list,
+    catalog_pause_until,
     github_rate_limit_remaining,
     github_rate_limit_status,
     github_repository_sync_token_for_index,
@@ -43,30 +45,6 @@ def daily_repository_refresh_limit(total_repositories: int) -> int:
     configured_cap = max(1, settings.GITHUB_DAILY_REPOSITORY_REFRESH_LIMIT)
     cycle_limit = max(1, ceil(total_repositories / target_days))
     return min(configured_cap, cycle_limit)
-
-
-def _daily_missing_repository_limit(limit: int | None) -> int:
-    if limit is not None:
-        return max(0, limit)
-    return max(0, settings.GITHUB_DAILY_DISCOVERY_REPOSITORY_LIMIT)
-
-
-def _daily_missing_repository_budget_key() -> str:
-    return f"github-missing-repo-budget:{timezone.now():%Y%m%d}"
-
-
-def _try_reserve_daily_missing_repository_slot(daily_limit: int) -> bool:
-    if daily_limit <= 0:
-        return False
-
-    key = _daily_missing_repository_budget_key()
-    cache.add(key, 0, timeout=60 * 60 * 36)
-    try:
-        used = cache.incr(key)
-    except ValueError:
-        cache.add(key, 0, timeout=60 * 60 * 36)
-        used = cache.incr(key)
-    return used <= daily_limit
 
 
 def _available_repository_refresh_limit(
@@ -148,7 +126,7 @@ def enqueue_awesome_list_missing_repo_syncs_task(limit_per_list: int | None = No
 
 
 def _daily_list_order(items, day: int):
-    # All lists share one daily budget. Give each a turn ahead of large backlogs.
+    # All lists share the GitHub quota. Give each a turn ahead of large backlogs.
     if not items:
         return []
     start = day % len(items)
@@ -160,7 +138,6 @@ def enqueue_missing_repositories_from_awesome_lists_task(
     daily_limit: int | None = None,
 ):
     task_ids = []
-    resolved_daily_limit = _daily_missing_repository_limit(daily_limit)
     list_ids = list(
         AwesomeList.objects.filter(is_active=True).order_by("id").values_list("id", flat=True)
     )
@@ -170,7 +147,6 @@ def enqueue_missing_repositories_from_awesome_lists_task(
                 "apps.repos.tasks.enqueue_missing_repositories_for_awesome_list_task",
                 list_id,
                 limit=limit_per_list,
-                daily_limit=resolved_daily_limit,
                 group="Daily awesome-list missing repo discovery",
             )
         )
@@ -179,76 +155,88 @@ def enqueue_missing_repositories_from_awesome_lists_task(
         "awesome_list_missing_repo_syncs_queued",
         queued_count=len(task_ids),
         limit_per_list=limit_per_list,
-        daily_limit=resolved_daily_limit,
     )
     return {
         "queued": len(task_ids),
         "task_ids": task_ids,
-        "daily_limit": resolved_daily_limit,
     }
+
+
+def discovery_delay(failures: int) -> int:
+    return 86400 * min(30, 2 ** min(5, failures - 1))
+
+
+def _defer_discovery(func, *args):
+    resume = catalog_pause_until()
+    if resume <= timezone.now().timestamp():
+        return False
+    schedule(func, *args, next_run=datetime.fromtimestamp(resume, UTC))
+    return True
 
 
 def enqueue_missing_repositories_for_awesome_list_task(
     awesome_list_id: int, limit: int | None = None, daily_limit: int | None = None
 ):
+    # daily_limit is accepted only for tasks queued before the rollout.
+    func = "apps.repos.tasks.enqueue_missing_repositories_for_awesome_list_task"
+    if _defer_discovery(func, awesome_list_id, limit):
+        return {"stopped_for_rate_limit": True}
     awesome_list = AwesomeList.objects.get(id=awesome_list_id)
-    resolved_daily_limit = _daily_missing_repository_limit(daily_limit)
     try:
-        logger.info(
-            "awesome_list_missing_repo_discovery_task_started",
-            awesome_list_id=awesome_list_id,
-            awesome_list_slug=awesome_list.slug,
-            limit=limit,
-            daily_limit=resolved_daily_limit,
-        )
         result = awesome_list.discover_missing_repositories_from_source(limit=limit)
-        task_ids = []
-        budget_exhausted = False
-        sync_token_pool = github_repository_sync_token_pool()
-        has_sync_tokens = bool(sync_token_pool)
-        for repo_full_name in result["missing"]:
-            if not _try_reserve_daily_missing_repository_slot(resolved_daily_limit):
-                budget_exhausted = True
-                break
-            task_kwargs = {"group": "Add missing awesome-list repos"}
-            if has_sync_tokens:
-                task_kwargs["github_token_index"] = len(task_ids)
-            task_ids.append(
-                async_task(
-                    "apps.repos.tasks.add_missing_repository_to_awesome_list_task",
-                    awesome_list.id,
-                    repo_full_name,
-                    **task_kwargs,
-                )
-            )
-
-        result["queued"] = len(task_ids)
-        result["task_ids"] = task_ids
-        result["daily_limit"] = resolved_daily_limit
-        result["budget_exhausted"] = budget_exhausted
-        logged_result = {
-            **result,
-            "missing": result["missing"][:25],
-            "task_ids": task_ids[:25],
-        }
-        logger.info(
-            "awesome_list_missing_repo_discovery_task_finished",
-            awesome_list_id=awesome_list_id,
-            awesome_list_slug=awesome_list.slug,
-            result=logged_result,
-        )
-        return result
     except Exception as exc:
+        if _defer_discovery(func, awesome_list_id, limit):
+            return {"stopped_for_rate_limit": True}
+        if is_github_rate_limit_error(exc):
+            raise
         awesome_list.last_error = str(exc)
         awesome_list.save(update_fields=["last_error", "updated_at"])
-        logger.error(
-            "awesome_list_missing_repo_discovery_task_failed",
-            awesome_list_id=awesome_list_id,
-            awesome_list_slug=awesome_list.slug,
-            error=str(exc),
-            exc_info=True,
-        )
         raise
+
+    # A fresh scan supersedes old continuations. Only one task per list is
+    # runnable at a time; don't put the entire backlog into the shared broker.
+    generation = uuid4().hex
+    cache.set(f"discovery:list:{awesome_list_id}", (generation, result["missing"]), 86400)
+    task_ids = []
+    if result["missing"]:
+        task_ids.append(async_task(DISCOVERY_STEP, awesome_list_id, generation, 0))
+    summary = {k: v for k, v in result.items() if k != "missing"}
+    summary.update(queued=len(task_ids), task_ids=task_ids)
+    logger.info("awesome_list_missing_repo_discovery_task_finished", result=summary)
+    return summary
+
+
+DISCOVERY_STEP = "apps.repos.tasks.run_discovery_step"
+
+
+def run_discovery_step(list_id, generation, index):
+    current = cache.get(f"discovery:list:{list_id}")
+    if not current or current[0] != generation:
+        return
+    names = current[1]
+    while index < len(names):
+        name = names[index]
+        key = f"discovery:failure:{name.lower()}"
+        failures, retry_at = cache.get(key, (0, 0))
+        if retry_at > timezone.now().timestamp():
+            index += 1
+            continue
+        if _defer_discovery(DISCOVERY_STEP, list_id, generation, index):
+            return
+        try:
+            add_missing_repository_to_awesome_list_task(list_id, name)
+        except Exception as exc:
+            if _defer_discovery(DISCOVERY_STEP, list_id, generation, index):
+                return
+            if is_github_rate_limit_error(exc):
+                raise
+            delay = discovery_delay(failures + 1)
+            cache.set(key, (failures + 1, timezone.now().timestamp() + delay), 60 * 86400)
+        else:
+            cache.delete(key)
+        if index + 1 < len(names):
+            async_task(DISCOVERY_STEP, list_id, generation, index + 1)
+        return
 
 
 def add_missing_repository_to_awesome_list_task(
@@ -282,6 +270,8 @@ def add_missing_repository_to_awesome_list_task(
         )
         return result
     except Exception as exc:
+        if is_github_rate_limit_error(exc):
+            raise
         awesome_list.last_error = str(exc)
         awesome_list.save(update_fields=["last_error", "updated_at"])
         logger.error(
