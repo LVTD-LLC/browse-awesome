@@ -18,7 +18,7 @@ from django.conf import settings
 from django.core.exceptions import ObjectDoesNotExist
 from django.db import connection, models, transaction
 from django.db.models import Count
-from django.db.models.functions import Coalesce
+from django.db.models.functions import Coalesce, Ln
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from pgvector.django import CosineDistance
@@ -2510,10 +2510,21 @@ def _apply_repository_taxonomy_filters(qs, params, *, allow_list_filter: bool):
     return qs
 
 
-def _apply_repository_state_filters(qs, params):
+def _apply_repository_size_filters(qs, params):
     min_stars = _positive_int_param(params, "min_stars")
     if min_stars is not None:
         qs = qs.filter(stars__gte=min_stars)
+    max_stars = _positive_int_param(params, "max_stars")
+    if max_stars is not None:
+        qs = qs.filter(stars__lte=max_stars)
+    created_days = _positive_int_param(params, "created_days")
+    if created_days and created_days <= MAX_UPDATED_DAYS_FILTER:
+        qs = qs.filter(github_created_at__gte=timezone.now() - timedelta(days=created_days))
+    return qs
+
+
+def _apply_repository_state_filters(qs, params):
+    qs = _apply_repository_size_filters(qs, params)
     archived = {"yes": True, "no": False}.get(params.get("archived"))
     if archived is not None:
         qs = qs.filter(is_archived=archived)
@@ -2589,6 +2600,7 @@ def _order_repositories(
         "liability": ("stars_growth_percent", "desc"),
         "awesome": ("awesome_count", "desc"),
         "least_awesome": ("awesome_count", "asc"),
+        "gems": ("gem_score", "desc"),
         "name": ("full_name", "asc"),
     }
     if extra_sort_map:
@@ -2836,6 +2848,14 @@ def repository_search_queryset(
 
     if semantic_search:
         return qs.order_by("vector_distance", "-stars", "full_name")
+    if (params.get("sort") or "").strip() == "gems":
+        # Curator consensus first, then the size of the audience that already found it.
+        qs = qs.annotate(
+            gem_score=models.ExpressionWrapper(
+                models.F("awesome_count") * models.Value(3.0) + Ln(models.F("stars") + 1.0),
+                output_field=models.FloatField(),
+            )
+        )
     if (params.get("sort") or "").strip() in {
         "commits_growth_7d",
         "stars_growth_7d",

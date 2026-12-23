@@ -1,3 +1,4 @@
+import random
 from urllib.parse import quote, urlencode
 
 from django.conf import settings
@@ -35,6 +36,25 @@ from apps.repos.discovery import (
     repository_stack_starting_points,
 )
 from apps.repos.editorial import get_list_intro
+from apps.repos.explore import (
+    LENSES,
+    attach_issue_excerpts,
+    attach_list_previews,
+    attach_repository_sparklines,
+    cached_lens_repository_ids,
+    catalog_facets,
+    hidden_gem_queryset,
+    language_mix,
+    lens_headline,
+    lens_is_unrefined,
+    lens_params,
+    more_from_owner,
+    order_by_id_position,
+    random_repository_pool,
+    render_readme_preview,
+    repository_language_counts,
+    resolve_lens,
+)
 from apps.repos.forms import AwesomeListRequestForm, NewsletterSubscriptionForm
 from apps.repos.models import (
     AwesomeList,
@@ -229,7 +249,9 @@ REPOSITORY_FILTER_PARAM_NAMES = (
     "license",
     "has_file",
     "min_stars",
+    "max_stars",
     "updated_days",
+    "created_days",
     "unmaintained_days",
     "min_age_years",
     "min_velocity_percent",
@@ -240,6 +262,8 @@ REPOSITORY_FILTER_PARAM_NAMES = (
     "sort_direction",
 )
 REPOSITORY_ADVANCED_FILTER_PARAM_NAMES = (
+    "list",
+    "sort_direction",
     "also_in",
     "topic",
     "generated_tag",
@@ -249,6 +273,8 @@ REPOSITORY_ADVANCED_FILTER_PARAM_NAMES = (
     "license",
     "has_file",
     "min_stars",
+    "max_stars",
+    "created_days",
     "unmaintained_days",
     "min_age_years",
     "min_velocity_percent",
@@ -271,6 +297,7 @@ REPOSITORY_SORT_LABELS = {
     "liability": "Star growth",
     "awesome": "Awesome-list mentions",
     "least_awesome": "Fewest list mentions",
+    "gems": "Hidden-gem score",
     "name": "Name",
 }
 REPOSITORY_FILTER_LABELS = {
@@ -287,7 +314,9 @@ REPOSITORY_FILTER_LABELS = {
     "license": "License label",
     "has_file": "Has file",
     "min_stars": "Min stars",
+    "max_stars": "Max stars",
     "updated_days": "Updated",
+    "created_days": "Created",
     "unmaintained_days": "Unmaintained",
     "min_age_years": "Age",
     "min_velocity_percent": "Velocity",
@@ -581,6 +610,7 @@ def public_repository_filter_options() -> dict:
             "package_managers",
             package_manager_label,
         ),
+        "language_counts": repository_language_counts(base_queryset),
         "total_repositories": base_queryset.count(),
         "total_lists": AwesomeList.objects.filter(is_active=True).count(),
     }
@@ -671,6 +701,8 @@ def _repository_filter_chip_value(
 ) -> str | None:
     if name == "updated_days":
         return f"{value} days"
+    if name == "created_days":
+        return f"last {value} days"
     if name == "unmaintained_days":
         return f"{value}+ days"
     if name == "min_age_years":
@@ -722,6 +754,31 @@ def active_repository_filter_chips(
             }
         )
     return chips
+
+
+def lens_context(params, base_url: str) -> dict:
+    """Tabs keep the visitor's search and filters but drop the sort the old lens implied."""
+    lens = resolve_lens(params)
+    tabs = []
+    for item in LENSES:
+        tab_params = params.copy()
+        for name in ("page", "sort", "sort_direction", "view"):
+            tab_params.pop(name, None)
+        if item is not LENSES[0]:
+            tab_params["view"] = item.key
+        query = _repository_params_urlencode(tab_params)
+        tabs.append(
+            {
+                "lens": item,
+                "url": f"{base_url}?{query}" if query else base_url,
+                "active": item.key == lens.key,
+            }
+        )
+    return {
+        "lens": lens,
+        "lens_tabs": tabs,
+        "headline_metric": lens_headline(lens, params),
+    }
 
 
 def repository_filter_context(
@@ -840,6 +897,7 @@ def repository_filter_context(
             else ""
         ),
         "recent_repository_growth_days": RECENT_REPOSITORY_GROWTH_DAYS,
+        **lens_context(params, search_url),
     }
 
 
@@ -848,14 +906,30 @@ class RepositorySearchView(ListView):
     context_object_name = "repositories"
     paginate_by = 30
 
-    def get_queryset(self):
-        queryset = repository_search_queryset(
-            self.request.GET,
-            include_snapshot_metrics=False,
+    def cached_lens_queryset(self, lens, params):
+        """Reuse a cached top list for rankings that scan the whole catalog."""
+        if not lens.cached or not lens_is_unrefined(self.request.GET):
+            return None
+        ranked = repository_search_queryset(params, include_snapshot_metrics=False)
+        ids = cached_lens_repository_ids(lens, ranked.filter(**{f"{lens.sort}__gt": 0}))
+        if not ids:
+            return None
+        return order_by_id_position(
+            annotate_repository_recent_growth_metrics(
+                repository_search_queryset({}, include_snapshot_metrics=False)
+            ),
+            ids,
         )
-        recent_growth_sorts = {"commits_growth_7d", "stars_growth_7d"}
-        if (self.request.GET.get("sort") or "").strip() not in recent_growth_sorts:
-            queryset = annotate_repository_recent_growth_metrics(queryset)
+
+    def get_queryset(self):
+        lens = resolve_lens(self.request.GET)
+        params = lens_params(self.request.GET, lens)
+        queryset = self.cached_lens_queryset(lens, params)
+        if queryset is None:
+            queryset = repository_search_queryset(params, include_snapshot_metrics=False)
+            recent_growth_sorts = {"commits_growth_7d", "stars_growth_7d"}
+            if (params.get("sort") or "").strip() not in recent_growth_sorts:
+                queryset = annotate_repository_recent_growth_metrics(queryset)
         return with_repository_like_state(
             queryset,
             self.request.user,
@@ -865,7 +939,7 @@ class RepositorySearchView(ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["repositories"] = attach_repository_snapshot_counts(context["repositories"])
+        context["repositories"] = attach_repository_sparklines(context["repositories"])
         context["object_list"] = context["repositories"]
         context["page_obj"].object_list = context["repositories"]
         search_page = self.request.GET.get("page") or "1"
@@ -931,7 +1005,24 @@ class RepositorySearchView(ListView):
         )
         context["total_repositories_label"] = "Repos indexed"
         context["total_lists_label"] = "Awesome lists tracked"
+        context["facets"] = catalog_facets(filter_options)
+        context["show_explore"] = (
+            search_page == "1" and not (self.request.GET.get("q") or "").strip()
+        )
         return context
+
+
+def random_repository(request):
+    """Send the visitor to a random hidden gem so every click is a new tangent."""
+    ids = random_repository_pool(visible_repository_queryset())
+    repository = (
+        visible_repository_queryset().filter(pk=random.choice(ids)).first() if ids else None
+    )
+    if repository is None:
+        return redirect("repos:search")
+    response = redirect(repository.get_absolute_url())
+    response["Cache-Control"] = "no-store"
+    return response
 
 
 class UserStarredRepositorySearchView(LoginRequiredMixin, ListView):
@@ -962,7 +1053,7 @@ class UserStarredRepositorySearchView(LoginRequiredMixin, ListView):
 
     def get_queryset(self):
         queryset = repository_search_queryset(
-            self.request.GET,
+            lens_params(self.request.GET),
             queryset=self.starred_repository_queryset(),
             include_snapshot_metrics=False,
             extra_sort_map={"starred": ("user_starred_at", "desc")},
@@ -974,7 +1065,7 @@ class UserStarredRepositorySearchView(LoginRequiredMixin, ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["repositories"] = attach_repository_snapshot_counts(context["repositories"])
+        context["repositories"] = attach_repository_sparklines(context["repositories"])
         context["object_list"] = context["repositories"]
         context["page_obj"].object_list = context["repositories"]
         profile = self.get_profile()
@@ -1026,6 +1117,15 @@ class LikedRepositoryListView(LoginRequiredMixin, ListView):
     context_object_name = "repositories"
     paginate_by = 30
     login_url = "account_login"
+    sort_labels = {
+        "liked": "Recently liked",
+        "stars": "Most stars",
+        "stars_growth_7d": "Trending",
+        "recent": "Recently updated",
+        "created": "Newest",
+        "awesome": "Most listed",
+        "name": "Name",
+    }
 
     def liked_repository_queryset(self):
         # Personal liked search intentionally includes explicit saves even when a
@@ -1053,6 +1153,31 @@ class LikedRepositoryListView(LoginRequiredMixin, ListView):
         context["params"] = params
         context["querystring"] = params.urlencode()
         context["liked_repository_count"] = self.liked_repository_queryset().count()
+        context["repositories"] = attach_repository_sparklines(context["repositories"])
+        context["page_obj"].object_list = context["repositories"]
+        selected_sort = params.get("sort") if params.get("sort") in self.sort_labels else "liked"
+        sort_tabs = []
+        for key, label in self.sort_labels.items():
+            tab_params = params.copy()
+            tab_params.pop("sort", None)
+            if key != "liked":
+                tab_params["sort"] = key
+            query = tab_params.urlencode()
+            sort_tabs.append(
+                {
+                    "label": label,
+                    "url": f"{self.request.path}?{query}" if query else self.request.path,
+                    "active": key == selected_sort,
+                }
+            )
+        context["liked_sort_tabs"] = sort_tabs
+        context["headline_metric"] = lens_headline(resolve_lens({}), params)
+        if not context["liked_repository_count"]:
+            context["suggested_repositories"] = attach_repository_sparklines(
+                annotate_repository_recent_growth_metrics(
+                    hidden_gem_queryset(visible_repository_queryset())
+                ).order_by("-awesome_count", "-stars")[:6]
+            )
         return context
 
 
@@ -1061,6 +1186,13 @@ class AwesomeListListView(ListView):
     template_name = "repos/lists.html"
     context_object_name = "awesome_lists"
     paginate_by = 30
+    sort_tabs = {
+        "stars": "Most starred",
+        "indexed": "Biggest",
+        "recent": "Recently updated",
+        "oldest": "Longest running",
+        "name": "A–Z",
+    }
 
     def get_queryset(self):
         return awesome_list_search_queryset(self.request.GET)
@@ -1092,6 +1224,26 @@ class AwesomeListListView(ListView):
         min_age_years = params.get("min_age_years")
         if min_age_years and minimum_age_cutoff(params):
             active_filters.append({"label": "History", "value": f"{min_age_years}+ years old"})
+        context["awesome_lists"] = attach_list_previews(
+            context["awesome_lists"],
+            visible_repository_queryset(),
+        )
+        context["page_obj"].object_list = context["awesome_lists"]
+        sort_tabs = []
+        for key, label in self.sort_tabs.items():
+            tab_params = params.copy()
+            tab_params.pop("sort", None)
+            if key != "stars":
+                tab_params["sort"] = key
+            query = tab_params.urlencode()
+            sort_tabs.append(
+                {
+                    "label": label,
+                    "url": f"{self.request.path}?{query}" if query else self.request.path,
+                    "active": key == selected_sort,
+                }
+            )
+        context["list_sort_tabs"] = sort_tabs
         context["params"] = params
         context["querystring"] = params.urlencode()
         context["active_list_filters"] = active_filters
@@ -1205,6 +1357,9 @@ class RepositoryDetailView(DetailView):
         if performance["has_history"]:
             context["repository_history_chart_data"] = repository_history_chart_data(self.object)
         context["similar_repositories"] = similar_repositories_for_repository(self.object)
+        context["readme_preview_html"] = render_readme_preview(self.object)
+        context["more_from_owner"] = more_from_owner(self.object, visible_repository_queryset())
+        self.object.awesome_count = len(awesome_list_items)
         context["best_guides"] = best_pages_for_repository(self.object.full_name)
         context["ai_development_signal_summary"] = _ai_development_signal_summary(self.object)
         context["repository_file_starting_points"] = repository_file_starting_points(
@@ -1271,6 +1426,20 @@ class RepositoryUpdatesIndexView(ListView):
             "Browse generated weekly and monthly development updates for open-source "
             "repositories, with RSS feeds and email subscriptions."
         )
+        context["latest_issues"] = (
+            attach_issue_excerpts(
+                RepositoryNewsletterIssue.objects.filter(
+                    published_at__isnull=False,
+                    repository__is_archived=False,
+                    repository__is_disabled=False,
+                    repository__is_awesome_list_candidate=False,
+                )
+                .select_related("repository")
+                .order_by("-published_at", "-id")[:8]
+            )
+            if page_obj is not None and page_obj.number == 1
+            else []
+        )
         return context
 
 
@@ -1286,19 +1455,29 @@ class RepositoryNewsletterIssueListView(ListView):
         )
         return super().dispatch(request, *args, **kwargs)
 
-    def get_queryset(self):
+    def published_issues(self):
         return self.repository.newsletter_issues.filter(published_at__isnull=False)
+
+    def selected_cadence(self) -> str:
+        cadence = (self.request.GET.get("cadence") or "").strip()
+        return cadence if cadence in NewsletterCadence.values else ""
+
+    def get_queryset(self):
+        issues = self.published_issues()
+        cadence = self.selected_cadence()
+        return issues.filter(cadence=cadence) if cadence else issues
 
     def has_published_issues(self) -> bool:
         if not hasattr(self, "_has_published_issues"):
-            self._has_published_issues = self.get_queryset().exists()
+            self._has_published_issues = self.published_issues().exists()
         return self._has_published_issues
 
     def render_to_response(self, context, **response_kwargs):
         response = super().render_to_response(context, **response_kwargs)
-        if not self.has_published_issues():
+        if not self.has_published_issues() or self.selected_cadence():
             # Every catalog repository has this URL; without a published update it is an
             # empty subscription stub, so keep it usable and crawlable but out of Search.
+            # A cadence filter is a view of the same archive, not a page of its own.
             response.headers["X-Robots-Tag"] = "noindex, follow"
         return response
 
@@ -1306,12 +1485,23 @@ class RepositoryNewsletterIssueListView(ListView):
         context = super().get_context_data(**kwargs)
         context["repository"] = self.repository
         context["newsletter_list_robots"] = (
-            "index, follow" if self.has_published_issues() else "noindex, follow"
+            "index, follow"
+            if self.has_published_issues() and not self.selected_cadence()
+            else "noindex, follow"
         )
         context["newsletter_list_meta_description"] = (
             f"{self.repository.full_name} development updates with generated weekly "
             "and monthly commit summaries, RSS feeds, and email subscriptions."
         )
+        context["issues"] = attach_issue_excerpts(context["issues"], chars=260)
+        context["selected_cadence"] = self.selected_cadence()
+        context["cadence_tabs"] = [
+            {"label": "All", "value": "", "url": self.request.path},
+            *[
+                {"label": label, "value": value, "url": f"{self.request.path}?cadence={value}"}
+                for value, label in NewsletterCadence.choices
+            ],
+        ]
         context.update(_repository_newsletter_subscription_context(self.request, self.repository))
         return context
 
@@ -1343,6 +1533,17 @@ class RepositoryNewsletterIssueDetailView(DetailView):
             f"{'' if issue.commit_count == 1 else 's'}."
         )
         context["repository"] = issue.repository
+        siblings = RepositoryNewsletterIssue.objects.filter(
+            repository=issue.repository,
+            cadence=issue.cadence,
+            published_at__isnull=False,
+        )
+        context["previous_issue"] = (
+            siblings.filter(period_start__lt=issue.period_start).order_by("-period_start").first()
+        )
+        context["next_issue"] = (
+            siblings.filter(period_start__gt=issue.period_start).order_by("period_start").first()
+        )
         context.update(_repository_newsletter_subscription_context(self.request, issue.repository))
         return context
 
@@ -1419,10 +1620,10 @@ class AwesomeListDetailView(DetailView):
         context = super().get_context_data(**kwargs)
         repos = with_repository_like_state(
             annotate_repository_recent_growth_metrics(
-                awesome_list_repository_queryset(self.object, self.request.GET)
+                awesome_list_repository_queryset(self.object, lens_params(self.request.GET))
             ),
             self.request.user,
-        )
+        ).prefetch_related("awesome_items__awesome_list")
         all_list_repos = visible_repository_queryset().filter(
             awesome_items__awesome_list=self.object
         )
@@ -1452,8 +1653,15 @@ class AwesomeListDetailView(DetailView):
             .annotate(count=Count("id"))
             .order_by("-count", "language")[:12]
         )
+        context["language_mix"] = language_mix(
+            list(context["language_counts"]),
+            all_list_repos.exclude(language="").count(),
+        )
         context["awesome_list_history_chart_data"] = awesome_list_history_chart_data(self.object)
         context["page_obj"] = Paginator(repos, 50).get_page(self.request.GET.get("page"))
+        context["page_obj"].object_list = attach_repository_sparklines(
+            context["page_obj"].object_list
+        )
         if not context["page_obj"] and context["filters_applied"]:
             # These params already exclude pagination and both list selectors.
             refinements = urlencode(

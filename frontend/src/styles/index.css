@@ -1,19 +1,20 @@
 @import "tailwindcss";
 @import "./pygments.css";
+@import "./catalog.css";
 @config "../../../tailwind.config.js";
 @plugin "@tailwindcss/forms";
 @plugin "@tailwindcss/typography";
 
 @layer base {
   :root {
-    --awesome-chart-stars: #15803d;
+    --awesome-chart-stars: #17694a;
     --awesome-chart-commits: #2563eb;
-    --awesome-chart-border: #e2e8f0;
-    --awesome-chart-grid: #e2e8f0;
-    --awesome-chart-hover-line: #94a3b8;
-    --awesome-chart-muted: #64748b;
+    --awesome-chart-border: #e2e6de;
+    --awesome-chart-grid: #eff1ec;
+    --awesome-chart-hover-line: #98a39a;
+    --awesome-chart-muted: #6a766d;
     --awesome-chart-surface: #ffffff;
-    --awesome-chart-text: #0f172a;
+    --awesome-chart-text: #101a15;
     --awesome-side-ad-blue-bg: #eff6ff;
     --awesome-side-ad-blue-border: #dbeafe;
     --awesome-side-ad-green-bg: #f0fdf4;
@@ -29,12 +30,14 @@
   }
 
   .dark {
-    --awesome-chart-border: #334155;
-    --awesome-chart-grid: #1e293b;
-    --awesome-chart-hover-line: #64748b;
-    --awesome-chart-muted: #94a3b8;
-    --awesome-chart-surface: #020617;
-    --awesome-chart-text: #e2e8f0;
+    --awesome-chart-stars: #d5f36a;
+    --awesome-chart-commits: #7cb8ff;
+    --awesome-chart-border: #314239;
+    --awesome-chart-grid: #223029;
+    --awesome-chart-hover-line: #6a766d;
+    --awesome-chart-muted: #8a988f;
+    --awesome-chart-surface: #111a16;
+    --awesome-chart-text: #e9efea;
   }
 }
 

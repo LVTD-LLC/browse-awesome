@@ -1,5 +1,5 @@
 {% extends "base_landing.html" %}
-{% load humanize %}
+{% load humanize catalog_tags %}
 {% block meta %}
     {% with meta_title=repository.full_name|add:" updates · Browse Awesome" %}
         {% include "components/seo_meta.html" with title=meta_title description=newsletter_list_meta_description robots=newsletter_list_robots canonical_path=request.path og_type="article" %}
@@ -16,54 +16,72 @@
           href="{{ site_url }}{% url 'repos:newsletter_feed' owner=repository.owner name=repository.name cadence='monthly' %}" />
 {% endblock extra_head %}
 {% block content %}
-    <section class="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
-        <div class="flex flex-wrap gap-3 text-sm font-semibold">
-            <a href="{% url 'repos:updates_index' %}"
-               class="touch-inline-link text-green-700 hover:underline dark:text-green-300">← All updates</a>
-            <a href="{{ repository.get_absolute_url }}"
-               class="touch-inline-link text-green-700 hover:underline dark:text-green-300">Repository profile</a>
-        </div>
-        <div class="mt-6 border-b border-gray-200 pb-8 dark:border-gray-800">
-            <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-                <div>
-                    <p class="text-sm font-semibold uppercase tracking-wide text-green-700 dark:text-green-300">Repository updates</p>
-                    <h1 class="mt-2 text-4xl font-black tracking-tight text-gray-950 dark:text-white">
-                        {{ repository.full_name }} updates
-                    </h1>
-                    <p class="mt-3 max-w-3xl text-base leading-7 text-gray-600 dark:text-gray-300">
-                        Generated weekly and monthly development reports from tracked commits, with email subscriptions and public RSS feeds.
-                    </p>
+    <section class="mx-auto max-w-4xl pb-12 pt-1" data-catalog-page>
+        <nav class="mb-4 flex flex-wrap items-center gap-x-4 text-sm" aria-label="Breadcrumb">
+            <a href="{% url 'repos:updates_index' %}" class="touch-inline-link ba-muted hover:text-[var(--ba-accent)]">← All updates</a>
+            <a href="{{ repository.get_absolute_url }}" class="touch-inline-link ba-muted hover:text-[var(--ba-accent)]">Repository profile</a>
+        </nav>
+        <header class="flex items-start gap-4">
+            <img class="ba-avatar ba-avatar-lg hidden sm:block" src="{{ repository.owner|owner_avatar:160 }}" alt="" width="64" height="64" />
+            <div class="min-w-0">
+                <p class="ba-eyebrow">Repository updates</p>
+                <h1 class="ba-h1 mt-2 break-words">{{ repository.full_name }} updates</h1>
+                <p class="ba-lede mt-3">
+                    Generated weekly and monthly development reports from tracked commits, with email subscriptions and public RSS feeds.
+                </p>
+                <div class="mt-4 flex flex-wrap items-center gap-2">
+                    <a class="ba-btn ba-btn-secondary ba-btn-sm" href="{% url 'repos:newsletter_feed' owner=repository.owner name=repository.name cadence='weekly' %}">Weekly RSS</a>
+                    <a class="ba-btn ba-btn-secondary ba-btn-sm" href="{% url 'repos:newsletter_feed' owner=repository.owner name=repository.name cadence='monthly' %}">Monthly RSS</a>
+                    <a class="ba-btn ba-btn-ghost ba-btn-sm" href="{{ repository.url }}" target="_blank" rel="noopener">GitHub <span aria-hidden="true">&nearr;</span></a>
                 </div>
             </div>
-        </div>
+        </header>
         <div class="mt-8">
             {% include "repos/_newsletter_subscription_card.html" with newsletter_card_heading_id="repository-updates-subscribe-heading" newsletter_card_title="Follow this repository" %}
         </div>
-        <div class="mt-8 space-y-4">
+        <div class="mt-8 flex flex-wrap items-center justify-between gap-3">
+            <h2 class="ba-h2">Archive</h2>
+            <div class="ba-seg" role="group" aria-label="Filter updates by cadence">
+                {% for tab in cadence_tabs %}
+                    <a href="{{ tab.url }}" {% if tab.value == selected_cadence %}aria-current="true"{% endif %} rel="nofollow">{{ tab.label }}</a>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="ba-timeline mt-3">
             {% for issue in issues %}
-                <article class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition hover:border-green-200 hover:bg-green-50/50 dark:border-gray-800 dark:bg-gray-950 dark:hover:border-green-900 dark:hover:bg-green-950/20">
-                    <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
-                        <div class="min-w-0">
-                            <div class="text-xs font-semibold uppercase tracking-wide text-green-700 dark:text-green-300">
-                                {{ issue.get_cadence_display }} · {{ issue.period_start|date:"M d, Y" }} - {{ issue.period_end|date:"M d, Y" }}
-                            </div>
-                            <h2 class="mt-2 text-2xl font-black tracking-tight text-gray-950 dark:text-white">
-                                <a class="inline-flex min-h-11 max-w-full items-center rounded-md hover:text-green-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500"
-                                   href="{{ issue.get_absolute_url }}">{{ issue.title }}</a>
-                            </h2>
-                            <p class="mt-2 text-sm leading-6 text-gray-600 dark:text-gray-300">
-                                Summarizes {{ issue.commit_count|intcomma }} commit{{ issue.commit_count|pluralize }} from {{ issue.period_start|date:"M d, Y" }} to {{ issue.period_end|date:"M d, Y" }}.
-                            </p>
-                        </div>
-                        <p class="text-sm text-gray-500 dark:text-gray-400">Published {{ issue.published_at|date:"M d, Y" }}</p>
+                <article class="ba-timeline-item" data-shortcut-list-item>
+                    <div class="ba-timeline-date">
+                        <div>{{ issue.period_start|date:"M d, Y" }} - {{ issue.period_end|date:"M d, Y" }}</div>
+                        <span class="ba-pill mt-2">{{ issue.get_cadence_display }}</span>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="text-xl font-semibold leading-snug tracking-tight">
+                            <a class="ba-repo-name text-xl" data-shortcut-list-target href="{{ issue.get_absolute_url }}">{{ issue.title }}</a>
+                        </h3>
+                        {% if issue.excerpt %}<p class="ba-repo-desc mt-1.5" style="-webkit-line-clamp: 3">{{ issue.excerpt }}</p>{% endif %}
+                        <p class="ba-meta">
+                            <span>Summarizes {{ issue.commit_count|intcomma }} commit{{ issue.commit_count|pluralize }} from {{ issue.period_start|date:"M d, Y" }} to {{ issue.period_end|date:"M d, Y" }}.</span>
+                            <span>Published {{ issue.published_at|date:"M d, Y" }}</span>
+                        </p>
                     </div>
                 </article>
             {% empty %}
-                <p class="rounded-2xl border border-gray-200 bg-white p-5 text-gray-600 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-300">
+                <p class="ba-empty ba-text-2">
                     No dispatches from this repo yet. Check back after the next round of commits.
                 </p>
             {% endfor %}
         </div>
+        {% if page_obj.has_other_pages %}
+            <nav class="ba-pagination" aria-label="Updates pagination">
+                {% if page_obj.has_previous %}
+                    <a class="ba-btn ba-btn-secondary" href="?page={{ page_obj.previous_page_number }}{% if selected_cadence %}&amp;cadence={{ selected_cadence }}{% endif %}" data-shortcut-page="previous">Newer</a>
+                {% endif %}
+                <span class="ba-num">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                {% if page_obj.has_next %}
+                    <a class="ba-btn ba-btn-secondary" href="?page={{ page_obj.next_page_number }}{% if selected_cadence %}&amp;cadence={{ selected_cadence }}{% endif %}" data-shortcut-page="next">Older</a>
+                {% endif %}
+            </nav>
+        {% endif %}
     </section>
 {% endblock content %}
 {% block schema %}

@@ -1,5 +1,5 @@
 {% extends "base_landing.html" %}
-{% load humanize static repo_stack_tags %}
+{% load humanize static repo_stack_tags catalog_tags %}
 {% block meta %}
     {% url 'repos:repo_og_image' owner=repository.owner name=repository.name as repository_og_image_path %}
     {% with meta_title=repository.full_name|add:" · Browse Awesome" meta_description=repository.description|default:"GitHub repository details, metadata, topics, stack signals, and awesome-list mentions indexed by Browse Awesome." %}
@@ -14,240 +14,443 @@
     {% endif %}
 {% endblock extra_head %}
 {% block content %}
-    <section class="py-6">
-        <div class="mb-4">
-            <a href="{% url 'repos:search' %}"
-               class="touch-inline-link text-sm text-green-700 hover:underline dark:text-green-300">&larr; Back to search</a>
-        </div>
+    <section class="pb-12 pt-1" data-catalog-page>
+        <nav class="mb-4 flex flex-wrap items-center gap-x-2 text-sm ba-muted" aria-label="Breadcrumb">
+            <a href="{% url 'repos:search' %}" class="touch-inline-link hover:text-[var(--ba-accent)]">&larr; Back to search</a>
+            <span aria-hidden="true">/</span>
+            <a href="{% url 'repos:search' %}?q={{ repository.owner|urlencode }}" class="touch-inline-link hover:text-[var(--ba-accent)]">{{ repository.owner }}</a>
+        </nav>
 
-        <header data-repository-summary class="border-y border-gray-200 bg-white text-gray-950 dark:border-gray-800 dark:bg-gray-950 dark:text-white">
-              <div class="grid gap-8 py-5 sm:py-7 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start">
-                <div class="min-w-0">
-                  <div class="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-gray-600 dark:text-gray-300">
-                    <span>{{ repository.host|default:"github" }}</span>
-                    <span aria-hidden="true" class="text-gray-300 dark:text-gray-600">/</span>
-                    {% if not repository.last_synced_at %}
-                      <span>Archive status not checked</span>
-                    {% elif repository.is_archived %}
-                      <span class="text-amber-700 dark:text-amber-300">Archived</span>
-                    {% else %}
-                      <span>Not archived</span>
-                    {% endif %}
-                  </div>
-                  <h1 class="mt-4 break-words text-3xl font-semibold tracking-tight sm:text-5xl">{{ repository.full_name }}</h1>
-                  <p class="mt-4 max-w-3xl break-words text-base leading-7 text-gray-600 dark:text-gray-300 sm:text-lg">
-                    {{ repository.description|default:"No description." }}
-                  </p>
-                  <div class="mt-6 flex flex-wrap gap-2 text-xs font-semibold">
-                    {% if awesome_list_items %}
-                      <details class="group relative">
-                        <summary class="relative flex cursor-pointer list-none items-center gap-1.5 rounded-full bg-green-50 px-3 py-1.5 text-green-700 ring-1 ring-green-200 transition after:absolute after:inset-x-0 after:top-full after:h-2 after:content-[''] hover:bg-green-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 dark:bg-green-400/15 dark:text-green-200 dark:ring-green-300/20 dark:hover:bg-green-400/25 dark:focus-visible:ring-green-300 [&::-webkit-details-marker]:hidden">
-                          {{ repository_detail_summary.awesome_list_count }} awesome list{{ repository_detail_summary.awesome_list_count|pluralize }}
-                          <svg class="h-3.5 w-3.5 transition group-open:rotate-180" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.22 7.22a.75.75 0 0 1 1.06 0L10 10.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 8.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" /></svg>
-                        </summary>
-                        <div class="invisible absolute left-0 top-full z-30 mt-2 w-72 translate-y-1 rounded-xl bg-white p-2 text-gray-950 opacity-0 shadow-xl ring-1 ring-gray-200 transition duration-150 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-open:visible group-open:translate-y-0 group-open:opacity-100 dark:bg-gray-900 dark:text-white dark:ring-gray-700">
-                          <p class="px-3 pb-2 pt-1 text-[11px] font-bold uppercase tracking-[0.14em] text-gray-500 dark:text-gray-400">Appears on</p>
-                          <ul class="space-y-1">
-                            {% for item in awesome_list_items %}
-                              <li>
-                                <a class="flex min-h-11 items-center rounded-lg px-3 py-2 text-sm font-semibold text-gray-800 transition hover:bg-green-50 hover:text-green-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 dark:text-gray-200 dark:hover:bg-green-950/40 dark:hover:text-green-200"
-                                   href="{{ item.awesome_list.get_absolute_url }}">{{ item.awesome_list.name }}</a>
-                              </li>
-                            {% endfor %}
-                          </ul>
+        <header data-repository-summary class="ba-card ba-card-pad">
+            <div class="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+                <div class="flex min-w-0 gap-4">
+                    <img class="ba-avatar ba-avatar-lg hidden sm:block"
+                         src="{{ repository.owner|owner_avatar:160 }}"
+                         alt=""
+                         width="64"
+                         height="64" />
+                    <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="ba-eyebrow">{{ repository.host|default:"github" }}</span>
+                            {% if not repository.last_synced_at %}
+                                <span class="ba-pill">Archive status not checked</span>
+                            {% elif repository.is_archived %}
+                                <span class="ba-pill ba-pill-warn">Archived</span>
+                            {% else %}
+                                <span class="sr-only">Not archived</span>
+                            {% endif %}
+                            {% if repository|hidden_gem %}<span class="ba-pill ba-pill-gem">Hidden gem</span>{% endif %}
                         </div>
-                      </details>
-                    {% else %}
-                      <span class="rounded-full bg-green-50 px-3 py-1.5 text-green-700 ring-1 ring-green-200 dark:bg-green-400/15 dark:text-green-200 dark:ring-green-300/20">0 awesome lists</span>
+                        <h1 class="ba-h1 mt-2 break-words"><span class="font-normal ba-muted">{{ repository.owner }}/</span>{{ repository.name }}<span class="sr-only"> ({{ repository.full_name }})</span></h1>
+                        <p class="ba-lede mt-3 break-words">{{ repository.description|default:"No description." }}</p>
+                        <div class="ba-meta mt-4 text-sm">
+                            {% if repository.language %}
+                                <a href="{% url 'repos:search' %}?language={{ repository.language|urlencode }}">
+                                    <span class="ba-dot" style="--ba-dot: {{ repository.language|language_color }}"></span>{{ repository.language }}
+                                </a>
+                            {% endif %}
+                            {% if repository.license_name %}<span>{{ repository.license_name }}</span>{% endif %}
+                            {% if repository.github_pushed_at %}
+                                <span title="Last pushed {{ repository.github_pushed_at|date:'Y-m-d' }}">Updated {{ repository.github_pushed_at|ago }}</span>
+                            {% endif %}
+                            {% if repository.github_created_at %}
+                                <span title="Created {{ repository.github_created_at|date:'Y-m-d' }}">Created {{ repository.github_created_at|date:"M Y" }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="flex shrink-0 flex-wrap items-center gap-2 lg:max-w-sm lg:justify-end">
+                    <a href="{{ repository.url }}" target="_blank" rel="noopener" class="ba-btn ba-btn-primary">
+                        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 0C4.477 0 0 4.484 0 10.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0110 4.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.203 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.942.359.31.678.921.678 1.856 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0020 10.017C20 4.484 15.522 0 10 0z" clip-rule="evenodd" /></svg>
+                        View on GitHub <span aria-hidden="true">&nearr;</span>
+                    </a>
+                    {% if repository.homepage_url and repository.homepage_url != repository.url %}
+                        <a href="{{ repository.homepage_url }}" target="_blank" rel="noopener" class="ba-btn ba-btn-secondary">Open website</a>
                     {% endif %}
-                  </div>
+                    {% include "repos/_repository_like_button.html" with repository=repository %}
+                    {% include "repos/_repository_starred_badge.html" with repository=repository %}
+                    <button type="button" data-repository-updates-modal-open class="ba-btn ba-btn-secondary">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>
+                        Follow updates
+                    </button>
                 </div>
-                <div class="border-t border-gray-200 pt-3 lg:border-l lg:border-t-0 lg:pl-5 dark:border-gray-800">
-                  <dl class="mt-4 grid grid-cols-2 gap-4">
-                    <div>
-                      <dt class="text-xs text-gray-500 dark:text-gray-400">Stars</dt>
-                      <dd class="mt-1 text-2xl font-black tabular-nums">{{ repository.stars|intcomma }}</dd>
-                    </div>
-                    <div>
-                      <dt class="text-xs text-gray-500 dark:text-gray-400">Forks</dt>
-                      <dd class="mt-1 text-2xl font-black tabular-nums">{{ repository.forks|intcomma }}</dd>
-                    </div>
-                    <div>
-                      <dt class="text-xs text-gray-500 dark:text-gray-400">Open issues</dt>
-                      <dd class="mt-1 text-xl font-black tabular-nums">{{ repository.open_issues|intcomma }}</dd>
-                    </div>
-                    <div>
-                      <dt class="text-xs text-gray-500 dark:text-gray-400">Commits</dt>
-                      <dd class="mt-1 text-xl font-black tabular-nums">{% if repository.commit_count != None %}{{ repository.commit_count|intcomma }}{% else %}n/a{% endif %}</dd>
-                    </div>
-                  </dl>
-                </div>
-              </div>
-              <div class="flex flex-col gap-3 border-t border-gray-200 py-4 dark:border-white/10 sm:flex-row sm:items-center sm:justify-between">
-                <div class="flex flex-wrap items-center gap-2">
-                  {% include "repos/_repository_like_button.html" with repository=repository %}
-                  {% include "repos/_repository_starred_badge.html" with repository=repository %}
-                  <button type="button"
-                          data-repository-updates-modal-open
-                          class="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-green-700 px-4 text-sm font-bold text-white shadow-sm transition hover:bg-green-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:bg-green-500 dark:text-green-950 dark:hover:bg-green-400 dark:focus-visible:ring-green-300 dark:focus-visible:ring-offset-gray-950">
-                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>
-                    Follow updates
-                  </button>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                  <a href="{% url 'compare_repositories' %}?first={{ repository.full_name|urlencode }}"
-                     data-discovery-action="repository_compare"
-                     class="inline-flex min-h-11 items-center justify-center rounded-md bg-white px-4 text-sm font-bold text-green-700 ring-1 ring-green-300 transition hover:bg-green-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 dark:bg-white/10 dark:text-green-200 dark:ring-green-300/30 dark:hover:bg-green-950/40">Compare this repository</a>
-                  {% if user.is_superuser %}
-                    <form method="post" action="{% url 'repos:repo_rescan' owner=repository.owner name=repository.name %}">
-                      {% csrf_token %}
-                      <button type="submit" class="inline-flex min-h-11 items-center justify-center rounded-md bg-white px-4 text-sm font-bold text-green-700 ring-1 ring-green-300 transition hover:bg-green-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 dark:bg-white/10 dark:text-green-200 dark:ring-green-300/30 dark:hover:bg-green-950/40">Rescan repo</button>
-                    </form>
-                  {% endif %}
-                  {% if repository.readme_url %}
-                    <a href="{{ repository.readme_url }}" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center justify-center rounded-md bg-white px-4 text-sm font-bold text-gray-800 ring-1 ring-gray-300 transition hover:bg-gray-100 dark:bg-white/10 dark:text-white dark:ring-white/20 dark:hover:bg-white/15">README</a>
-                  {% endif %}
-                  {% if repository.homepage_url and repository.homepage_url != repository.url %}
-                    <a href="{{ repository.homepage_url }}" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center justify-center rounded-md bg-white px-4 text-sm font-bold text-gray-800 ring-1 ring-gray-300 transition hover:bg-gray-100 dark:bg-white/10 dark:text-white dark:ring-white/20 dark:hover:bg-white/15">Open website</a>
-                  {% endif %}
-                  <a href="{{ repository.url }}" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center justify-center rounded-md bg-green-700 px-5 text-sm font-bold text-white shadow-sm transition hover:bg-green-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:bg-green-500 dark:text-green-950 dark:hover:bg-green-400 dark:focus-visible:ring-green-300 dark:focus-visible:ring-offset-gray-950">View on GitHub <span class="ml-2" aria-hidden="true">&nearr;</span></a>
-                </div>
-              </div>
-              <section class="border-t border-gray-200 bg-gray-50/60 px-5 py-5 dark:border-white/10 dark:bg-white/[0.02] sm:px-7" aria-labelledby="repository-activity-heading">
-                <div class="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-                  <h2 id="repository-activity-heading" class="text-sm font-bold uppercase tracking-[0.16em] text-gray-700 dark:text-gray-300">Activity and growth</h2>
-                  {% if performance.has_history %}
-                    <p class="text-xs text-gray-500 dark:text-gray-400">Latest capture {{ performance.latest_snapshot.captured_at|date:"Y-m-d H:i" }}</p>
-                  {% endif %}
-                </div>
-                <dl class="mt-4 grid grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-4">
-                  <div>
-                    <dt class="text-xs text-gray-500 dark:text-gray-400">Stars · last {{ repository.growth_window_days|default:7 }} days</dt>
-                    <dd class="mt-1 flex flex-wrap items-baseline gap-2">
-                      {% if repository.stars_growth_7d != None %}
-                        <span class="text-2xl font-black tabular-nums {% if repository.stars_growth_7d > 0 %}text-green-700 dark:text-green-300{% elif repository.stars_growth_7d < 0 %}text-red-700 dark:text-red-300{% else %}text-gray-950 dark:text-white{% endif %}">{{ repository.stars_growth_7d|signed_intcomma }}</span>
-                        <span class="text-xs font-semibold text-gray-600 dark:text-gray-400">{{ repository.stars_growth_7d_percent|signed_percent }}</span>
-                      {% else %}
-                        <span class="text-sm font-semibold text-gray-500 dark:text-gray-400">No history</span>
-                      {% endif %}
+            </div>
+            <dl class="ba-statgrid mt-6">
+                <div class="ba-stat">
+                    <dt class="ba-stat-label">Stars</dt>
+                    <dd class="ba-stat-value">{{ repository.stars|intcomma }}</dd>
+                    <dd class="ba-stat-sub">
+                        {% if repository.stars_growth_7d != None %}
+                            <span class="ba-num {% if repository.stars_growth_7d > 0 %}ba-up{% elif repository.stars_growth_7d < 0 %}ba-down{% endif %}">{{ repository.stars_growth_7d|signed_intcomma }}</span>
+                            in {{ repository.growth_window_days|default:7 }} days
+                            {% if repository.stars_growth_7d_percent != None %}<span class="ba-num">({{ repository.stars_growth_7d_percent|signed_percent }})</span>{% endif %}
+                        {% else %}
+                            No history
+                        {% endif %}
                     </dd>
-                  </div>
-                  <div>
-                    <dt class="text-xs text-gray-500 dark:text-gray-400">Commits · last {{ repository.growth_window_days|default:7 }} days</dt>
-                    <dd class="mt-1 flex flex-wrap items-baseline gap-2">
-                      {% if repository.commits_growth_7d != None %}
-                        <span class="text-2xl font-black tabular-nums {% if repository.commits_growth_7d > 0 %}text-green-700 dark:text-green-300{% elif repository.commits_growth_7d < 0 %}text-red-700 dark:text-red-300{% else %}text-gray-950 dark:text-white{% endif %}">{{ repository.commits_growth_7d|signed_intcomma }}</span>
-                        <span class="text-xs font-semibold text-gray-600 dark:text-gray-400">{{ repository.commits_growth_7d_percent|signed_percent }}</span>
-                      {% else %}
-                        <span class="text-sm font-semibold text-gray-500 dark:text-gray-400">No history</span>
-                      {% endif %}
+                </div>
+                <div class="ba-stat">
+                    <dt class="ba-stat-label">Commits</dt>
+                    <dd class="ba-stat-value">{% if repository.commit_count != None %}{{ repository.commit_count|intcomma }}{% else %}n/a{% endif %}</dd>
+                    <dd class="ba-stat-sub">
+                        {% if repository.commits_growth_7d != None %}
+                            <span class="ba-num {% if repository.commits_growth_7d > 0 %}ba-up{% endif %}">{{ repository.commits_growth_7d|signed_intcomma }}</span>
+                            in {{ repository.growth_window_days|default:7 }} days
+                        {% else %}
+                            No history
+                        {% endif %}
                     </dd>
-                  </div>
-                  <div>
-                    <dt class="text-xs text-gray-500 dark:text-gray-400">Stars since tracking</dt>
-                    <dd class="mt-1 text-2xl font-black tabular-nums {% if performance.stars_since_first > 0 %}text-green-700 dark:text-green-300{% elif performance.stars_since_first < 0 %}text-red-700 dark:text-red-300{% else %}text-gray-950 dark:text-white{% endif %}">{{ performance.stars_since_first_label }}</dd>
-                  </div>
-                  <div>
-                    <dt class="text-xs text-gray-500 dark:text-gray-400">Stored snapshots</dt>
-                    <dd class="mt-1 text-2xl font-black tabular-nums text-gray-950 dark:text-white">{% if performance.has_history %}{{ performance.snapshot_count|intcomma }}{% else %}0{% endif %}</dd>
-                  </div>
-                </dl>
-                <p class="mt-4 text-sm leading-6 text-gray-600 dark:text-gray-300">
-                  Compare the starting count and capture dates, not just the percentage.
-                  <a href="{% url 'blog:post_detail' slug='github-star-growth' %}"
-                     data-discovery-action="repository_growth_guide"
-                     class="touch-inline-link font-semibold text-green-700 underline underline-offset-4 dark:text-green-300">How to read GitHub star growth</a>.
-                  Missing history is not zero growth.
-                </p>
-              </section>
-              {% if repository.topics or repository.generated_tags or repository.stack_signals %}
-                <section class="border-t border-gray-200 px-5 py-5 dark:border-white/10 sm:px-7" aria-labelledby="repository-classification-heading">
-                  <h2 id="repository-classification-heading" class="text-sm font-bold uppercase tracking-[0.16em] text-gray-700 dark:text-gray-300">Classification</h2>
-                  <div class="mt-4 flex flex-wrap gap-x-8 gap-y-5">
-                    {% if repository.topics %}
-                      <div class="min-w-0">
-                        <h3 class="text-xs font-bold text-gray-500 dark:text-gray-400">Topics</h3>
-                        <div class="mt-2 flex flex-wrap gap-2 text-xs font-semibold">
-                          {% for topic in repository.topics %}
-                            <a href="{% url 'repos:search' %}?topic={{ topic|urlencode }}" class="rounded-full bg-gray-100 px-2.5 py-1 text-gray-700 ring-1 ring-gray-200 transition hover:bg-gray-200 dark:bg-white/10 dark:text-gray-100 dark:ring-white/10 dark:hover:bg-white/15">#{{ topic }}</a>
-                          {% endfor %}
-                        </div>
-                      </div>
-                    {% endif %}
-                    {% if repository.generated_tags %}
-                      <div class="min-w-0">
-                        <h3 class="text-xs font-bold text-gray-500 dark:text-gray-400">Generated tags</h3>
-                        <div class="mt-2 flex flex-wrap gap-2 text-xs font-semibold">
-                          {% for tag in repository.generated_tags %}
-                            <a href="{% url 'repos:search' %}?generated_tag={{ tag|urlencode }}" class="rounded-full bg-green-50 px-2.5 py-1 text-green-700 ring-1 ring-green-200 transition hover:bg-green-100 dark:bg-green-400/15 dark:text-green-200 dark:ring-green-300/20 dark:hover:bg-green-400/25">{{ tag }}</a>
-                          {% endfor %}
-                        </div>
-                      </div>
-                    {% endif %}
-                    {% if repository.stack_signals %}
-                      <div class="min-w-0">
-                        <h3 class="text-xs font-bold text-gray-500 dark:text-gray-400">Technology stack</h3>
-                        <div class="mt-2 flex flex-wrap gap-2 text-xs font-semibold">
-                          {% for signal in repository.stack_signals %}
-                            <a href="{% url 'repos:search' %}?stack={{ signal.slug|urlencode }}" class="rounded-full bg-violet-50 px-2.5 py-1 text-violet-700 ring-1 ring-violet-200 transition hover:bg-violet-100 dark:bg-violet-400/15 dark:text-violet-200 dark:ring-violet-300/20 dark:hover:bg-violet-400/25">{{ signal.label }}</a>
-                          {% endfor %}
-                        </div>
-                      </div>
-                    {% endif %}
-                  </div>
-                </section>
-              {% endif %}
-              <section class="border-t border-gray-200 px-5 py-5 dark:border-white/10 sm:px-7" aria-labelledby="repository-metadata-heading">
-                <h2 id="repository-metadata-heading" class="text-sm font-bold uppercase tracking-[0.16em] text-gray-700 dark:text-gray-300">Metadata</h2>
-                <dl class="mt-4 grid grid-cols-2 gap-x-6 gap-y-4 text-xs sm:grid-cols-3 lg:grid-cols-6">
-                  {% if repository.language %}
-                    <div><dt class="text-gray-500 dark:text-gray-400">Language</dt><dd class="mt-1 font-semibold text-gray-950 dark:text-gray-200">{{ repository.language }}</dd></div>
-                  {% endif %}
-                  {% if repository.license_name %}
-                    <div><dt class="text-gray-500 dark:text-gray-400">License</dt><dd class="mt-1 font-semibold text-gray-950 dark:text-gray-200">{{ repository.license_name }}</dd></div>
-                  {% endif %}
-                  {% if repository.default_branch %}
-                    <div><dt class="text-gray-500 dark:text-gray-400">Default branch</dt><dd class="mt-1 font-mono font-semibold text-gray-950 dark:text-gray-200">{{ repository.default_branch }}</dd></div>
-                  {% endif %}
-                  {% if repository.github_created_at %}
-                    <div><dt class="text-gray-500 dark:text-gray-400">Created</dt><dd class="mt-1 font-semibold tabular-nums text-gray-950 dark:text-gray-200">{{ repository.github_created_at|date:"Y-m-d" }}</dd></div>
-                  {% endif %}
-                  {% if repository.first_commit_at %}
-                    <div><dt class="text-gray-500 dark:text-gray-400">First commit</dt><dd class="mt-1 font-semibold tabular-nums text-gray-950 dark:text-gray-200">{{ repository.first_commit_at|date:"Y-m-d" }}</dd></div>
-                  {% endif %}
-                  {% if repository.github_pushed_at %}
-                    <div><dt class="text-gray-500 dark:text-gray-400">Last pushed</dt><dd class="mt-1 font-semibold tabular-nums text-gray-950 dark:text-gray-200">{{ repository.github_pushed_at|date:"Y-m-d" }}</dd></div>
-                  {% endif %}
-                  {% if repository.github_updated_at %}
-                    <div><dt class="text-gray-500 dark:text-gray-400">GitHub updated</dt><dd class="mt-1 font-semibold tabular-nums text-gray-950 dark:text-gray-200">{{ repository.github_updated_at|date:"Y-m-d" }}</dd></div>
-                  {% endif %}
-                  {% if repository.last_synced_at %}
-                    <div><dt class="text-gray-500 dark:text-gray-400">Last synced</dt><dd class="mt-1 font-semibold tabular-nums text-gray-950 dark:text-gray-200">{{ repository.last_synced_at|date:"Y-m-d H:i" }}</dd></div>
-                  {% endif %}
-                  {% if repository.stack_detected_at %}
-                    <div><dt class="text-gray-500 dark:text-gray-400">Stack scanned</dt><dd class="mt-1 font-semibold tabular-nums text-gray-950 dark:text-gray-200">{{ repository.stack_detected_at|date:"Y-m-d H:i" }}</dd></div>
-                  {% endif %}
-                  <div><dt class="text-gray-500 dark:text-gray-400">Archived</dt><dd class="mt-1 font-semibold text-gray-950 dark:text-gray-200">{% if repository.last_synced_at %}{{ repository.is_archived|yesno:"Yes,No" }}{% else %}Not checked{% endif %}</dd></div>
-                </dl>
-                <p class="mt-4 max-w-3xl text-sm leading-6 text-gray-600 dark:text-gray-300" data-repository-evaluation>
-                  Archive status reflects the last catalog sync, not a maintenance assessment.
-                  Check recent releases, issue responses, and fit for your project with the
-                  <a href="{% url 'blog:post_detail' slug='how-to-shortlist-github-repositories' %}"
-                     class="font-semibold text-green-700 underline underline-offset-4 dark:text-green-300">repository shortlisting checklist</a>.
-                </p>
-              </section>
-            </header>
+                </div>
+                <div class="ba-stat">
+                    <dt class="ba-stat-label">Forks</dt>
+                    <dd class="ba-stat-value">{{ repository.forks|intcomma }}</dd>
+                </div>
+                <div class="ba-stat">
+                    <dt class="ba-stat-label">Open issues</dt>
+                    <dd class="ba-stat-value">{{ repository.open_issues|intcomma }}</dd>
+                </div>
+                <div class="ba-stat">
+                    <dt class="ba-stat-label">Awesome lists</dt>
+                    <dd class="ba-stat-value">{{ repository_detail_summary.awesome_list_count }}</dd>
+                    <dd class="ba-stat-sub">{{ repository_detail_summary.awesome_list_count }} awesome list{{ repository_detail_summary.awesome_list_count|pluralize }}</dd>
+                </div>
+                <div class="ba-stat">
+                    <dt class="ba-stat-label">Stars since tracking</dt>
+                    <dd class="ba-stat-value {% if performance.stars_since_first > 0 %}ba-up{% elif performance.stars_since_first < 0 %}ba-down{% endif %}">{{ performance.stars_since_first_label }}</dd>
+                    <dd class="ba-stat-sub">
+                        {% if performance.has_history %}since {{ performance.first_snapshot.captured_at|date:"Y-m-d" }}{% else %}No history{% endif %}
+                    </dd>
+                </div>
+            </dl>
+        </header>
 
         {% include "repos/_newsletter_subscription_card.html" with newsletter_card_heading_id="repository-detail-subscribe-heading" newsletter_card_title="Follow repository updates" newsletter_modal=True %}
 
-        {% if user.is_superuser %}
-            <section class="mt-6 rounded-2xl border border-green-200 bg-green-50 p-5 dark:border-green-900/70 dark:bg-green-950/20"
-                     aria-labelledby="newsletter-admin-heading">
-                <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-                    <div>
-                        <h2 id="newsletter-admin-heading"
-                            class="text-lg font-bold text-gray-950 dark:text-white">Newsletter tracking admin</h2>
-                        <p class="mt-1 text-sm text-gray-600 dark:text-gray-300">
+        <div class="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+            <div class="min-w-0 space-y-6">
+                {% if performance.has_history %}
+                    <section class="ba-card ba-card-pad" aria-labelledby="repository-growth-heading">
+                        {{ repository_history_chart_data|json_script:"repository-history-data" }}
+                        <div class="ba-panel-head">
+                            <div>
+                                <h2 id="repository-growth-heading" class="ba-h2">Tracked growth</h2>
+                                <p class="mt-1 text-sm ba-muted">
+                                    {{ performance.snapshot_count }} observed capture{{ performance.snapshot_count|pluralize }} since {{ performance.first_snapshot.captured_at|date:"Y-m-d" }}.
+                                    Latest capture {{ performance.latest_snapshot.captured_at|date:"Y-m-d H:i" }}.
+                                </p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2"
+                                 data-repository-history-range-controls
+                                 data-chart-range-type="all"
+                                 data-chart-mode="observed"
+                                 data-history-source="repository-history-data">
+                                <div class="ba-seg" role="group" aria-label="Time horizon" data-chart-range-presets>
+                                    <button type="button" data-chart-range-value="7" aria-pressed="false">7 days</button>
+                                    <button type="button" data-chart-range-value="30" aria-pressed="false">30 days</button>
+                                    <button type="button" data-chart-range-value="90" aria-pressed="false">90 days</button>
+                                    <button type="button" data-chart-range-value="365" aria-pressed="false">1 year</button>
+                                    <button type="button" data-chart-range-value="all" aria-pressed="true">All</button>
+                                </div>
+                                {% if repository.github_created_at or repository.first_commit_at %}
+                                    <div class="ba-seg" role="group" aria-label="Chart data">
+                                        <button type="button" data-chart-mode-value="observed" aria-pressed="true">Observed</button>
+                                        <button type="button" data-chart-mode-value="inferred" aria-pressed="false" title="Adds a line from the repository's creation at zero">Inferred</button>
+                                    </div>
+                                {% endif %}
+                                <details class="relative">
+                                    <summary class="ba-btn ba-btn-ghost ba-btn-sm list-none">Custom date range</summary>
+                                    <div class="absolute right-0 z-20 mt-2 grid w-64 gap-3 rounded-xl border bg-[var(--ba-surface)] p-4 text-sm shadow-xl ba-divider"
+                                         style="border-color: var(--ba-line)"
+                                         aria-label="Custom chart date range">
+                                        <label class="grid gap-1">
+                                            <span class="ba-field-label mb-0">Start</span>
+                                            <input type="date" class="ba-input" data-chart-custom-start>
+                                        </label>
+                                        <label class="grid gap-1">
+                                            <span class="ba-field-label mb-0">End</span>
+                                            <input type="date" class="ba-input" data-chart-custom-end>
+                                        </label>
+                                    </div>
+                                </details>
+                                <span class="sr-only" data-chart-range-summary>All tracked data</span>
+                                <span class="sr-only" data-chart-mode-summary>Observed captures only</span>
+                            </div>
+                        </div>
+                        <div class="@container">
+                            <div class="grid gap-4 @3xl:grid-cols-2">
+                                <section class="ba-chart"
+                                         data-repository-history-chart
+                                         data-history-source="repository-history-data" data-metric="stars" data-label="Stars">
+                                    <div class="flex items-baseline justify-between gap-3">
+                                        <h3 class="ba-h3">Stars history</h3>
+                                        <p class="text-xs ba-muted" data-chart-mode-label>Observed snapshots</p>
+                                    </div>
+                                    <div class="mt-2 h-60 w-full sm:h-64" data-chart-plot></div>
+                                </section>
+                                <section class="ba-chart"
+                                         data-repository-history-chart
+                                         data-history-source="repository-history-data" data-metric="commit_count" data-label="Commits">
+                                    <div class="flex items-baseline justify-between gap-3">
+                                        <h3 class="ba-h3">Commits history</h3>
+                                        <p class="text-xs ba-muted" data-chart-mode-label>Observed snapshots</p>
+                                    </div>
+                                    <div class="mt-2 h-60 w-full sm:h-64" data-chart-plot></div>
+                                </section>
+                            </div>
+                        </div>
+                        <p class="mt-4 text-sm ba-muted">
+                            Compare the starting count and capture dates, not just the percentage.
+                            <a href="{% url 'blog:post_detail' slug='github-star-growth' %}"
+                               data-discovery-action="repository_growth_guide"
+                               class="ba-link">How to read GitHub star growth</a>.
+                            Missing history is not zero growth.
+                        </p>
+                    </section>
+                {% else %}
+                    <p class="text-sm ba-muted">
+                        No growth history captured yet. Missing history is not zero growth.
+                        <a href="{% url 'blog:post_detail' slug='github-star-growth' %}"
+                           data-discovery-action="repository_growth_guide"
+                           class="ba-link">How to read GitHub star growth</a>.
+                    </p>
+                {% endif %}
+
+                {% if readme_preview_html %}
+                    <section class="ba-card ba-card-pad" aria-labelledby="repository-readme-heading" x-data="{ open: false }" data-readme-preview>
+                        <div class="ba-panel-head">
+                            <h2 id="repository-readme-heading" class="ba-h2">README</h2>
+                            {% if repository.readme_url %}
+                                <a href="{{ repository.readme_url }}" target="_blank" rel="noopener" class="ba-link text-sm">Read on GitHub</a>
+                            {% endif %}
+                        </div>
+                        <div class="ba-prose ba-clamp" :class="open && 'ba-clamp-open'">{{ readme_preview_html|safe }}</div>
+                        <button type="button" class="ba-btn ba-btn-secondary ba-btn-sm mt-4" x-show="!open" @click="open = true">Show more of the README</button>
+                        <p class="mt-3 text-xs ba-muted">Text preview from the last catalog sync. Images and badges are left out.</p>
+                    </section>
+                {% endif %}
+
+                {% if newsletter_issues %}
+                    <section class="ba-card ba-card-pad" aria-labelledby="repository-updates-heading">
+                        <div class="ba-panel-head">
+                            <div>
+                                <h2 id="repository-updates-heading" class="ba-h2">Updates</h2>
+                                <p class="mt-1 text-sm ba-muted">Latest generated repository updates.</p>
+                            </div>
+                            <a class="ba-link text-sm"
+                               href="{% url 'repos:newsletter_issue_list' owner=repository.owner name=repository.name %}">View all</a>
+                        </div>
+                        <ul class="divide-y" style="border-color: var(--ba-line)">
+                            {% for issue in newsletter_issues %}
+                                <li class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3" style="border-color: var(--ba-line)">
+                                    <a class="font-semibold text-[var(--ba-text)] hover:text-[var(--ba-accent)]" href="{{ issue.get_absolute_url }}">{{ issue.title }}</a>
+                                    <span class="text-xs ba-muted ba-num">{{ issue.get_cadence_display }} &middot; {{ issue.period_start|date:"M d, Y" }} &middot; {{ issue.commit_count }} commit{{ issue.commit_count|pluralize }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </section>
+                {% endif %}
+
+                {% if best_guides %}
+                    {% include "repos/_best_guides.html" with best_guides_heading_id="repository-best-guides-heading" best_guides_heading="Featured in Browse Awesome guides" best_guides_intro="This repository is one of the picks in these guides, with notes on what it does, how to install it, and its license and maturity caveats. Check the upstream repository before you rely on it." best_guides_action="repository_best_guide" best_guides_class="" %}
+                {% endif %}
+
+                {% if similar_repositories %}
+                    <section aria-labelledby="repository-similar-heading">
+                        <div class="ba-panel-head">
+                            <div>
+                                <h2 id="repository-similar-heading" class="ba-h2">Similar repositories</h2>
+                                <p class="mt-1 text-sm ba-muted">Nearest indexed repositories by embedding similarity.</p>
+                            </div>
+                            <a href="{% url 'similar_repositories' %}?repo={{ repository.full_name|urlencode }}"
+                               data-discovery-action="repository_similar_tool"
+                               class="ba-link text-sm">See more similar repositories</a>
+                        </div>
+                        <div class="grid gap-3 sm:grid-cols-2">
+                            {% for similar_repo in similar_repositories %}
+                                <a href="{{ similar_repo.get_absolute_url }}" class="ba-tile" data-discovery-action="repository_similar">
+                                    <div class="flex items-center gap-2.5">
+                                        <img class="ba-avatar ba-avatar-sm" src="{{ similar_repo.owner|owner_avatar:48 }}" alt="" width="24" height="24" loading="lazy" />
+                                        <h3 class="ba-repo-name min-w-0 truncate text-base">{{ similar_repo.full_name }}</h3>
+                                    </div>
+                                    <p class="ba-repo-desc">{{ similar_repo.description|default:"No description." }}</p>
+                                    <div class="ba-meta mt-auto pt-3">
+                                        {% if similar_repo.language %}
+                                            <span><span class="ba-dot" style="--ba-dot: {{ similar_repo.language|language_color }}"></span>{{ similar_repo.language }}</span>
+                                        {% endif %}
+                                        <span class="ba-num">{{ similar_repo.stars|intcomma }} stars</span>
+                                        <span>{{ similar_repo.awesome_count }} awesome list{{ similar_repo.awesome_count|pluralize }}</span>
+                                    </div>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    </section>
+                {% endif %}
+            </div>
+
+            <aside class="min-w-0 space-y-6" aria-label="Where this repository fits">
+                <section class="ba-card ba-card-pad" aria-labelledby="repository-lists-heading">
+                    <h2 id="repository-lists-heading" class="ba-h3">Appears on</h2>
+                    {% if awesome_list_items %}
+                        <ul class="mt-3 space-y-1">
+                            {% for item in awesome_list_items %}
+                                <li>
+                                    <a class="-mx-2 flex min-h-11 items-center justify-between gap-3 rounded-lg px-2 py-1.5 text-sm font-semibold text-[var(--ba-text)] transition hover:bg-[var(--ba-surface-3)]"
+                                       href="{{ item.awesome_list.get_absolute_url }}">
+                                        <span class="min-w-0 truncate">{{ item.awesome_list.name }}</span>
+                                        <span class="ba-num shrink-0 text-xs font-normal ba-muted">&#9733; {{ item.awesome_list.stars|compact_number }}</span>
+                                    </a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="mt-2 text-sm ba-muted">0 awesome lists</p>
+                    {% endif %}
+                    <a href="{% url 'compare_repositories' %}?first={{ repository.full_name|urlencode }}"
+                       data-discovery-action="repository_compare"
+                       class="ba-btn ba-btn-secondary ba-btn-sm mt-4 w-full">Compare this repository</a>
+                </section>
+
+                {% if repository.topics or repository.generated_tags or repository.stack_signals %}
+                    <section class="ba-card ba-card-pad" aria-labelledby="repository-classification-heading">
+                        <h2 id="repository-classification-heading" class="ba-h3">Explore related</h2>
+                        {% if repository.stack_signals %}
+                            <h3 class="ba-eyebrow mt-4">Technology stack</h3>
+                            <div class="ba-chiprow mt-2">
+                                {% for signal in repository.stack_signals %}
+                                    <a href="{% url 'repos:search' %}?stack={{ signal.slug|urlencode }}" class="ba-pill ba-pill-accent">{{ signal.label }}</a>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        {% if repository.topics %}
+                            <h3 class="ba-eyebrow mt-4">Topics</h3>
+                            <div class="ba-chiprow mt-2">
+                                {% for topic in repository.topics %}
+                                    <a href="{% url 'repos:search' %}?topic={{ topic|urlencode }}" class="ba-pill">#{{ topic }}</a>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        {% if repository.generated_tags %}
+                            <h3 class="ba-eyebrow mt-4">Generated tags</h3>
+                            <div class="ba-chiprow mt-2">
+                                {% for tag in repository.generated_tags %}
+                                    <a href="{% url 'repos:search' %}?generated_tag={{ tag|urlencode }}" class="ba-pill">{{ tag }}</a>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </section>
+                {% endif %}
+
+                {% if more_from_owner %}
+                    <section class="ba-card ba-card-pad" aria-labelledby="repository-owner-heading">
+                        <h2 id="repository-owner-heading" class="ba-h3">More from {{ repository.owner }}</h2>
+                        <ul class="mt-3 space-y-1">
+                            {% for owner_repo in more_from_owner %}
+                                <li>
+                                    <a class="-mx-2 block rounded-lg px-2 py-2 transition hover:bg-[var(--ba-surface-3)]"
+                                       href="{{ owner_repo.get_absolute_url }}"
+                                       data-discovery-action="repository_more_from_owner">
+                                        <span class="flex items-baseline justify-between gap-3">
+                                            <span class="min-w-0 truncate text-sm font-semibold text-[var(--ba-text)]">{{ owner_repo.name }}</span>
+                                            <span class="ba-num shrink-0 text-xs ba-muted">&#9733; {{ owner_repo.stars|compact_number }}</span>
+                                        </span>
+                                        {% if owner_repo.description %}<span class="mt-0.5 line-clamp-1 block text-xs ba-muted">{{ owner_repo.description }}</span>{% endif %}
+                                    </a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </section>
+                {% endif %}
+
+                <section class="ba-card ba-card-pad" aria-labelledby="repository-ai-heading">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h2 id="repository-ai-heading" class="ba-h3">AI development signals</h2>
+                        <span class="ba-pill ba-num">{{ ai_development_signal_summary.total_count }} path{{ ai_development_signal_summary.total_count|pluralize }}</span>
+                    </div>
+                    <p class="mt-2 text-sm ba-muted">Agent instructions and tool configuration found in this repository.</p>
+                    {% if ai_development_signal_summary.has_signals %}
+                        <div class="ba-chiprow mt-3">
+                            {% for tool in ai_development_signal_summary.visible_tools %}
+                                <span class="ba-pill">{{ tool.name }}{% if tool.count > 1 %} <span class="ba-pill-count">{{ tool.count }}</span>{% endif %}</span>
+                            {% endfor %}
+                            {% if ai_development_signal_summary.extra_tool_count %}
+                                <span class="ba-pill">+{{ ai_development_signal_summary.extra_tool_count }}</span>
+                            {% endif %}
+                        </div>
+                        <details class="mt-3">
+                            <summary class="ba-link cursor-pointer text-sm">View paths</summary>
+                            <ul class="mt-2 space-y-0.5" role="list">
+                                {% for signal in ai_development_signal_summary.detail_signals %}
+                                    <li><a href="{{ signal.url }}" target="_blank" rel="noopener noreferrer" class="flex min-h-9 items-center truncate rounded-md font-mono text-xs text-[var(--ba-accent)] hover:underline" title="{{ signal.path }}">{{ signal.path }}</a></li>
+                                {% endfor %}
+                            </ul>
+                            {% if ai_development_signal_summary.detail_hidden_count %}
+                                <p class="mt-2 text-xs ba-muted">{{ ai_development_signal_summary.detail_hidden_count }} more path{{ ai_development_signal_summary.detail_hidden_count|pluralize }} detected.</p>
+                            {% endif %}
+                        </details>
+                    {% else %}
+                        <p class="mt-2 text-sm font-semibold ba-muted">No config files detected.</p>
+                    {% endif %}
+                    {% if repository_file_starting_points %}
+                        <div class="mt-4 border-t pt-4" style="border-color: var(--ba-line)">
+                            <p class="text-xs ba-muted">
+                                Explore indexed repositories with these instruction or planning files.
+                                File detection is not a quality, compatibility, or safety assessment;
+                                check the actual instructions upstream.
+                            </p>
+                            <div class="ba-chiprow mt-3">
+                                {% for entry in repository_file_starting_points %}
+                                    <a href="{{ entry.url }}"
+                                       data-discovery-action="repository_file_discovery"
+                                       class="ba-pill ba-pill-lg ba-pill-accent">
+                                        <span class="break-all">Find repos with {{ entry.label }} →</span>
+                                    </a>
+                                {% endfor %}
+                            </div>
+                            <p class="mt-3 text-xs ba-muted">
+                                AGENTS.md, CLAUDE.md, and GEMINI.md searches also match nested paths.
+                                Other file searches require the exact repository-root path.
+                                To require several files, select them together in the search filters.
+                            </p>
+                        </div>
+                    {% endif %}
+                </section>
+
+                <section class="ba-card ba-card-pad" aria-labelledby="repository-metadata-heading">
+                    <h2 id="repository-metadata-heading" class="ba-h3">Details</h2>
+                    <dl class="mt-3 space-y-2 text-sm">
+                        {% if repository.default_branch %}
+                            <div class="flex justify-between gap-4"><dt class="ba-muted">Default branch</dt><dd class="font-mono">{{ repository.default_branch }}</dd></div>
+                        {% endif %}
+                        {% if repository.github_created_at %}
+                            <div class="flex justify-between gap-4"><dt class="ba-muted">Created</dt><dd class="ba-num">{{ repository.github_created_at|date:"Y-m-d" }}</dd></div>
+                        {% endif %}
+                        {% if repository.first_commit_at %}
+                            <div class="flex justify-between gap-4"><dt class="ba-muted">First commit</dt><dd class="ba-num">{{ repository.first_commit_at|date:"Y-m-d" }}</dd></div>
+                        {% endif %}
+                        {% if repository.github_pushed_at %}
+                            <div class="flex justify-between gap-4"><dt class="ba-muted">Last pushed</dt><dd class="ba-num">{{ repository.github_pushed_at|date:"Y-m-d" }}</dd></div>
+                        {% endif %}
+                        {% if repository.last_synced_at %}
+                            <div class="flex justify-between gap-4"><dt class="ba-muted">Last synced</dt><dd class="ba-num">{{ repository.last_synced_at|date:"Y-m-d H:i" }}</dd></div>
+                        {% endif %}
+                        <div class="flex justify-between gap-4"><dt class="ba-muted">Archived</dt><dd>{% if repository.last_synced_at %}{{ repository.is_archived|yesno:"Yes,No" }}{% else %}Not checked{% endif %}</dd></div>
+                        <div class="flex justify-between gap-4"><dt class="ba-muted">Stored snapshots</dt><dd class="ba-num">{% if performance.has_history %}{{ performance.snapshot_count|intcomma }}{% else %}0{% endif %}</dd></div>
+                    </dl>
+                    <p class="mt-4 text-xs leading-5 ba-muted" data-repository-evaluation>
+                        Archive status reflects the last catalog sync, not a maintenance assessment.
+                        Check recent releases, issue responses, and fit for your project with the
+                        <a href="{% url 'blog:post_detail' slug='how-to-shortlist-github-repositories' %}"
+                           class="ba-link">repository shortlisting checklist</a>.
+                    </p>
+                    {% if repository.readme_url and not readme_preview_html %}
+                        <a href="{{ repository.readme_url }}" target="_blank" rel="noopener" class="ba-btn ba-btn-secondary ba-btn-sm mt-4 w-full">README</a>
+                    {% endif %}
+                </section>
+
+                {% if user.is_superuser %}
+                    <section class="ba-card ba-card-pad ba-card-soft" aria-labelledby="newsletter-admin-heading">
+                        <h2 id="newsletter-admin-heading" class="ba-h3">Newsletter tracking admin</h2>
+                        <p class="mt-1 text-sm ba-muted">
                             {% if repository.newsletter_tracking_enabled %}
                                 Tracking since {{ repository.newsletter_tracking_started_at|date:"Y-m-d H:i"|default:"n/a" }}.
                                 {% if repository.newsletter_tracking_last_polled_at %}
@@ -258,297 +461,24 @@
                             {% endif %}
                         </p>
                         {% if repository.newsletter_tracking_last_error %}
-                            <p class="mt-2 text-sm font-medium text-red-700 dark:text-red-300">{{ repository.newsletter_tracking_last_error }}</p>
+                            <p class="mt-2 text-sm font-medium ba-down">{{ repository.newsletter_tracking_last_error }}</p>
                         {% endif %}
-                    </div>
-                    {% if repository.newsletter_tracking_enabled %}
-                        <form method="post"
-                              action="{% url 'repos:repo_newsletter_disable' owner=repository.owner name=repository.name %}">
-                            {% csrf_token %}
-                            <button type="submit"
-                                    class="inline-flex min-h-11 items-center justify-center rounded-xl border border-red-200 bg-white px-4 text-sm font-semibold text-red-700 transition hover:bg-red-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 dark:border-red-900 dark:bg-gray-950 dark:text-red-300 dark:hover:bg-red-950">
-                                Stop tracking
-                            </button>
-                        </form>
-                    {% endif %}
-                </div>
-            </section>
-        {% endif %}
-
-        <div class="mt-6 space-y-6">
-            <div class="flex flex-col gap-6">
-                <div class="grid gap-8">
-                    <section class="rounded-2xl border border-green-950/10 bg-green-50/70 p-5 dark:border-white/10 dark:bg-gray-900"
-                             aria-labelledby="repository-ai-heading">
-                        <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                            <div class="flex min-w-0 flex-col gap-2">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <h2 id="repository-ai-heading" class="text-balance text-lg font-semibold text-gray-950 dark:text-white">AI development signals</h2>
-                                    <p class="rounded-full bg-white px-2.5 py-1 text-sm font-semibold tabular-nums text-gray-600 ring-1 ring-green-950/10 dark:bg-gray-950 dark:text-gray-300 dark:ring-white/10">{{ ai_development_signal_summary.total_count }} path{{ ai_development_signal_summary.total_count|pluralize }}</p>
-                                </div>
-                                <p class="max-w-[62ch] text-pretty text-base text-gray-600 dark:text-gray-300 sm:text-sm">Agent instructions and tool configuration found in this repository.</p>
-                            </div>
-                            {% if ai_development_signal_summary.has_signals %}
-                                <div class="flex flex-wrap items-center gap-2 lg:justify-end">
-                                    {% for tool in ai_development_signal_summary.visible_tools %}
-                                        <p class="rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 ring-1 ring-gray-950/10 dark:bg-gray-950 dark:text-gray-200 dark:ring-white/10">{{ tool.name }}{% if tool.count > 1 %} <span class="text-gray-400">{{ tool.count }}</span>{% endif %}</p>
-                                    {% endfor %}
-                                    {% if ai_development_signal_summary.extra_tool_count %}
-                                        <p class="rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-gray-500 ring-1 ring-gray-950/10 dark:bg-gray-950 dark:text-gray-400 dark:ring-white/10">+{{ ai_development_signal_summary.extra_tool_count }}</p>
-                                    {% endif %}
-                                    <details class="group relative">
-                                        <summary class="relative flex min-h-9 cursor-pointer list-none items-center rounded-full bg-green-100 px-3 text-sm font-semibold text-green-800 ring-1 ring-green-700/20 hover:bg-green-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 dark:bg-white/10 dark:text-white dark:ring-white/10 dark:hover:bg-white/15">
-                                            View paths
-                                            <span class="pointer-fine:hidden absolute top-1/2 left-1/2 size-[max(100%,3rem)] -translate-1/2" aria-hidden="true"></span>
-                                        </summary>
-                                        <div class="absolute right-0 z-20 mt-2 w-60 rounded-xl bg-white p-3 shadow-xl ring-1 ring-black/5 sm:w-96 dark:bg-gray-900 dark:shadow-none dark:ring-white/10">
-                                            <ul class="flex flex-col gap-1" role="list">
-                                                {% for signal in ai_development_signal_summary.detail_signals %}
-                                                    <li><a href="{{ signal.url }}" target="_blank" rel="noopener noreferrer" class="flex min-h-11 items-center truncate rounded-lg px-3 font-mono text-sm text-green-700 hover:bg-green-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 dark:text-green-300 dark:hover:bg-white/5" title="{{ signal.path }}">{{ signal.path }}</a></li>
-                                                {% endfor %}
-                                            </ul>
-                                            {% if ai_development_signal_summary.detail_hidden_count %}
-                                                <p class="border-t border-gray-950/10 px-3 pt-3 text-sm text-gray-500 dark:border-white/10 dark:text-gray-400">{{ ai_development_signal_summary.detail_hidden_count }} more path{{ ai_development_signal_summary.detail_hidden_count|pluralize }} detected.</p>
-                                            {% endif %}
-                                        </div>
-                                    </details>
-                                </div>
-                            {% else %}
-                                <p class="text-base font-semibold text-gray-500 dark:text-gray-400 sm:text-sm">No config files detected.</p>
+                        <div class="mt-3 flex flex-wrap gap-2">
+                            <form method="post" action="{% url 'repos:repo_rescan' owner=repository.owner name=repository.name %}">
+                                {% csrf_token %}
+                                <button type="submit" class="ba-btn ba-btn-secondary ba-btn-sm">Rescan repo</button>
+                            </form>
+                            {% if repository.newsletter_tracking_enabled %}
+                                <form method="post"
+                                      action="{% url 'repos:repo_newsletter_disable' owner=repository.owner name=repository.name %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="ba-btn ba-btn-secondary ba-btn-sm">Stop tracking</button>
+                                </form>
                             {% endif %}
                         </div>
-                        {% if repository_file_starting_points %}
-                            <div class="mt-4 border-t border-green-950/10 pt-4 dark:border-white/10">
-                                <p class="text-sm text-gray-600 dark:text-gray-300">
-                                    Explore indexed repositories with these instruction or planning files.
-                                    File detection is not a quality, compatibility, or safety assessment;
-                                    check the actual instructions upstream.
-                                </p>
-                                <div class="mt-3 flex flex-wrap gap-2">
-                                    {% for entry in repository_file_starting_points %}
-                                        <a href="{{ entry.url }}"
-                                           data-discovery-action="repository_file_discovery"
-                                           class="inline-flex min-h-11 max-w-full items-center rounded-xl border border-green-200 bg-white px-3 py-2 text-sm font-semibold text-green-800 hover:bg-green-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 dark:border-gray-700 dark:bg-gray-950 dark:text-green-300 dark:hover:bg-green-950 dark:focus-visible:ring-offset-gray-950">
-                                            <span class="break-all">Find repos with {{ entry.label }} →</span>
-                                        </a>
-                                    {% endfor %}
-                                </div>
-                                <p class="mt-3 text-sm text-gray-600 dark:text-gray-300">
-                                    AGENTS.md, CLAUDE.md, and GEMINI.md searches also match nested paths.
-                                    Other file searches require the exact repository-root path.
-                                    To require several files, select them together in the search filters.
-                                </p>
-                            </div>
-                        {% endif %}
-                    </section>
-
-                {% if performance.has_history %}
-                  <section class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-950/10 dark:bg-gray-950 dark:shadow-none dark:ring-white/10"
-                           aria-labelledby="repository-growth-heading">
-                        <h2 id="repository-growth-heading" class="sr-only">Growth history</h2>
-                        {{ repository_history_chart_data|json_script:"repository-history-data" }}
-                        <div class="flex flex-col gap-5">
-                            <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-                                <div class="flex min-w-0 flex-col gap-1">
-                                    <h3 class="text-balance text-lg font-semibold text-gray-950 dark:text-white">Tracked growth</h3>
-                                    <p class="text-pretty text-base text-gray-500 dark:text-gray-400 sm:text-sm">
-                                        {{ performance.snapshot_count }} observed capture{{ performance.snapshot_count|pluralize }} since {{ performance.first_snapshot.captured_at|date:"Y-m-d" }}. Observed captures are shown by default.
-                                    </p>
-                                </div>
-                                <p class="shrink-0 text-base text-gray-500 dark:text-gray-400 sm:text-sm">
-                                    Stars from first capture {{ performance.stars_since_first_label }}
-                                </p>
-                            </div>
-                            <div class="flex flex-col gap-3 border-t border-gray-950/10 pt-4 dark:border-white/10"
-                                 data-repository-history-range-controls
-                                 data-chart-range-type="all"
-                                 data-chart-mode="observed"
-                                 data-history-source="repository-history-data">
-                                {% if repository.github_created_at or repository.first_commit_at %}
-                                    <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                                        <div>
-                                            <h4 id="repository-history-mode-heading-{{ repository.pk }}"
-                                                class="text-base font-semibold text-gray-950 dark:text-white sm:text-sm">Chart data</h4>
-                                            <p class="mt-1 text-base font-medium text-gray-500 dark:text-gray-400 sm:text-sm"
-                                               data-chart-mode-summary>Observed captures only</p>
-                                        </div>
-                                        <div class="flex flex-wrap gap-2"
-                                             role="group"
-                                             aria-labelledby="repository-history-mode-heading-{{ repository.pk }}">
-                                            <button type="button"
-                                                    class="rounded-full bg-green-700 px-3 py-1.5 text-sm font-semibold text-white focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 dark:bg-green-500 dark:text-gray-950"
-                                                    data-chart-mode-value="observed"
-                                                    aria-pressed="true">Observed</button>
-                                            <button type="button"
-                                                    class="rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 ring-1 ring-gray-950/10 hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 dark:bg-gray-950 dark:text-gray-300 dark:ring-white/10 dark:hover:bg-gray-900"
-                                                    data-chart-mode-value="inferred"
-                                                    aria-pressed="false">Inferred</button>
-                                        </div>
-                                    </div>
-                                {% endif %}
-                                <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                                    <div>
-                                        <h4 id="repository-history-range-heading-{{ repository.pk }}"
-                                            class="text-base font-semibold text-gray-950 dark:text-white sm:text-sm">Time horizon</h4>
-                                        <p class="mt-1 text-base font-medium text-gray-500 dark:text-gray-400 sm:text-sm"
-                                           data-chart-range-summary>All tracked data</p>
-                                    </div>
-                                    <div class="flex flex-wrap gap-2"
-                                         role="group"
-                                         aria-labelledby="repository-history-range-heading-{{ repository.pk }}"
-                                         data-chart-range-presets>
-                                        <button type="button"
-                                                class="rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 ring-1 ring-gray-950/10 hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 dark:bg-gray-950 dark:text-gray-300 dark:ring-white/10 dark:hover:bg-gray-900"
-                                                data-chart-range-value="7"
-                                                aria-pressed="false">7 days</button>
-                                        <button type="button"
-                                                class="rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 ring-1 ring-gray-950/10 hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 dark:bg-gray-950 dark:text-gray-300 dark:ring-white/10 dark:hover:bg-gray-900"
-                                                data-chart-range-value="30"
-                                                aria-pressed="false">30 days</button>
-                                        <button type="button"
-                                                class="rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 ring-1 ring-gray-950/10 hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 dark:bg-gray-950 dark:text-gray-300 dark:ring-white/10 dark:hover:bg-gray-900"
-                                                data-chart-range-value="90"
-                                                aria-pressed="false">90 days</button>
-                                        <button type="button"
-                                                class="rounded-full bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 ring-1 ring-gray-950/10 hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 dark:bg-gray-950 dark:text-gray-300 dark:ring-white/10 dark:hover:bg-gray-900"
-                                                data-chart-range-value="365"
-                                                aria-pressed="false">1 year</button>
-                                        <button type="button"
-                                                class="rounded-full bg-green-700 px-3 py-1.5 text-sm font-semibold text-white focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 dark:bg-green-500 dark:text-gray-950"
-                                                data-chart-range-value="all"
-                                                aria-pressed="true">All</button>
-                                    </div>
-                                </div>
-                                <details class="group rounded-xl bg-gray-50/70 ring-1 ring-gray-950/10 dark:bg-gray-900/60 dark:ring-white/10">
-                                    <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2 text-base font-semibold text-gray-700 marker:hidden dark:text-gray-200 sm:text-sm">
-                                        Custom date range
-                                        <span class="text-gray-400 transition group-open:rotate-180" aria-hidden="true">&#8964;</span>
-                                    </summary>
-                                    <div class="grid gap-3 border-t border-gray-950/10 p-4 text-base font-semibold text-gray-600 dark:border-white/10 dark:text-gray-300 sm:grid-cols-2 sm:text-sm"
-                                         aria-label="Custom chart date range">
-                                        <label class="grid gap-1">
-                                            <span>Start</span>
-                                            <input type="date"
-                                                   class="w-full rounded-lg border-gray-300 text-base text-gray-900 shadow-sm focus:border-green-500 focus:ring-green-500 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100 sm:text-sm"
-                                                   data-chart-custom-start>
-                                        </label>
-                                        <label class="grid gap-1">
-                                            <span>End</span>
-                                            <input type="date"
-                                                   class="w-full rounded-lg border-gray-300 text-base text-gray-900 shadow-sm focus:border-green-500 focus:ring-green-500 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100 sm:text-sm"
-                                                   data-chart-custom-end>
-                                        </label>
-                                    </div>
-                                </details>
-                            </div>
-                            <div class="@container">
-                                <div class="grid gap-5 @4xl:grid-cols-2">
-                                    <section class="flex min-w-0 flex-col gap-4 overflow-hidden rounded-2xl bg-gray-50/70 p-5 ring-1 ring-gray-950/10 dark:bg-gray-900/60 dark:ring-white/10"
-                                             data-repository-history-chart
-                                             data-history-source="repository-history-data" data-metric="stars" data-label="Stars">
-                                        <div class="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-                                            <h4 class="text-balance text-base font-semibold text-gray-950 dark:text-white">Stars history</h4>
-                                            <p class="text-base text-gray-500 dark:text-gray-400 sm:text-sm"
-                                               data-chart-mode-label>Observed snapshots</p>
-                                        </div>
-                                        <div class="h-72 w-full sm:h-80" data-chart-plot></div>
-                                    </section>
-                                    <section class="flex min-w-0 flex-col gap-4 overflow-hidden rounded-2xl bg-gray-50/70 p-5 ring-1 ring-gray-950/10 dark:bg-gray-900/60 dark:ring-white/10"
-                                             data-repository-history-chart
-                                             data-history-source="repository-history-data" data-metric="commit_count" data-label="Commits">
-                                        <div class="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
-                                            <h4 class="text-balance text-base font-semibold text-gray-950 dark:text-white">Commits history</h4>
-                                            <p class="text-base text-gray-500 dark:text-gray-400 sm:text-sm"
-                                               data-chart-mode-label>Observed snapshots</p>
-                                        </div>
-                                        <div class="h-72 w-full sm:h-80" data-chart-plot></div>
-                                    </section>
-                                </div>
-                            </div>
-                        </div>
-                  </section>
-                {% endif %}
-                </div>
-
-                {% if best_guides %}
-                    {% include "repos/_best_guides.html" with best_guides_heading_id="repository-best-guides-heading" best_guides_heading="Featured in Browse Awesome guides" best_guides_intro="This repository is one of the picks in these guides, with notes on what it does, how to install it, and its license and maturity caveats. Check the upstream repository before you rely on it." best_guides_action="repository_best_guide" best_guides_class="" %}
-                {% endif %}
-
-                {% if newsletter_issues %}
-                    <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-950"
-                             aria-labelledby="repository-updates-heading">
-                        <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-                            <div>
-                                <h2 id="repository-updates-heading"
-                                    class="text-xl font-black tracking-tight text-gray-950 dark:text-white">Updates</h2>
-                                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Latest generated repository updates.</p>
-                            </div>
-                            <a class="touch-inline-link text-sm text-green-700 hover:underline dark:text-green-300"
-                               href="{% url 'repos:newsletter_issue_list' owner=repository.owner name=repository.name %}">View all</a>
-                        </div>
-                        <div class="mt-5 grid gap-4 md:grid-cols-2">
-                            {% for issue in newsletter_issues %}
-                                <article class="rounded-xl border border-gray-200 bg-gray-50 p-4 dark:border-gray-800 dark:bg-gray-900">
-                                    <div class="text-xs font-semibold uppercase tracking-wide text-green-700 dark:text-green-300">
-                                        {{ issue.get_cadence_display }} &middot; {{ issue.period_start|date:"M d, Y" }}
-                                    </div>
-                                    <h3 class="mt-2 font-semibold text-gray-950 dark:text-white">
-                                        <a class="inline-flex min-h-11 max-w-full items-center rounded-md hover:text-green-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500"
-                                           href="{{ issue.get_absolute_url }}">{{ issue.title }}</a>
-                                    </h3>
-                                    <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">
-                                        {{ issue.commit_count }} commit{{ issue.commit_count|pluralize }}
-                                    </p>
-                                </article>
-                            {% endfor %}
-                        </div>
                     </section>
                 {% endif %}
-
-                {% if similar_repositories %}
-                    <section class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-950"
-                             aria-labelledby="repository-similar-heading">
-                        <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-                            <div>
-                                <h2 id="repository-similar-heading"
-                                    class="text-xl font-black tracking-tight text-gray-950 dark:text-white">Similar repositories</h2>
-                                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Nearest indexed repositories by embedding similarity.</p>
-                            </div>
-                            <a href="{% url 'similar_repositories' %}?repo={{ repository.full_name|urlencode }}"
-                               data-discovery-action="repository_similar_tool"
-                               class="inline-flex min-h-11 items-center text-sm font-semibold text-green-700 underline dark:text-green-400">See more similar repositories</a>
-                        </div>
-                        <div class="mt-5 space-y-3">
-                            {% for similar_repo in similar_repositories %}
-                                <article class="rounded-2xl border border-gray-200 bg-gray-50/80 p-5 transition hover:border-green-200 hover:bg-green-50/60 dark:border-gray-800 dark:bg-gray-900/60 dark:hover:border-green-900/70 dark:hover:bg-green-950/20">
-                                    <div class="grid gap-4 md:grid-cols-[minmax(0,1fr)_auto] md:items-start">
-                                        <div class="min-w-0">
-                                            <h3 class="break-words text-lg font-bold leading-snug text-gray-950 dark:text-white">
-                                                <a class="inline-flex min-h-11 max-w-full items-center rounded-md hover:text-green-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500"
-                                                   href="{{ similar_repo.get_absolute_url }}">{{ similar_repo.full_name }}</a>
-                                            </h3>
-                                            <p class="mt-2 max-w-3xl text-sm leading-6 text-gray-600 dark:text-gray-300">{{ similar_repo.description|default:"No description." }}</p>
-                                        </div>
-                                        <div class="w-fit rounded-full bg-white px-3 py-1 text-xs font-semibold tabular-nums text-gray-600 ring-1 ring-gray-200 dark:bg-gray-950 dark:text-gray-300 dark:ring-gray-800">
-                                            {{ similar_repo.stars|intcomma }} stars
-                                        </div>
-                                    </div>
-                                    <div class="mt-4 flex flex-wrap gap-2 text-xs text-gray-500 dark:text-gray-400">
-                                        {% if similar_repo.language %}
-                                            <span class="repo-chip repo-chip-neutral">{{ similar_repo.language }}</span>
-                                        {% endif %}
-                                        <span class="repo-chip repo-chip-neutral">{{ similar_repo.awesome_count }} awesome list{{ similar_repo.awesome_count|pluralize }}</span>
-                                        {% for tag in similar_repo.generated_tags|slice:":3" %}
-                                            <span class="repo-chip repo-chip-insight">{{ tag }}</span>
-                                        {% endfor %}
-                                    </div>
-                                </article>
-                            {% endfor %}
-                        </div>
-                    </section>
-                {% endif %}
-            </div>
-
+            </aside>
         </div>
     </section>
 {% endblock content %}

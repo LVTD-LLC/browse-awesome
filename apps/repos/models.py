@@ -203,6 +203,7 @@ class Repository(BaseModel):
             models.Index(fields=["first_commit_at"]),
             models.Index(fields=["is_archived"]),
             models.Index(fields=["language"]),
+            models.Index(fields=["owner"], name="repo_owner_idx"),
             models.Index(fields=["uses_ai_for_development"]),
             models.Index(fields=["is_awesome_list_candidate"], name="repo_is_awesome_list_idx"),
             models.Index(fields=["newsletter_tracking_enabled", "full_name"]),

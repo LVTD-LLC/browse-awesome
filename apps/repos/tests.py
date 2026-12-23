@@ -118,7 +118,7 @@ def assert_repository_detail_link(content: str, full_name: str) -> None:
     path = f"/repos/{full_name}/"
     assert re.search(
         rf'<a\b(?=[^>]*\bhref="{re.escape(path)}")'
-        r'(?=[^>]*\bclass="[^"]*\btext-lg\b[^"]*\bfont-bold\b)[^>]*>',
+        r'(?=[^>]*\bclass="[^"]*\bba-repo-name\b)(?=[^>]*\bdata-shortcut-list-target\b)[^>]*>',
         content,
     )
 
@@ -1005,7 +1005,7 @@ def test_starred_repository_search_skips_full_snapshot_metrics(
 
     assert response.status_code == 200
     assert calls == [False]
-    assert b"1 history point" in response.content
+    assert b'class="ba-spark ba-spark-up"' in response.content
 
 
 @pytest.mark.django_db
@@ -5468,14 +5468,14 @@ def test_search_page_renders(client):
     content = response.content
     assert response.status_code == 200
     assert b"django/django" in content
-    assert b"Star growth, last 7 days" in content
+    assert b"Stars, 7 days" in content
     assert b"+1,000" in content
     assert b"+1.3%" in content
-    assert b"Commit velocity, last 7 days" in content
+    assert b"Commits, 7 days" in content
     assert b"+100" in content
     assert b"+0.1%" in content
     assert b"Search repositories" in content
-    assert b"Filter and sort repositories" in content
+    assert b"data-filter-basics" in content
     assert b"More filters" in content
     assert b"Any GitHub topic" in content
     assert b"Any detected framework" in content
@@ -5490,9 +5490,8 @@ def test_search_page_renders(client):
     )
     assert b"Direction" in content
     assert_option_label_with_count(content, "django", 1)
-    assert b"Stack" in content
-    assert b"GitHub topics" in content
-    assert b"Generated tags" in content
+    assert b"Lists, topics and stats" in content
+    assert b'class="ba-spark ba-spark-up"' in content
     assert b'href="/repos/?language=Python"' in content
     assert b'href="/repos/?topic=django"' in content
     assert b'href="/repos/?stack=django"' in content
@@ -6116,7 +6115,7 @@ def test_search_page_humanizes_stars_and_hides_tracked_star_growth(client):
 
     assert response.status_code == 200
     assert b"123,456" in response.content
-    assert b"2 history points" in response.content
+    assert b'class="ba-spark ba-spark-down"' in response.content
     assert b"-65 tracked" not in response.content
     assert b" tracked</div>" not in response.content
     assert b'href="/blog/github-star-growth/"' in response.content
@@ -6151,7 +6150,8 @@ def test_search_page_hides_tracked_commit_growth(client):
     response = client.get(reverse("repos:search"), {"q": "framework"})
 
     assert response.status_code == 200
-    assert b"90 commits" in response.content
+    assert b"+20" in response.content
+    assert b"Commits, 7 days" in response.content
     assert b"+20 commits tracked" not in response.content
     assert b"commits tracked" not in response.content
 
@@ -6210,14 +6210,15 @@ def test_awesome_list_list_page_renders_activity_metrics(client):
     assert response.context["awesome_lists"][0].indexed_repo_count == 1
     assert response.context["total_indexed_links"] == 1
     assert b"Awesome Django" in response.content
-    assert b"first commit" in response.content
+    assert b"Top picks" in response.content
+    assert b'href="/repos/django/django/"' in response.content
+    assert b"repos indexed" in response.content
     assert b"Young List" not in response.content
     assert b"Inactive List" not in response.content
     assert b"wsvincent/awesome-django" in response.content
     assert b"README repos" in response.content
     assert b"1,200" in response.content
     assert b"42" in response.content
-    assert b"350" in response.content
     assert b"django" in response.content
     assert b"Request a list" in response.content
     assert b"requestListOpen" in response.content
@@ -6520,13 +6521,13 @@ def test_awesome_list_detail_page_filters_repositories(client):
     content = response.content.decode()
     assert "django/django" in content
     assert "nodejs/node" not in content
-    assert "first commit" in content
+    assert "First commit" in content
     assert_option_label_with_count(content, "django", 1)
     assert_option_label_with_count(content, "Django", 1)
     assert_option_label_with_count(content, "web-framework", 1)
     assert 'name="mode"' in content
     assert 'name="list"' not in content
-    assert 'class="md:col-span-2 lg:col-span-1 min-w-0"' in content
+    assert 'placeholder="Search this list"' in content
     assert "List: awesome-python" not in content
     assert 'href="/blog/github-star-growth/"' in content
     assert 'data-discovery-action="filter_growth_guide"' in content
@@ -6625,7 +6626,7 @@ def test_awesome_list_detail_page_sorts_by_cross_list_mentions(client):
     repos = list(response.context["page_obj"].object_list)
     assert [repo.full_name for repo in repos] == ["owner/popular", "owner/solo"]
     assert repos[0].awesome_count == 2
-    assert b"2 list mentions" in response.content
+    assert re.search(rb"2\s+<small>list mentions</small>", response.content)
 
 
 @pytest.mark.django_db
@@ -6956,8 +6957,7 @@ def test_repository_detail_page_renders_performance_history(client, django_user_
     assert b"Save it for later" not in response.content
     assert response.content.count(b"data-repository-updates-modal-open") == 1
     assert b"Follow updates" in response.content
-    assert response.content.count(b"bg-green-700") >= 2
-    assert response.content.count(b"dark:bg-green-500 dark:text-green-950") >= 2
+    assert response.content.count(b"ba-btn ba-btn-primary") >= 1
     assert response.content.count(b"data-repository-updates-modal\n") == 1
     assert b"data-repository-updates-modal-close" in response.content
     assert b'role="dialog"' in response.content
@@ -6982,21 +6982,18 @@ def test_repository_detail_page_renders_performance_history(client, django_user_
     assert b"1 awesome list" in response.content
     assert b"Awesome Django" in response.content
     assert awesome_list.get_absolute_url().encode() in response.content
-    assert response.content.count(b">Classification<") == 1
+    assert response.content.count(b">Explore related<") == 1
     assert b"Search any label to find related repositories." not in response.content
     assert b">Generated tags<" in response.content
     assert b">Technology stack<" in response.content
     assert b">Django<" in response.content
     assert b">Detected stack<" not in response.content
-    assert response.content.count(b">Metadata<") == 1
-    assert b">Language<" in response.content
-    assert b">License<" in response.content
+    assert response.content.count(b">Details<") == 1
     assert b">Default branch<" in response.content
     assert b">Created<" in response.content
     assert b">README<" in response.content
-    assert response.content.count(b">Activity and growth<") == 1
     assert b"Stars" in response.content
-    assert b"last 7 days" in response.content
+    assert b"in 7 days" in response.content
     assert b"Commits" in response.content
     assert b"Stars since tracking" in response.content
     assert b"Stored snapshots" in response.content
@@ -7006,32 +7003,28 @@ def test_repository_detail_page_renders_performance_history(client, django_user_
     summary_end = response.content.index(b"</header>", summary_start)
     assert b"repo-chip" not in response.content[:summary_start]
     summary = response.content[summary_start:summary_end]
-    assert b"bg-white text-gray-950" in summary
-    assert b"dark:bg-gray-950 dark:text-white" in summary
-    assert b"bg-gray-50/60" in summary
-    assert b"dark:bg-white/[0.02]" in summary
+    assert b"ba-statgrid" in summary
+    assert b"Stars since tracking" in summary
     assert (
         b'data-repository-summary class="overflow-hidden rounded-2xl bg-gray-950'
         not in response.content
     )
-    assert summary_start < response.content.index(b">Activity and growth<") < summary_end
     assert b"Tracked growth" in response.content
-    assert response.content.index(b"AI development signals") < response.content.index(
-        b"Tracked growth"
+    assert response.content.index(b"Tracked growth") < response.content.index(
+        b"AI development signals"
     )
     assert b"123,456" in response.content
     assert b"32,000" in response.content
     assert b'href="/repos/?topic=django"' in response.content
     assert b"Stars history" in response.content
     assert b"Commits history" in response.content
-    assert b"Time horizon" in response.content
-    assert b"Chart data" in response.content
+    assert b'aria-label="Time horizon"' in response.content
+    assert b'aria-label="Chart data"' in response.content
     assert b"Observed" in response.content
     assert b"Inferred" in response.content
     assert b'data-chart-mode="observed"' in response.content
     assert b'data-chart-mode-value="observed"' in response.content
     assert b'data-chart-mode-value="inferred"' in response.content
-    assert f"repository-history-range-heading-{repo.pk}".encode() in response.content
     assert b'data-chart-range-type="all"' in response.content
     assert b"data-chart-range-presets" in response.content
     assert b'data-chart-range-value="7"' in response.content
@@ -7049,7 +7042,7 @@ def test_repository_detail_page_renders_performance_history(client, django_user_
     assert b'data-metric="commit_count"' in response.content
     assert response.content.count(b"data-repository-history-chart") == 2
     assert b"data-chart-style" not in response.content
-    assert b"Observed captures are shown by default." in response.content
+    assert b"observed capture" in response.content
     assert response.content.count(b"Observed snapshots") == 2
     assert b'"stars": 123431' in response.content
     assert b'"commit_count": 90' in response.content

@@ -1,7 +1,7 @@
 <section aria-labelledby="{{ best_guides_heading_id }}"
-         class="{{ best_guides_class }} rounded-2xl border border-gray-200 bg-gray-50 p-5 dark:border-gray-800 dark:bg-gray-900">
+         class="{{ best_guides_class }} ba-card ba-card-pad ba-card-soft">
     <h2 id="{{ best_guides_heading_id }}"
-        class="text-xl font-bold tracking-tight text-gray-950 dark:text-white">{{ best_guides_heading }}</h2>
+        class="ba-h2">{{ best_guides_heading }}</h2>
     <p class="mt-3 max-w-3xl text-sm leading-6 text-gray-600 dark:text-gray-300">{{ best_guides_intro }}</p>
     <ul class="mt-4 grid gap-3 md:grid-cols-2">
         {% for guide in best_guides %}

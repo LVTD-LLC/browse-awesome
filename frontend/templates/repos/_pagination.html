@@ -1,0 +1,21 @@
+{% if page_obj.has_other_pages %}
+    <nav class="ba-pagination" aria-label="{{ pagination_label|default:'Pagination' }}">
+        {% if page_obj.has_previous %}
+            <a class="ba-btn ba-btn-secondary shortcut-hint"
+               href="?page={{ page_obj.previous_page_number }}{% if querystring %}&amp;{{ querystring }}{% endif %}"
+               data-shortcut-page="previous">
+                Previous
+                <kbd class="ba-kbd hidden lg:inline-flex" aria-hidden="true">P</kbd>
+            </a>
+        {% endif %}
+        <span class="ba-num">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+            <a class="ba-btn ba-btn-secondary shortcut-hint"
+               href="?page={{ page_obj.next_page_number }}{% if querystring %}&amp;{{ querystring }}{% endif %}"
+               data-shortcut-page="next">
+                Next
+                <kbd class="ba-kbd hidden lg:inline-flex" aria-hidden="true">N</kbd>
+            </a>
+        {% endif %}
+    </nav>
+{% endif %}

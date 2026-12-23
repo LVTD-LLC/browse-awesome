@@ -37,13 +37,13 @@
                 {% endif %}
                 <nav class="ml-auto hidden items-center gap-1 lg:flex"
                      aria-label="Primary navigation">
-                    <a href="{% url 'landing' %}" class="index-link px-3" {% if current_name == "landing" %}aria-current="page"{% endif %}>Discover</a>
+                    <a href="{% url 'landing' %}" class="ba-nav-link" {% if current_name == "landing" %}aria-current="page"{% endif %}>Discover</a>
                     <a href="{% url 'repos:search' %}"
                        data-shortcut-link
                        data-shortcut-key="r"
                        data-shortcut-label="Repositories"
                        {% if current_namespace == "repos" and current_name == "search" or current_namespace == "repos" and current_name == "repo_detail" %}aria-current="page"{% endif %}
-                       class="inline-flex min-h-11 items-center rounded-md px-4 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-gray-950 {% if current_namespace == "repos" and current_name == "search" or current_namespace == "repos" and current_name == "repo_detail" %}bg-gray-950 text-white shadow-sm dark:bg-white dark:text-gray-950{% else %}text-gray-700 hover:bg-gray-100 hover:text-gray-950 dark:text-gray-300 dark:hover:bg-gray-900 dark:hover:text-white{% endif %}">
+                       class="ba-nav-link">
                         <span class="shortcut-hint">
                             Repos
                         </span>
@@ -53,7 +53,7 @@
                        data-shortcut-key="l"
                        data-shortcut-label="Awesome lists"
                        {% if current_namespace == "repos" and current_name == "list" or current_namespace == "repos" and current_name == "list_detail" or current_namespace == "repos" and current_name == "request_list" %}aria-current="page"{% endif %}
-                       class="inline-flex min-h-11 items-center rounded-md px-4 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-gray-950 {% if current_namespace == "repos" and current_name == "list" or current_namespace == "repos" and current_name == "list_detail" or current_namespace == "repos" and current_name == "request_list" %}bg-gray-950 text-white shadow-sm dark:bg-white dark:text-gray-950{% else %}text-gray-700 hover:bg-gray-100 hover:text-gray-950 dark:text-gray-300 dark:hover:bg-gray-900 dark:hover:text-white{% endif %}">
+                       class="ba-nav-link">
                         <span class="shortcut-hint">
                             Lists
                         </span>
@@ -64,7 +64,7 @@
                        data-shortcut-label="Guides"
                        data-discovery-action="nav_best_guides"
                        {% if current_namespace == "guides" or current_namespace == "best" or current_namespace == "blog" %}aria-current="page"{% endif %}
-                       class="inline-flex min-h-11 items-center rounded-md px-4 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-gray-950 {% if current_namespace == "guides" or current_namespace == "best" or current_namespace == "blog" %}bg-gray-950 text-white shadow-sm dark:bg-white dark:text-gray-950{% else %}text-gray-700 hover:bg-gray-100 hover:text-gray-950 dark:text-gray-300 dark:hover:bg-gray-900 dark:hover:text-white{% endif %}">
+                       class="ba-nav-link">
                         <span class="shortcut-hint">
                             Guides
                         </span>
@@ -75,7 +75,7 @@
                            data-shortcut-key="u"
                            data-shortcut-label="Repository updates"
                            aria-current="page"
-                           class="inline-flex min-h-11 items-center rounded-md bg-gray-950 px-4 py-2 text-sm font-semibold text-white shadow-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:bg-white dark:text-gray-950 dark:focus-visible:ring-offset-gray-950">
+                           class="ba-nav-link">
                             <span class="shortcut-hint">
                                 Updates
                             </span>
@@ -85,7 +85,7 @@
                            data-shortcut-link
                            data-shortcut-key="u"
                            data-shortcut-label="Repository updates"
-                           class="inline-flex min-h-11 items-center rounded-md px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-100 hover:text-gray-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:text-gray-300 dark:hover:bg-gray-900 dark:hover:text-white dark:focus-visible:ring-offset-gray-950">
+                           class="ba-nav-link">
                             <span class="shortcut-hint">
                                 Updates
                             </span>
@@ -97,7 +97,7 @@
                            data-shortcut-key="s"
                            data-shortcut-label="Starred repositories"
                            {% if current_namespace == "repos" and current_name == "starred" %}aria-current="page"{% endif %}
-                           class="inline-flex min-h-11 items-center rounded-md px-4 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-gray-950 {% if current_namespace == "repos" and current_name == "starred" %}bg-gray-950 text-white shadow-sm dark:bg-white dark:text-gray-950{% else %}text-gray-700 hover:bg-gray-100 hover:text-gray-950 dark:text-gray-300 dark:hover:bg-gray-900 dark:hover:text-white{% endif %}">
+                           class="ba-nav-link">
                             <span class="shortcut-hint">
                                 Starred
                             </span>
@@ -107,7 +107,7 @@
                            data-shortcut-key="f"
                            data-shortcut-label="Liked repositories"
                            {% if current_namespace == "repos" and current_name == "liked" %}aria-current="page"{% endif %}
-                           class="inline-flex min-h-11 items-center rounded-md px-4 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-gray-950 {% if current_namespace == "repos" and current_name == "liked" %}bg-gray-950 text-white shadow-sm dark:bg-white dark:text-gray-950{% else %}text-gray-700 hover:bg-gray-100 hover:text-gray-950 dark:text-gray-300 dark:hover:bg-gray-900 dark:hover:text-white{% endif %}">
+                           class="ba-nav-link">
                             <span class="shortcut-hint">
                                 Liked
                             </span>
@@ -118,7 +118,7 @@
                            data-shortcut-link
                            data-shortcut-key="a"
                            data-shortcut-label="Admin"
-                           class="inline-flex min-h-11 items-center rounded-md px-4 py-2 text-sm font-semibold text-green-700 transition hover:bg-green-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:text-green-300 dark:hover:bg-green-950 dark:focus-visible:ring-offset-gray-950">
+                           class="ba-nav-link">
                             <span class="shortcut-hint">
                                 Admin
                             </span>

@@ -6,6 +6,7 @@ from apps.repos import views
 app_name = "repos"
 urlpatterns = [
     path("repos/", views.RepositorySearchView.as_view(), name="search"),
+    path("repos/random/", views.random_repository, name="random"),
     path("updates/", views.RepositoryUpdatesIndexView.as_view(), name="updates_index"),
     path("starred/", views.UserStarredRepositorySearchView.as_view(), name="starred"),
     path(

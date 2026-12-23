@@ -10,19 +10,6 @@ const CHART_THEME_TOKENS = {
   text: "--awesome-chart-text",
 };
 const RANGE_CONTROLS_SELECTOR = "[data-repository-history-range-controls]";
-const ACTIVE_BUTTON_CLASSES = ["bg-green-700", "text-white", "dark:bg-green-500", "dark:text-gray-950"];
-const INACTIVE_BUTTON_CLASSES = [
-  "bg-white",
-  "text-gray-700",
-  "ring-1",
-  "ring-gray-200",
-  "hover:bg-gray-100",
-  "dark:bg-gray-950",
-  "dark:text-gray-300",
-  "dark:ring-gray-700",
-  "dark:hover:bg-gray-900",
-];
-
 document.addEventListener("DOMContentLoaded", () => {
   if (window.d3) {
     initRepositoryHistoryCharts();
@@ -158,7 +145,7 @@ function renderChart(chart, rawData) {
 
   const width = Math.max(plot.clientWidth, 320);
   const height = Math.max(plot.clientHeight, 240);
-  const margin = { top: 18, right: 18, bottom: 34, left: 54 };
+  const margin = { top: 12, right: 12, bottom: 28, left: 44 };
   const innerWidth = width - margin.left - margin.right;
   const innerHeight = height - margin.top - margin.bottom;
   const theme = chartTheme(metric);
@@ -188,12 +175,39 @@ function renderChart(chart, rawData) {
     .call((axis) => axis.select(".domain").remove())
     .call((axis) => axis.selectAll("line").attr("stroke", theme.grid));
 
+  const gradientId = `history-fill-${metric}-${chart.dataset.historySource || "chart"}`;
+  const gradient = svg
+    .append("defs")
+    .append("linearGradient")
+    .attr("id", gradientId)
+    .attr("x1", 0)
+    .attr("x2", 0)
+    .attr("y1", 0)
+    .attr("y2", 1);
+  gradient.append("stop").attr("offset", "0%").attr("stop-color", theme.line).attr("stop-opacity", 0.22);
+  gradient.append("stop").attr("offset", "100%").attr("stop-color", theme.line).attr("stop-opacity", 0);
+  if (data.length > 1) {
+    content
+      .append("path")
+      .datum(data)
+      .attr("fill", `url(#${gradientId})`)
+      .attr(
+        "d",
+        d3
+          .area()
+          .x((point) => x(point.date))
+          .y0(innerHeight)
+          .y1((point) => y(point.value))
+          .curve(d3.curveMonotoneX),
+      );
+  }
+
   content
     .append("path")
     .datum(data)
     .attr("fill", "none")
     .attr("stroke", theme.line)
-    .attr("stroke-width", 2.5)
+    .attr("stroke-width", 2)
     .attr("stroke-linecap", "round")
     .attr("stroke-linejoin", "round")
     .attr("d", line);
@@ -475,9 +489,8 @@ function rangeButtonValue(range) {
 }
 
 function setRangeButtonActive(button, active) {
+  // Styling follows aria-pressed (see .ba-seg in catalog.css).
   button.setAttribute("aria-pressed", active ? "true" : "false");
-  ACTIVE_BUTTON_CLASSES.forEach((className) => button.classList.toggle(className, active));
-  INACTIVE_BUTTON_CLASSES.forEach((className) => button.classList.toggle(className, !active));
 }
 
 function rangeSummary(range) {
@@ -520,9 +533,13 @@ function themeToken(styles, name) {
 }
 
 function styleAxis(axis, theme) {
-  axis.select(".domain").attr("stroke", theme.border);
-  axis.selectAll("line").attr("stroke", theme.border);
-  axis.selectAll("text").attr("fill", theme.muted).attr("font-size", 12);
+  axis.select(".domain").remove();
+  axis.selectAll("line").remove();
+  axis
+    .selectAll("text")
+    .attr("fill", theme.muted)
+    .attr("font-size", 11)
+    .attr("font-family", "var(--font-mono)");
 }
 
 function expandedDateDomain([min, max]) {
@@ -563,7 +580,7 @@ function observeThemeChanges(callback) {
 function emptyState(message) {
   const element = document.createElement("div");
   element.className =
-    "flex h-full items-center justify-center rounded-xl bg-gray-50 text-base text-gray-500 dark:bg-gray-900 dark:text-gray-400 sm:text-sm";
+    "flex h-full items-center justify-center rounded-xl text-sm ba-muted";
   element.textContent = message;
   return element;
 }

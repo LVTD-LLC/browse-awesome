@@ -1,5 +1,5 @@
 {% extends "base_landing.html" %}
-{% load humanize repo_stack_tags static %}
+{% load humanize repo_stack_tags static catalog_tags %}
 {% block meta %}
     {% with meta_title=awesome_list.name|add:" · Browse Awesome" meta_description=awesome_list.description|default:"Activity, repository coverage, topics, and indexed GitHub projects for this awesome list." %}
         {% if request.GET %}
@@ -17,126 +17,96 @@
     {% endif %}
 {% endblock extra_head %}
 {% block content %}
-    <section class="w-full py-4">
-        <div class="mb-8">
-            <div class="flex flex-wrap gap-3 text-sm font-semibold">
-                <a href="{% url 'repos:list' %}"
-                   class="touch-inline-link text-green-700 hover:underline dark:text-green-300">← All awesome lists</a>
-                <a href="{% url 'repos:search' %}?list={{ awesome_list.slug }}"
-                   class="touch-inline-link text-green-700 hover:underline dark:text-green-300">Search these repos</a>
-                {% if awesome_list.is_active and not awesome_list.is_disabled and not awesome_list.is_archived %}
-                    <a class="index-link" href="{% url 'landing' %}?category={{ awesome_list.slug|urlencode }}#rankings">Weekly rankings</a>
-                {% endif %}
-            </div>
-            <div class="mt-6 flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-                <div>
-                    <h1 class="mt-2 text-4xl font-bold tracking-tight text-gray-950 dark:text-white">{{ awesome_list.name }}</h1>
-                    <p class="mt-3 max-w-3xl text-gray-600 dark:text-gray-300">
-                        {{ awesome_list.description|default:"No description captured yet." }}
-                    </p>
-                    <div class="mt-4 flex flex-wrap gap-2 text-xs text-gray-600 dark:text-gray-400">
-                        {% if awesome_list.repo_full_name %}
-                            <span class="repo-chip repo-chip-neutral">{{ awesome_list.repo_full_name }}</span>
-                        {% endif %}
-                        {% for topic in awesome_list.topics %}
-                            <span class="repo-chip repo-chip-source">#{{ topic }}</span>
+    <section class="pb-12 pt-1" data-catalog-page>
+        <nav class="mb-4 flex flex-wrap items-center gap-x-4 text-sm" aria-label="Breadcrumb">
+            <a href="{% url 'repos:list' %}" class="touch-inline-link ba-muted hover:text-[var(--ba-accent)]">← All awesome lists</a>
+            <a href="{% url 'repos:search' %}?list={{ awesome_list.slug }}" class="touch-inline-link ba-muted hover:text-[var(--ba-accent)]">Search these repos</a>
+            {% if awesome_list.is_active and not awesome_list.is_disabled and not awesome_list.is_archived %}
+                <a class="touch-inline-link ba-muted hover:text-[var(--ba-accent)]" href="{% url 'landing' %}?category={{ awesome_list.slug|urlencode }}#rankings">Weekly rankings</a>
+            {% endif %}
+        </nav>
+        <header class="ba-card ba-card-pad">
+            <div class="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+                <div class="min-w-0">
+                    <p class="ba-eyebrow">Awesome list{% if awesome_list.repo_full_name %} · {{ awesome_list.repo_full_name }}{% endif %}</p>
+                    <h1 class="ba-h1 mt-2">{{ awesome_list.name }}</h1>
+                    <p class="ba-lede mt-3">{{ awesome_list.description|default:"No description captured yet." }}</p>
+                    <div class="ba-chiprow mt-4">
+                        {% for topic in awesome_list.topics|slice:":8" %}
+                            <a href="{% url 'repos:list' %}?q={{ topic|urlencode }}" class="ba-pill">#{{ topic }}</a>
                         {% endfor %}
-                        {% if awesome_list.is_archived %}
-                            <span class="repo-chip repo-chip-momentum">archived</span>
-                        {% endif %}
-                        {% if awesome_list.last_error %}
-                            <span class="repo-chip repo-chip-risk">{{ awesome_list.last_error }}</span>
-                        {% endif %}
+                        {% if awesome_list.is_archived %}<span class="ba-pill ba-pill-warn">archived</span>{% endif %}
+                        {% if awesome_list.last_error %}<span class="ba-pill ba-pill-warn">{{ awesome_list.last_error }}</span>{% endif %}
                     </div>
                 </div>
-                <div class="flex flex-wrap gap-2 lg:justify-end">
+                <div class="flex shrink-0 flex-wrap gap-2 lg:justify-end">
                     {% if user.is_superuser %}
-                        <form method="post"
-                              action="{% url 'repos:list_rescan' slug=awesome_list.slug %}">
+                        <form method="post" action="{% url 'repos:list_rescan' slug=awesome_list.slug %}">
                             {% csrf_token %}
-                            <button type="submit"
-                                    class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-green-200 bg-white px-4 text-sm font-semibold text-green-700 transition hover:bg-green-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:border-green-900 dark:bg-gray-950 dark:text-green-300 dark:hover:bg-green-950 dark:focus-visible:ring-offset-gray-950">
-                                <svg class="h-4 w-4"
-                                     xmlns="http://www.w3.org/2000/svg"
-                                     fill="none"
-                                     viewBox="0 0 24 24"
-                                     stroke="currentColor"
-                                     aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v6h6M20 20v-6h-6M5 19a9 9 0 0 0 14-3M19 5a9 9 0 0 0-14 3" />
-                                </svg>
-                                Rescan list
-                            </button>
+                            <button type="submit" class="ba-btn ba-btn-secondary">Rescan list</button>
                         </form>
-                        <form method="post"
-                              action="{% url 'repos:list_discover_missing' slug=awesome_list.slug %}">
+                        <form method="post" action="{% url 'repos:list_discover_missing' slug=awesome_list.slug %}">
                             {% csrf_token %}
-                            <button type="submit"
-                                    class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-900 transition hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100 dark:hover:bg-gray-900 dark:focus-visible:ring-offset-gray-950">
-                                <svg class="h-4 w-4"
-                                     xmlns="http://www.w3.org/2000/svg"
-                                     fill="none"
-                                     viewBox="0 0 24 24"
-                                     stroke="currentColor"
-                                     aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14M5 12h14" />
-                                </svg>
-                                Find missing repos
-                            </button>
+                            <button type="submit" class="ba-btn ba-btn-secondary">Find missing repos</button>
                         </form>
                     {% endif %}
-                    <a href="{{ awesome_list.source_url }}"
-                       target="_blank"
-                       rel="noopener"
-                       class="inline-flex min-h-12 items-center justify-center rounded-xl bg-green-700 px-5 text-sm font-semibold text-white hover:bg-green-800">Open GitHub</a>
+                    <a href="{{ awesome_list.source_url }}" target="_blank" rel="noopener" class="ba-btn ba-btn-primary">Open GitHub <span aria-hidden="true">&nearr;</span></a>
                 </div>
             </div>
-        </div>
-        <dl class="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
-            <div class="catalog-stat-card">
-                <dt class="text-sm text-gray-500 dark:text-gray-400">List stars</dt>
-                <dd class="mt-1 text-2xl font-bold">
-                    {{ awesome_list.stars|intcomma }}
-                </dd>
-            </div>
-            <div class="catalog-stat-card">
-                <dt class="text-sm text-gray-500 dark:text-gray-400">README repos</dt>
-                <dd class="mt-1 text-2xl font-bold">
-                    {% if awesome_list.last_scanned_at %}
-                        {{ awesome_list.readme_repository_count|intcomma }}
-                    {% else %}
-                        -
-                    {% endif %}
-                </dd>
-            </div>
-            <div class="catalog-stat-card">
-                <dt class="text-sm text-gray-500 dark:text-gray-400">Indexed repos</dt>
-                <dd class="mt-1 text-2xl font-bold">
-                    {{ awesome_list.indexed_repo_count|intcomma }}
-                </dd>
-            </div>
-            <div class="catalog-stat-card">
-                <dt class="text-sm text-gray-500 dark:text-gray-400">List commits</dt>
-                <dd class="mt-1 text-2xl font-bold">
-                    {% if awesome_list.commits_count is not None %}
-                        {{ awesome_list.commits_count|intcomma }}
-                    {% else %}
-                        -
-                    {% endif %}
-                </dd>
-            </div>
-            <div class="catalog-stat-card">
-                <dt class="text-sm text-gray-500 dark:text-gray-400">Forks</dt>
-                <dd class="mt-1 text-2xl font-bold">
-                    {{ awesome_list.forks|intcomma }}
-                </dd>
-            </div>
-            <div class="catalog-stat-card">
-                <dt class="text-sm text-gray-500 dark:text-gray-400">Open issues</dt>
-                <dd class="mt-1 text-2xl font-bold">
-                    {{ awesome_list.open_issues|intcomma }}
-                </dd>
-            </div>
-        </dl>
+            <dl class="ba-statgrid mt-6">
+                <div class="ba-stat">
+                    <dt class="ba-stat-label">Indexed repos</dt>
+                    <dd class="ba-stat-value">{{ awesome_list.indexed_repo_count|intcomma }}</dd>
+                    <dd class="ba-stat-sub">
+                        {% if awesome_list.last_scanned_at %}<span class="ba-num">{{ awesome_list.readme_repository_count|intcomma }}</span> README repos{% else %}README not scanned yet{% endif %}
+                    </dd>
+                </div>
+                <div class="ba-stat">
+                    <dt class="ba-stat-label">List stars</dt>
+                    <dd class="ba-stat-value">{{ awesome_list.stars|intcomma }}</dd>
+                    <dd class="ba-stat-sub"><span class="ba-num">{{ awesome_list.forks|intcomma }}</span> forks</dd>
+                </div>
+                <div class="ba-stat">
+                    <dt class="ba-stat-label">Repo stars</dt>
+                    <dd class="ba-stat-value" title="{{ repo_stats.total_stars|default:0|intcomma }}">{{ repo_stats.total_stars|default:0|compact_number }}</dd>
+                    <dd class="ba-stat-sub">across indexed repos</dd>
+                </div>
+                <div class="ba-stat">
+                    <dt class="ba-stat-label">Active</dt>
+                    <dd class="ba-stat-value">{{ repo_stats.active_count|intcomma }}</dd>
+                    <dd class="ba-stat-sub"><span class="ba-num">{{ repo_stats.archived_count|intcomma }}</span> archived</dd>
+                </div>
+                <div class="ba-stat">
+                    <dt class="ba-stat-label">List commits</dt>
+                    <dd class="ba-stat-value">{% if awesome_list.commits_count is not None %}{{ awesome_list.commits_count|intcomma }}{% else %}-{% endif %}</dd>
+                    <dd class="ba-stat-sub">{% if awesome_list.github_pushed_at %}pushed {{ awesome_list.github_pushed_at|ago }}{% endif %}</dd>
+                </div>
+            </dl>
+            {% if language_mix %}
+                <div class="mt-5" data-language-mix>
+                    <div class="ba-langbar" aria-hidden="true">
+                        {% for language in language_mix %}
+                            {% if language.name %}
+                                <a href="?language={{ language.name|urlencode }}"
+                                   style="width: {{ language.percent|stringformat:'.1f' }}%; --ba-dot: {{ language.name|language_color }}"
+                                   title="{{ language.name }} {{ language.percent|floatformat:0 }}%"
+                                   tabindex="-1"></a>
+                            {% else %}
+                                <span style="width: {{ language.percent|stringformat:'.1f' }}%; --ba-dot: var(--ba-line-strong)" title="Other"></span>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    <div class="ba-meta">
+                        {% for language in language_counts %}
+                            <a href="?language={{ language.language|urlencode }}"
+                               {% if request.GET.language == language.language %}class="font-semibold text-[var(--ba-text)]"{% endif %}>
+                                <span class="ba-dot" style="--ba-dot: {{ language.language|language_color }}"></span>{{ language.language }} ({{ language.count }})
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        </header>
         {% if list_intro %}
             {% include "repos/_list_intro.html" %}
         {% endif %}
@@ -158,217 +128,106 @@
         {% if best_guides %}
             {% include "repos/_best_guides.html" with best_guides_heading_id="list-best-guides-heading" best_guides_heading="Guides built from this list" best_guides_intro="These Browse Awesome guides draw on repositories from this list, compare monthly GitHub snapshots, and explain what each pick does, how to try it, and what to check first. They are editorial picks, not endorsements by the list's curators." best_guides_action="list_best_guide" best_guides_class="mt-8" %}
         {% endif %}
-        <div class="mt-8 grid gap-6 lg:grid-cols-3">
-            <section class="lg:col-span-2">
-                <div class="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-                    <div>
-                        <h2 class="text-2xl font-bold text-gray-950 dark:text-white">Indexed repositories</h2>
-                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                            {{ page_obj.paginator.count|intcomma }} repo{{ page_obj.paginator.count|pluralize }}
-                            {% if filters_applied %}
-                                matching these filters.
-                            {% else %}
-                                currently saved from this list.
-                            {% endif %}
-                        </p>
-                        <div class="mt-2 flex flex-wrap gap-2 text-xs text-gray-600 dark:text-gray-300">
-                            {% include "repos/_repository_filter_chips.html" %}
-                        </div>
-                    </div>
-                    <div class="flex flex-col gap-2 sm:items-end">
-                        <div class="text-sm text-gray-500 dark:text-gray-400">
-                            Latest repo push {{ repo_stats.latest_repo_push|date:"Y-m-d"|default:"-" }}
-                        </div>
-                        {% if page_obj %}
-                            <span class="shortcut-hint hidden text-xs font-black uppercase text-gray-500 dark:text-gray-400 lg:inline-flex"
-                                  aria-label="List navigation shortcuts">
-                                Browse
-                                <kbd class="shortcut-kbd" aria-hidden="true">J</kbd>
-                                <kbd class="shortcut-kbd" aria-hidden="true">K</kbd>
-                            </span>
-                        {% endif %}
-                    </div>
+        <section class="mt-8" aria-labelledby="list-repositories-heading">
+            <div class="ba-panel-head">
+                <div>
+                    <h2 id="list-repositories-heading" class="ba-h2">Indexed repositories</h2>
+                    <p class="mt-1 text-sm ba-muted">
+                        Search within {{ awesome_list.name }} or narrow by ecosystem and project health.
+                        Latest repo push {{ repo_stats.latest_repo_push|date:"Y-m-d"|default:"-" }}.
+                    </p>
                 </div>
-                <form method="get"
-                      class="mb-6 rounded-2xl border border-gray-200 bg-gray-50 p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900/70"
-                      x-data="{ searchMode: '{{ request.GET.mode|escapejs }}' }">
-                    <div class="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-                        <div>
-                            <h3 class="text-lg font-bold text-gray-950 dark:text-white">Filter this list</h3>
-                            <p class="text-sm text-gray-600 dark:text-gray-300">
-                                Search within {{ awesome_list.name }} or narrow by ecosystem and project health.
-                            </p>
-                        </div>
-                        {% if active_repository_filter_count %}
-                            <a href="{{ search_reset_url }}"
-                               class="text-sm font-semibold text-green-700 hover:underline dark:text-green-300">Clear {{ active_repository_filter_count }} refinement{{ active_repository_filter_count|pluralize }}</a>
-                        {% endif %}
-                    </div>
-                    <div class="mt-4">{% include "repos/_repository_filter_fields.html" %}</div>
-                    <div class="mt-4 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-                        <a href="{{ search_reset_url }}"
-                           class="inline-flex min-h-11 items-center justify-center rounded-xl border border-gray-300 bg-white px-5 py-2.5 text-sm font-semibold text-gray-900 shadow-sm transition hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100 dark:hover:bg-gray-800">Reset filters</a>
-                        <button class="inline-flex min-h-11 items-center justify-center rounded-xl bg-green-700 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-green-800 dark:bg-green-500 dark:text-green-950 dark:hover:bg-green-400">
-                            Search repositories
-                        </button>
-                    </div>
-                </form>
-                <div class="space-y-3">
-                    {% for repo in page_obj %}
-                        {% include "repos/_repository_list_card.html" %}
-                    {% empty %}
-                        {% include "repos/_repository_empty_state.html" %}
-                    {% endfor %}
-                </div>
-                {% if page_obj.has_other_pages %}
-                    <nav class="mt-8 flex items-center justify-center gap-3">
-                        {% if page_obj.has_previous %}
-                            <a class="shortcut-hint rounded-full border px-4 py-2"
-                               href="?page={{ page_obj.previous_page_number }}{% if querystring %}&amp;{{ querystring }}{% endif %}"
-                               data-shortcut-page="previous">
-                                Previous
-                                <kbd class="shortcut-kbd hidden lg:inline-flex" aria-hidden="true">P</kbd>
-                            </a>
-                        {% endif %}
-                        <span class="text-sm text-gray-500">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
-                        {% if page_obj.has_next %}
-                            <a class="shortcut-hint rounded-full border px-4 py-2"
-                               href="?page={{ page_obj.next_page_number }}{% if querystring %}&amp;{{ querystring }}{% endif %}"
-                               data-shortcut-page="next">
-                                Next
-                                <kbd class="shortcut-kbd hidden lg:inline-flex" aria-hidden="true">N</kbd>
-                            </a>
-                        {% endif %}
-                    </nav>
+                {% if page_obj %}
+                    <span class="shortcut-hint hidden shrink-0 text-xs ba-muted lg:inline-flex"
+                          aria-label="List navigation shortcuts">
+                        Browse
+                        <kbd class="ba-kbd" aria-hidden="true">J</kbd>
+                        <kbd class="ba-kbd" aria-hidden="true">K</kbd>
+                    </span>
                 {% endif %}
-            </section>
-            <aside class="space-y-6" aria-label="Awesome list activity and repository mix">
-                <section class="rounded-2xl border border-gray-200 p-5 dark:border-gray-800">
-                    <h2 class="text-lg font-bold text-gray-950 dark:text-white">Activity</h2>
-                    <dl class="mt-4 space-y-3 text-sm">
-                        <div class="flex justify-between gap-4">
-                            <dt class="text-gray-500 dark:text-gray-400">Default branch</dt>
-                            <dd class="font-medium">
-                                {{ awesome_list.default_branch|default:"-" }}
-                            </dd>
-                        </div>
-                        <div class="flex justify-between gap-4">
-                            <dt class="text-gray-500 dark:text-gray-400">Last pushed</dt>
-                            <dd class="font-medium">
-                                {{ awesome_list.github_pushed_at|date:"Y-m-d"|default:"-" }}
-                            </dd>
-                        </div>
-                        <div class="flex justify-between gap-4">
-                            <dt class="text-gray-500 dark:text-gray-400">GitHub updated</dt>
-                            <dd class="font-medium">
-                                {{ awesome_list.github_updated_at|date:"Y-m-d"|default:"-" }}
-                            </dd>
-                        </div>
-                        <div class="flex justify-between gap-4">
-                            <dt class="text-gray-500 dark:text-gray-400">Created</dt>
-                            <dd class="font-medium">
-                                {{ awesome_list.github_created_at|date:"Y-m-d"|default:"-" }}
-                            </dd>
-                        </div>
-                        <div class="flex justify-between gap-4">
-                            <dt class="text-gray-500 dark:text-gray-400">First commit</dt>
-                            <dd class="font-medium">
-                                {{ awesome_list.first_commit_at|date:"Y-m-d"|default:"-" }}
-                            </dd>
-                        </div>
-                        <div class="flex justify-between gap-4">
-                            <dt class="text-gray-500 dark:text-gray-400">Last scanned</dt>
-                            <dd class="font-medium">
-                                {{ awesome_list.last_scanned_at|date:"Y-m-d H:i"|default:"-" }}
-                            </dd>
-                        </div>
-                        <div class="flex justify-between gap-4">
-                            <dt class="text-gray-500 dark:text-gray-400">Watchers</dt>
-                            <dd class="font-medium">
-                                {{ awesome_list.watchers|intcomma }}
-                            </dd>
-                        </div>
-                    </dl>
-                </section>
-                <section class="rounded-2xl border border-gray-200 p-5 dark:border-gray-800">
-                    <h2 class="text-lg font-bold text-gray-950 dark:text-white">Indexed repo mix</h2>
-                    <dl class="mt-4 grid grid-cols-2 gap-3 text-sm">
-                        <div class="rounded-xl bg-gray-50 p-3 dark:bg-gray-900">
-                            <dt class="text-gray-500 dark:text-gray-300">Repo stars</dt>
-                            <dd class="text-lg font-bold">
-                                {{ repo_stats.total_stars|default:0|intcomma }}
-                            </dd>
-                        </div>
-                        <div class="rounded-xl bg-gray-50 p-3 dark:bg-gray-900">
-                            <dt class="text-gray-500 dark:text-gray-300">Repo forks</dt>
-                            <dd class="text-lg font-bold">
-                                {{ repo_stats.total_forks|default:0|intcomma }}
-                            </dd>
-                        </div>
-                        <div class="rounded-xl bg-gray-50 p-3 dark:bg-gray-900">
-                            <dt class="text-gray-500 dark:text-gray-300">Active</dt>
-                            <dd class="text-lg font-bold">
-                                {{ repo_stats.active_count|intcomma }}
-                            </dd>
-                        </div>
-                        <div class="rounded-xl bg-gray-50 p-3 dark:bg-gray-900">
-                            <dt class="text-gray-500 dark:text-gray-300">Archived</dt>
-                            <dd class="text-lg font-bold">
-                                {{ repo_stats.archived_count|intcomma }}
-                            </dd>
-                        </div>
-                    </dl>
-                    {% if language_counts %}
-                        <h3 class="mt-5 text-sm font-semibold text-gray-700 dark:text-gray-200">Languages</h3>
-                        <div class="mt-3 flex flex-wrap gap-2 text-xs">
-                            {% for language in language_counts %}
-                                <span class="repo-chip repo-chip-neutral">{{ language.language }} ({{ language.count }})</span>
-                            {% endfor %}
-                        </div>
-                    {% endif %}
-                </section>
-            </aside>
-        </div>
+            </div>
+            <form method="get"
+                  x-data="{ searchMode: '{{ request.GET.mode|escapejs }}' }"
+                  data-catalog-search-form>
+                {% include "repos/_repository_filter_fields.html" with search_placeholder="Search this list" %}
+            </form>
+            <div class="mt-5">{% include "repos/_lens_tabs.html" %}</div>
+            <div class="mb-2 mt-4 text-sm ba-text-2">
+                <span class="ba-num font-semibold text-[var(--ba-text)]">{{ page_obj.paginator.count|intcomma }} repo{{ page_obj.paginator.count|pluralize }}</span>
+                {% if filters_applied %}
+                    matching these filters.
+                {% else %}
+                    currently saved from this list.
+                {% endif %}
+                {% if active_repository_filters %}
+                    <div class="mt-2 flex flex-wrap items-center gap-2 text-xs">
+                        {% include "repos/_repository_filter_chips.html" %}
+                        <a href="{{ search_reset_url }}" class="ba-link text-xs">Clear {{ active_repository_filter_count }} refinement{{ active_repository_filter_count|pluralize }}</a>
+                    </div>
+                {% endif %}
+            </div>
+            <div class="{% if page_obj %}ba-repo-list{% endif %}">
+                {% for repo in page_obj %}
+                    {% include "repos/_repository_list_card.html" with show_rank=True rank=forloop.counter0|add:page_obj.start_index %}
+                {% empty %}
+                    {% include "repos/_repository_empty_state.html" %}
+                {% endfor %}
+            </div>
+            {% include "repos/_pagination.html" with pagination_label="List repositories pagination" %}
+        </section>
         {% if awesome_list_history_chart_data %}
             {{ awesome_list_history_chart_data|json_script:"awesome-list-history-data" }}
-            <div class="mt-8 border-t border-gray-200 pt-8 dark:border-gray-800">
-                <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <section class="ba-card ba-card-pad mt-10" aria-labelledby="list-growth-heading">
+                <div class="ba-panel-head">
                     <div>
-                        <h2 class="text-lg font-bold text-gray-950 dark:text-white">Tracked list growth</h2>
-                        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
+                        <h2 id="list-growth-heading" class="ba-h2">Tracked list growth</h2>
+                        <p class="mt-1 text-sm ba-muted">
                             GitHub stars and default-branch commits for {{ awesome_list.repo_full_name|default:awesome_list.name }}.
                         </p>
                     </div>
-                    <div class="text-sm text-gray-500 dark:text-gray-400">
-                        Latest scan {{ awesome_list.last_scanned_at|date:"Y-m-d H:i"|default:"-" }}
-                    </div>
+                    <div class="text-sm ba-muted">Latest scan {{ awesome_list.last_scanned_at|date:"Y-m-d H:i"|default:"-" }}</div>
                 </div>
-                <div class="mt-6 grid gap-4 lg:grid-cols-2">
-                    <section class="rounded-2xl border border-gray-200 p-4 dark:border-gray-800"
+                <div class="grid gap-4 lg:grid-cols-2">
+                    <section class="ba-chart"
                              data-repository-history-chart
                              data-history-source="awesome-list-history-data"
                              data-metric="stars"
                              data-label="Likes">
                         <div class="flex items-baseline justify-between gap-3">
-                            <h3 class="text-sm font-semibold text-gray-950 dark:text-white">Likes history</h3>
-                            <span class="text-xs font-medium text-gray-500 dark:text-gray-400">GitHub stars</span>
+                            <h3 class="ba-h3">Likes history</h3>
+                            <span class="text-xs ba-muted">GitHub stars</span>
                         </div>
-                        <div class="mt-4 h-64 w-full" data-chart-plot></div>
+                        <div class="mt-2 h-60 w-full" data-chart-plot></div>
                     </section>
-                    <section class="rounded-2xl border border-gray-200 p-4 dark:border-gray-800"
+                    <section class="ba-chart"
                              data-repository-history-chart
                              data-history-source="awesome-list-history-data"
                              data-metric="commit_count"
                              data-label="Commits">
                         <div class="flex items-baseline justify-between gap-3">
-                            <h3 class="text-sm font-semibold text-gray-950 dark:text-white">Commits history</h3>
-                            <span class="text-xs font-medium text-gray-500 dark:text-gray-400">Default branch commits</span>
+                            <h3 class="ba-h3">Commits history</h3>
+                            <span class="text-xs ba-muted">Default branch commits</span>
                         </div>
-                        <div class="mt-4 h-64 w-full" data-chart-plot></div>
+                        <div class="mt-2 h-60 w-full" data-chart-plot></div>
                     </section>
                 </div>
-            </div>
+            </section>
         {% endif %}
+        <details class="ba-card mt-6 p-4" aria-label="Awesome list activity and repository mix">
+            <summary class="cursor-pointer text-sm font-semibold">About this list's GitHub repository</summary>
+            <dl class="mt-4 grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-4">
+                <div class="flex justify-between gap-4"><dt class="ba-muted">Default branch</dt><dd class="font-mono">{{ awesome_list.default_branch|default:"-" }}</dd></div>
+                <div class="flex justify-between gap-4"><dt class="ba-muted">Last pushed</dt><dd class="ba-num">{{ awesome_list.github_pushed_at|date:"Y-m-d"|default:"-" }}</dd></div>
+                <div class="flex justify-between gap-4"><dt class="ba-muted">GitHub updated</dt><dd class="ba-num">{{ awesome_list.github_updated_at|date:"Y-m-d"|default:"-" }}</dd></div>
+                <div class="flex justify-between gap-4"><dt class="ba-muted">Created</dt><dd class="ba-num">{{ awesome_list.github_created_at|date:"Y-m-d"|default:"-" }}</dd></div>
+                <div class="flex justify-between gap-4"><dt class="ba-muted">First commit</dt><dd class="ba-num">{{ awesome_list.first_commit_at|date:"Y-m-d"|default:"-" }}</dd></div>
+                <div class="flex justify-between gap-4"><dt class="ba-muted">Last scanned</dt><dd class="ba-num">{{ awesome_list.last_scanned_at|date:"Y-m-d H:i"|default:"-" }}</dd></div>
+                <div class="flex justify-between gap-4"><dt class="ba-muted">Watchers</dt><dd class="ba-num">{{ awesome_list.watchers|intcomma }}</dd></div>
+                <div class="flex justify-between gap-4"><dt class="ba-muted">Open issues</dt><dd class="ba-num">{{ awesome_list.open_issues|intcomma }}</dd></div>
+                <div class="flex justify-between gap-4"><dt class="ba-muted">Repo forks</dt><dd class="ba-num">{{ repo_stats.total_forks|default:0|intcomma }}</dd></div>
+                <div class="flex justify-between gap-4"><dt class="ba-muted">Repo stars</dt><dd class="ba-num">{{ repo_stats.total_stars|default:0|intcomma }}</dd></div>
+            </dl>
+        </details>
     </section>
 {% endblock content %}
 {% block schema %}

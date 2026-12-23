@@ -1,88 +1,103 @@
 {% extends "base_landing.html" %}
-{% load humanize %}
+{% load humanize catalog_tags %}
 {% block meta %}
     {% include "components/seo_meta.html" with title="Repository Development Updates · Browse Awesome" description=updates_meta_description canonical_path=request.path %}
 {% endblock meta %}
 {% block content %}
-    <section class="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
-        <header class="border-b border-gray-200 pb-8 dark:border-gray-800">
-            <p class="text-sm font-semibold uppercase tracking-wide text-green-700 dark:text-green-300">Repository updates</p>
-            <div class="mt-3 grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-                <div>
-                    <h1 class="text-4xl font-black tracking-tight text-gray-950 dark:text-white">Open-source development updates</h1>
-                    <p class="mt-3 max-w-3xl text-base leading-7 text-gray-600 dark:text-gray-300">
+    <section class="pb-12 pt-1" data-catalog-page>
+        <header class="ba-hero px-5 py-7 sm:px-8 sm:py-9">
+            <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+                <div class="min-w-0">
+                    <p class="ba-eyebrow">Repository updates</p>
+                    <h1 class="ba-h1 mt-2">Open-source development updates</h1>
+                    <p class="ba-lede mt-3">
                         Follow generated weekly and monthly summaries for repositories tracked by Browse Awesome. Each archive includes public RSS feeds and signed-in email subscriptions.
                     </p>
                 </div>
-                <a href="{% url 'repos:search' %}" class="app-button-secondary shrink-0">Find repositories</a>
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="text-right">
+                        <div class="ba-num text-2xl font-semibold text-white">{{ updates_repository_count|intcomma }}</div>
+                        <div class="text-xs text-[#cfdcd3]">Repositories with updates</div>
+                    </div>
+                    <a href="{% url 'repos:search' %}" class="ba-btn ba-btn-secondary">Find repositories</a>
+                </div>
             </div>
-            <dl class="mt-6 grid gap-3 sm:grid-cols-2">
-                <div class="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-950">
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Repositories with updates</dt>
-                    <dd class="mt-1 text-2xl font-black tabular-nums text-gray-950 dark:text-white">
-                        {{ updates_repository_count|intcomma }}
-                    </dd>
-                </div>
-                <div class="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-950">
-                    <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Delivery options</dt>
-                    <dd class="mt-1 text-2xl font-black text-gray-950 dark:text-white">
-                        Email and RSS
-                    </dd>
-                </div>
-            </dl>
         </header>
-        <div class="mt-8 space-y-4">
-            {% for repository in repositories %}
-                <article class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition hover:border-green-200 hover:bg-green-50/50 dark:border-gray-800 dark:bg-gray-950 dark:hover:border-green-900 dark:hover:bg-green-950/20">
-                    <div class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start">
+        {% if latest_issues %}
+            <section class="mt-8" aria-labelledby="latest-updates-heading">
+                <div class="ba-panel-head">
+                    <h2 id="latest-updates-heading" class="ba-h2">Latest dispatches</h2>
+                    <p class="text-sm ba-muted">What changed in the projects people follow, summarized from the commits.</p>
+                </div>
+                <div class="grid gap-4 md:grid-cols-2">
+                    {% for issue in latest_issues %}
+                        <a href="{{ issue.get_absolute_url }}" class="ba-tile" data-discovery-action="updates_latest_issue" data-update-card>
+                            <div class="flex items-center gap-2.5">
+                                <img class="ba-avatar ba-avatar-sm" src="{{ issue.repository.owner|owner_avatar:48 }}" alt="" width="24" height="24" loading="lazy" />
+                                <span class="min-w-0 truncate text-sm font-semibold ba-text-2">{{ issue.repository.full_name }}</span>
+                                <span class="ba-pill ml-auto shrink-0">{{ issue.get_cadence_display }}</span>
+                            </div>
+                            <h3 class="mt-3 text-lg font-semibold leading-snug tracking-tight text-[var(--ba-text)]">{{ issue.title }}</h3>
+                            {% if issue.excerpt %}<p class="ba-repo-desc mt-1.5" style="-webkit-line-clamp: 3">{{ issue.excerpt }}</p>{% endif %}
+                            <div class="ba-meta mt-auto pt-3">
+                                <span class="ba-num">{{ issue.period_start|date:"M j" }} – {{ issue.period_end|date:"M j, Y" }}</span>
+                                <span class="ba-num">{{ issue.commit_count|intcomma }} commit{{ issue.commit_count|pluralize }}</span>
+                                <span class="ml-auto">{{ issue.published_at|ago }}</span>
+                            </div>
+                        </a>
+                    {% endfor %}
+                </div>
+            </section>
+        {% endif %}
+        <section class="mt-10" aria-labelledby="updates-repositories-heading">
+            <div class="ba-panel-head">
+                <h2 id="updates-repositories-heading" class="ba-h2">Repositories with updates</h2>
+                <p class="text-sm ba-muted">Email and RSS for every repository below.</p>
+            </div>
+            <div class="{% if repositories %}ba-repo-list{% endif %}">
+                {% for repository in repositories %}
+                    <article class="ba-repo" data-shortcut-list-item>
+                        <img class="ba-avatar" src="{{ repository.owner|owner_avatar }}" alt="" width="40" height="40" loading="lazy" />
                         <div class="min-w-0">
-                            <h2 class="break-words text-2xl font-black tracking-tight text-gray-950 dark:text-white">
-                                <a class="inline-flex min-h-11 max-w-full items-center rounded-md hover:text-green-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500"
-                                   href="{% url 'repos:newsletter_issue_list' owner=repository.owner name=repository.name %}">{{ repository.full_name }}</a>
-                            </h2>
-                            <p class="mt-2 max-w-3xl text-sm leading-6 text-gray-600 dark:text-gray-300">
-                                {{ repository.description|default:"Generated development summaries from tracked commits." }}
-                            </p>
-                            <div class="mt-4 flex flex-wrap gap-2 text-xs font-semibold text-gray-600 dark:text-gray-300">
-                                {% if repository.language %}<span class="repo-chip repo-chip-neutral">{{ repository.language }}</span>{% endif %}
-                                <span class="repo-chip repo-chip-insight">{{ repository.update_issue_count|intcomma }} update{{ repository.update_issue_count|pluralize }}</span>
-                                <span class="repo-chip repo-chip-neutral">{{ repository.weekly_update_count|intcomma }} weekly</span>
-                                <span class="repo-chip repo-chip-neutral">{{ repository.monthly_update_count|intcomma }} monthly</span>
-                                <span class="repo-chip repo-chip-momentum">{{ repository.update_commit_count|default:0|intcomma }} commit{{ repository.update_commit_count|default:0|pluralize }} summarized</span>
+                            <h3>
+                                <a class="ba-repo-name"
+                                   data-shortcut-list-target
+                                   href="{% url 'repos:newsletter_issue_list' owner=repository.owner name=repository.name %}"><span class="ba-owner">{{ repository.owner }}/</span>{{ repository.name }}<span class="sr-only"> ({{ repository.full_name }})</span></a>
+                            </h3>
+                            <p class="ba-repo-desc">{{ repository.description|default:"Generated development summaries from tracked commits." }}</p>
+                            <div class="ba-meta">
+                                {% if repository.language %}
+                                    <span><span class="ba-dot" style="--ba-dot: {{ repository.language|language_color }}"></span>{{ repository.language }}</span>
+                                {% endif %}
+                                <span>{{ repository.update_issue_count|intcomma }} update{{ repository.update_issue_count|pluralize }}</span>
+                                <span>{{ repository.weekly_update_count|intcomma }} weekly</span>
+                                <span>{{ repository.monthly_update_count|intcomma }} monthly</span>
+                                <span>{{ repository.update_commit_count|default:0|intcomma }} commit{{ repository.update_commit_count|default:0|pluralize }} summarized</span>
+                                {% if repository.latest_update_published_at %}
+                                    <span>Latest update published {{ repository.latest_update_published_at|date:"M d, Y" }}.</span>
+                                {% endif %}
                             </div>
                         </div>
-                        <div class="flex flex-wrap gap-2 lg:justify-end">
-                            <a class="app-button-primary"
+                        <div class="ba-repo-side">
+                            <a class="ba-btn ba-btn-secondary ba-btn-sm"
                                href="{% url 'repos:newsletter_issue_list' owner=repository.owner name=repository.name %}">View updates</a>
-                            <a class="app-button-secondary"
+                            <a class="ba-btn ba-btn-ghost ba-btn-sm"
                                href="{% url 'repos:newsletter_feed' owner=repository.owner name=repository.name cadence='weekly' %}">RSS</a>
                         </div>
-                    </div>
-                    {% if repository.latest_update_published_at %}
-                        <p class="mt-4 text-sm text-gray-500 dark:text-gray-400">
-                            Latest update published {{ repository.latest_update_published_at|date:"M d, Y" }}.
-                        </p>
-                    {% endif %}
-                </article>
-            {% empty %}
-                <div class="rounded-2xl border border-gray-200 bg-white p-6 text-gray-600 dark:border-gray-800 dark:bg-gray-950 dark:text-gray-300">
-                    No repository updates have been published yet.
-                </div>
-            {% endfor %}
-        </div>
+                    </article>
+                {% empty %}
+                    <div class="ba-empty ba-text-2">No repository updates have been published yet.</div>
+                {% endfor %}
+            </div>
+        </section>
         {% if page_obj.has_previous or page_obj.has_next %}
-            <nav class="mt-8 flex items-center justify-between gap-3 border-t border-gray-200 pt-6 text-sm font-semibold dark:border-gray-800"
-                 aria-label="Repository updates pagination">
+            <nav class="ba-pagination" aria-label="Repository updates pagination">
                 {% if page_obj.has_previous %}
-                    <a class="touch-inline-link text-green-700 hover:underline dark:text-green-300"
-                       href="?page={{ page_obj.previous_page_number }}">Previous</a>
-                {% else %}
-                    <span class="touch-inline-link opacity-0" aria-hidden="true">Previous</span>
+                    <a class="ba-btn ba-btn-secondary" href="?page={{ page_obj.previous_page_number }}" data-shortcut-page="previous">Previous</a>
                 {% endif %}
-                <span class="text-gray-500 dark:text-gray-400">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                <span class="ba-num">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
                 {% if page_obj.has_next %}
-                    <a class="touch-inline-link text-green-700 hover:underline dark:text-green-300"
-                       href="?page={{ page_obj.next_page_number }}">Next</a>
+                    <a class="ba-btn ba-btn-secondary" href="?page={{ page_obj.next_page_number }}" data-shortcut-page="next">Next</a>
                 {% endif %}
             </nav>
         {% endif %}

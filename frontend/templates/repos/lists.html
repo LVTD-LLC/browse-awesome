@@ -1,5 +1,5 @@
 {% extends "base_landing.html" %}
-{% load humanize %}
+{% load humanize catalog_tags %}
 {% block meta %}
     {% if request.GET %}
         {% include "components/seo_meta.html" with title=directory_seo_title description=directory_seo_description robots="noindex, follow" canonical_path=request.path %}
@@ -15,345 +15,216 @@
     {% endif %}
 {% endblock schema %}
 {% block content %}
-    <section class="w-full py-4"
+    <section class="pb-12 pt-1" data-catalog-page
              x-data="{ requestListOpen: false, requestListPreviousFocus: null, focusableSelector: 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex=\'-1\'])', openRequestList() { this.requestListPreviousFocus = document.activeElement; this.requestListOpen = true; this.$nextTick(() => this.$refs.requestListUrl.focus()); }, closeRequestList() { this.requestListOpen = false; this.$nextTick(() => { if (this.requestListPreviousFocus && typeof this.requestListPreviousFocus.focus === 'function') { this.requestListPreviousFocus.focus(); } }); }, handleRequestListTab(event) { const focusable = Array.from(this.$refs.requestListDialog.querySelectorAll(this.focusableSelector)).filter((element) => element.offsetParent !== null); if (focusable.length === 0) { event.preventDefault(); return; }  const first = focusable[0]; const last = focusable[focusable.length - 1]; if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); } else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); } } }"
              @keydown.escape.window="requestListOpen && closeRequestList()">
-        <div class="mb-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-                <h1 class="text-4xl font-semibold tracking-tight">Awesome lists</h1>
-                <p class="mt-2 max-w-3xl text-gray-600 dark:text-gray-300">
-                    An awesome list is a GitHub README where a curator links the projects they recommend for one topic.
-                    {% if total_lists %}
-                        Browse Awesome tracks {{ total_lists|intcomma }} of them and scans each README,
-                    {% else %}
-                        Browse Awesome scans each tracked README,
-                    {% endif %}
-                    so you can compare lists by stars, coverage and activity, then open one to filter its repositories by language and freshness.
-                    Our <a href="{% url 'blog:post_detail' slug='awesome-lists-audit' %}"
-                           class="font-semibold text-green-700 underline underline-offset-4 dark:text-green-400">December 2026 audit</a>
-                    shows how many links on 117 of the larger lists are dead, archived or quiet.
-                </p>
-            </div>
-            <div class="flex flex-col gap-3 sm:flex-row">
-                <a href="{% url 'repos:request_list' %}"
-                   @click.prevent="openRequestList()"
-                   class="inline-flex items-center justify-center rounded-xl bg-green-700 px-5 py-3 text-sm font-semibold text-white hover:bg-green-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-gray-950">Request a list</a>
-                <a href="{% url 'repos:search' %}"
-                   class="inline-flex items-center justify-center rounded-xl border border-gray-300 px-5 py-3 text-sm font-semibold hover:bg-gray-100 dark:border-gray-700 dark:hover:bg-gray-800">Search repos</a>
-            </div>
-        </div>
-        <form method="get"
-              action="{% url 'repos:list' %}"
-              class="mb-6 overflow-hidden rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
-            <div class="flex flex-col gap-3 border-b border-gray-200 bg-gray-50 px-4 py-4 dark:border-gray-800 dark:bg-gray-950/60 sm:flex-row sm:items-start sm:justify-between sm:px-5">
+        <header class="ba-hero px-5 py-7 sm:px-8 sm:py-9">
+            <div class="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
                 <div class="min-w-0">
-                    <h2 class="text-lg font-bold tracking-tight text-gray-950 dark:text-white">Search lists</h2>
+                    <p class="ba-eyebrow">Curated on GitHub</p>
+                    <h1 class="ba-h1 mt-2">Awesome lists</h1>
+                    <p class="ba-lede mt-3">
+                        An awesome list is a GitHub README where a curator links the projects they recommend for one topic.
+                        {% if total_lists %}
+                            Browse Awesome tracks {{ total_lists|intcomma }} of them and scans each README,
+                        {% else %}
+                            Browse Awesome scans each tracked README,
+                        {% endif %}
+                        so you can compare lists by stars, coverage and activity, then open one to filter its repositories by language and freshness.
+                        Our <a href="{% url 'blog:post_detail' slug='awesome-lists-audit' %}"
+                               class="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">December 2026 audit</a>
+                        shows how many links on 117 of the larger lists are dead, archived or quiet.
+                    </p>
                 </div>
-                {% if active_list_filter_count %}
-                    <a href="{% url 'repos:list' %}"
-                       class="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-900 transition hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 dark:hover:bg-gray-800 dark:focus-visible:ring-offset-gray-950">
-                        Clear filters
-                    </a>
-                {% endif %}
+                <div class="flex flex-wrap gap-2">
+                    <a href="{% url 'repos:request_list' %}"
+                       @click.prevent="openRequestList()"
+                       class="ba-btn ba-btn-primary !bg-[var(--ba-lime)] !text-[var(--ba-ink)]">Request a list</a>
+                    <a href="{% url 'repos:search' %}" class="ba-btn ba-btn-secondary">Search repos</a>
+                </div>
             </div>
-            <div class="p-4 sm:p-5">
-                <div class="grid gap-4 lg:grid-cols-12">
-                    <div class="lg:col-span-6">
-                        <label for="list-search-query"
-                               class="block text-sm font-semibold text-gray-800 dark:text-gray-200">
-                            Search term
-                        </label>
-                        <div class="relative mt-2">
-                            <svg class="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-500 dark:text-gray-400"
-                                 xmlns="http://www.w3.org/2000/svg"
-                                 fill="none"
-                                 viewBox="0 0 24 24"
-                                 stroke-width="1.8"
-                                 stroke="currentColor"
-                                 aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35m1.1-5.4a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z" />
-                            </svg>
-                            <input id="list-search-query"
-                                   name="q"
-                                   value="{{ request.GET.q }}"
-                                   placeholder="awesome-django, react, self-hosted"
-                                   class="block min-h-12 w-full rounded-xl border border-gray-300 bg-white py-3 pl-11 pr-4 text-base text-gray-950 shadow-sm placeholder:text-gray-500 focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100 dark:placeholder:text-gray-400 sm:text-sm" />
-                        </div>
+            <form method="get" action="{% url 'repos:list' %}" class="mt-6 text-[var(--ba-text)]">
+                {% if request.GET.sort %}<input type="hidden" name="sort" value="{{ request.GET.sort }}" />{% endif %}
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <div class="ba-searchbar min-w-0 flex-1">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z" />
+                        </svg>
+                        <label for="list-search-query" class="sr-only">Search term</label>
+                        <input id="list-search-query"
+                               type="search"
+                               name="q"
+                               value="{{ request.GET.q }}"
+                               placeholder="awesome-django, react, self-hosted"
+                               autocomplete="off"
+                               data-shortcut-search />
+                        <button type="submit" class="ba-btn ba-btn-primary">Search lists</button>
                     </div>
-                    <div class="lg:col-span-3">
-                        <label for="list-sort"
-                               class="block text-sm font-semibold text-gray-800 dark:text-gray-200">Sort</label>
-                        <select id="list-sort"
-                                name="sort"
-                                class="mt-2 block min-h-12 w-full rounded-xl border border-gray-300 bg-white px-3 py-3 text-sm font-medium text-gray-950 shadow-sm focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100">
-                            <option value="stars"
-                                    {% if request.GET.sort == "stars" or not request.GET.sort %}selected{% endif %}>
-                                Most starred
-                            </option>
-                            <option value="repos" {% if request.GET.sort == "repos" %}selected{% endif %}>README repo count</option>
-                            <option value="indexed"
-                                    {% if request.GET.sort == "indexed" %}selected{% endif %}>Indexed repos</option>
-                            <option value="commits"
-                                    {% if request.GET.sort == "commits" %}selected{% endif %}>Commit count</option>
-                            <option value="recent"
-                                    {% if request.GET.sort == "recent" %}selected{% endif %}>Recently pushed</option>
-                            <option value="oldest"
-                                    {% if request.GET.sort == "oldest" %}selected{% endif %}>Oldest first commit</option>
-                            <option value="scanned"
-                                    {% if request.GET.sort == "scanned" %}selected{% endif %}>Recently scanned</option>
-                            <option value="name" {% if request.GET.sort == "name" %}selected{% endif %}>Name</option>
-                        </select>
-                    </div>
-                    <div class="lg:col-span-3">
-                        <label for="list-min-age"
-                               class="block text-sm font-semibold text-gray-800 dark:text-gray-200">
-                            List history
-                        </label>
+                    <div class="sm:w-44">
+                        <label for="list-min-age" class="sr-only">List history</label>
                         <select id="list-min-age"
                                 name="min_age_years"
                                 aria-describedby="list-min-age-help"
-                                class="mt-2 block min-h-12 w-full rounded-xl border border-gray-300 bg-white px-3 py-3 text-sm font-medium text-gray-950 shadow-sm focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100">
+                                class="ba-input"
+                                onchange="this.form.submit()">
                             <option value="">Any age</option>
-                            <option value="1"
-                                    {% if request.GET.min_age_years == "1" %}selected{% endif %}>1+ years old</option>
-                            <option value="3"
-                                    {% if request.GET.min_age_years == "3" %}selected{% endif %}>3+ years old</option>
-                            <option value="5"
-                                    {% if request.GET.min_age_years == "5" %}selected{% endif %}>5+ years old</option>
-                            <option value="10"
-                                    {% if request.GET.min_age_years == "10" %}selected{% endif %}>10+ years old</option>
+                            <option value="1" {% if request.GET.min_age_years == "1" %}selected{% endif %}>1+ years old</option>
+                            <option value="3" {% if request.GET.min_age_years == "3" %}selected{% endif %}>3+ years old</option>
+                            <option value="5" {% if request.GET.min_age_years == "5" %}selected{% endif %}>5+ years old</option>
+                            <option value="10" {% if request.GET.min_age_years == "10" %}selected{% endif %}>10+ years old</option>
                         </select>
-                        <p id="list-min-age-help"
-                           class="mt-2 text-xs leading-5 text-gray-600 dark:text-gray-300">Uses known first-commit dates.</p>
+                        <p id="list-min-age-help" class="sr-only">Uses known first-commit dates.</p>
                     </div>
                 </div>
-                <div class="mt-5 flex flex-col-reverse gap-3 border-t border-gray-200 pt-4 dark:border-gray-800 sm:flex-row sm:items-center sm:justify-between">
-                    <p class="text-sm leading-6 text-gray-600 dark:text-gray-300">
-                        Sort shown: <span class="font-semibold text-gray-900 dark:text-gray-100">{{ selected_list_sort_label }}</span>
-                    </p>
-                    <div class="flex flex-col gap-3 sm:flex-row sm:justify-end">
-                        <a href="{% url 'repos:list' %}"
-                           class="inline-flex min-h-11 items-center justify-center rounded-xl border border-gray-300 bg-white px-5 py-2.5 text-sm font-semibold text-gray-900 shadow-sm transition hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100 dark:hover:bg-gray-800 dark:focus-visible:ring-offset-gray-900">
-                            Reset
-                        </a>
-                        <button type="submit"
-                                class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-green-700 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-green-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:bg-green-500 dark:text-green-950 dark:hover:bg-green-400 dark:focus-visible:ring-offset-gray-900">
-                            <svg class="h-4 w-4"
-                                 xmlns="http://www.w3.org/2000/svg"
-                                 fill="none"
-                                 viewBox="0 0 24 24"
-                                 stroke-width="2"
-                                 stroke="currentColor"
-                                 aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35m1.1-5.4a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Z" />
-                            </svg>
-                            Search lists
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </form>
-        {% if list_starting_points %}
-            {% include "repos/_list_starting_points.html" %}
-        {% endif %}
-        <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-                <div class="text-sm font-semibold text-gray-950 dark:text-white">
-                    {{ page_obj.paginator.count|intcomma }} list{{ page_obj.paginator.count|pluralize }} shown
-                </div>
-                <div class="mt-2 flex flex-wrap gap-2 text-xs text-gray-600 dark:text-gray-300">
-                    {% for filter in active_list_filters %}
-                        <span class="active-filter-chip">
-                            <span class="font-semibold opacity-75">{{ filter.label }}</span>
-                            <span class="font-semibold">{{ filter.value }}</span>
-                        </span>
-                    {% empty %}
-                        <span class="repo-chip repo-chip-neutral">
-                            Sorted by {{ selected_list_sort_label }}
-                        </span>
-                    {% endfor %}
-                </div>
+            </form>
+        </header>
+        <nav class="ba-tabs mt-6" aria-label="Sort lists">
+            {% for tab in list_sort_tabs %}
+                <a href="{{ tab.url }}" class="ba-tab" rel="nofollow" {% if tab.active %}aria-current="page"{% endif %}>{{ tab.label }}</a>
+            {% endfor %}
+        </nav>
+        <div class="mb-4 mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex flex-wrap items-center gap-2 text-sm ba-text-2">
+                <span class="ba-num font-semibold text-[var(--ba-text)]">{{ page_obj.paginator.count|intcomma }} list{{ page_obj.paginator.count|pluralize }} shown</span>
+                {% for filter in active_list_filters %}
+                    <span class="ba-pill ba-pill-accent">
+                        <span>{{ filter.label }}</span>
+                        <span class="font-semibold">{{ filter.value }}</span>
+                    </span>
+                {% empty %}
+                    <span class="ba-muted">· Sorted by {{ selected_list_sort_label }}</span>
+                {% endfor %}
+                {% if active_list_filter_count %}
+                    <a href="{% url 'repos:list' %}" class="ba-link text-xs">Clear filters</a>
+                {% endif %}
             </div>
             {% if awesome_lists %}
-                <span class="shortcut-hint hidden text-xs font-black uppercase text-gray-500 dark:text-gray-400 lg:inline-flex"
+                <span class="shortcut-hint hidden shrink-0 text-xs ba-muted lg:inline-flex"
                       aria-label="List navigation shortcuts">
                     Browse
-                    <kbd class="shortcut-kbd" aria-hidden="true">J</kbd>
-                    <kbd class="shortcut-kbd" aria-hidden="true">K</kbd>
+                    <kbd class="ba-kbd" aria-hidden="true">J</kbd>
+                    <kbd class="ba-kbd" aria-hidden="true">K</kbd>
                 </span>
             {% endif %}
         </div>
-        <div>
-            {% for awesome_list in awesome_lists %}
-                <article class="border-t border-gray-200 py-4 dark:border-gray-800"
-                         data-shortcut-list-item>
-                    <div class="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-                        <div class="min-w-0">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <a href="{{ awesome_list.get_absolute_url }}"
-                                   class="inline-flex min-h-11 max-w-full items-center rounded-md text-xl font-bold text-gray-950 hover:text-green-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 dark:text-white"
-                                   data-shortcut-list-target>{{ awesome_list.name }}</a>
-                                {% if awesome_list.is_archived %}
-                                    <span class="repo-chip repo-chip-momentum text-xs font-semibold">archived</span>
-                                {% endif %}
-                                {% if awesome_list.last_error %}
-                                    <span class="repo-chip repo-chip-risk text-xs font-semibold">needs attention</span>
-                                {% endif %}
-                            </div>
-                            <p class="mt-2 max-w-3xl text-gray-600 dark:text-gray-300">
-                                {{ awesome_list.description|default:"No description captured yet." }}
-                            </p>
-                            {% if awesome_list.is_active and not awesome_list.is_archived and not awesome_list.is_disabled %}
-                                <a class="index-link" href="{% url 'landing' %}?category={{ awesome_list.slug|urlencode }}#rankings">Weekly rankings</a>
-                            {% endif %}
-                            <div class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-gray-600 dark:text-gray-400">
+        {% if awesome_lists %}
+            <div class="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+                {% for awesome_list in awesome_lists %}
+                    <article class="ba-tile ba-tile-hover" data-shortcut-list-item data-list-card>
+                        <div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+                            <div class="min-w-0">
+                                <h2 class="text-lg">
+                                    <a href="{{ awesome_list.get_absolute_url }}"
+                                       class="ba-repo-name text-lg"
+                                       data-shortcut-list-target>{{ awesome_list.name }}</a>
+                                </h2>
                                 {% if awesome_list.repo_full_name %}
-                                    <span>{{ awesome_list.repo_full_name }}</span>
+                                    <p class="mt-0.5 truncate font-mono text-xs ba-muted">{{ awesome_list.repo_full_name }}</p>
                                 {% endif %}
-                                {% for topic in awesome_list.topics|slice:":5" %}
-                                    <span>#{{ topic }}</span>
+                            </div>
+                            <div class="shrink-0 text-right">
+                                <div class="ba-repo-headline" title="{{ awesome_list.stars|intcomma }} GitHub stars">&#9733; {{ awesome_list.stars|intcomma }}</div>
+                                <div class="mt-0.5 text-xs ba-muted"><span class="ba-num">{{ awesome_list.indexed_repo_count|intcomma }}</span> repos indexed</div>
+                            </div>
+                        </div>
+                        <p class="ba-repo-desc mt-2">{{ awesome_list.description|default:"No description captured yet." }}</p>
+                        {% if awesome_list.is_archived or awesome_list.last_error %}
+                            <div class="ba-chiprow mt-2">
+                                {% if awesome_list.is_archived %}<span class="ba-pill ba-pill-warn">archived</span>{% endif %}
+                                {% if awesome_list.last_error %}<span class="ba-pill ba-pill-warn">needs attention</span>{% endif %}
+                            </div>
+                        {% endif %}
+                        {% if awesome_list.preview_repositories %}
+                            <div class="mt-3">
+                                <p class="ba-eyebrow">Top picks</p>
+                                <div class="ba-chiprow mt-1.5">
+                                    {% for preview in awesome_list.preview_repositories %}
+                                        <a href="{% url 'repos:repo_detail' owner=preview.owner name=preview.name %}"
+                                           class="ba-pill"
+                                           data-discovery-action="directory_top_pick"
+                                           title="{{ preview.owner }}/{{ preview.name }} · {{ preview.stars|intcomma }} stars">
+                                            <img class="-ml-1 h-4 w-4 rounded-full" src="{{ preview.owner|owner_avatar:32 }}" alt="" width="16" height="16" loading="lazy" />
+                                            <span>{{ preview.name }}</span>
+                                        </a>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        {% endif %}
+                        <div class="mt-auto pt-4">
+                            {% if awesome_list.preview_languages %}
+                                <div class="ba-langbar" role="img" aria-label="Language mix of indexed repositories">
+                                    {% for language in awesome_list.preview_languages %}
+                                        <span style="width: {{ language.percent|stringformat:'.1f' }}%; --ba-dot: {% if language.name %}{{ language.name|language_color }}{% else %}var(--ba-line-strong){% endif %}"
+                                              title="{{ language.name|default:'Other' }} {{ language.percent|floatformat:0 }}%"></span>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <div class="ba-meta">
+                                {% for language in awesome_list.preview_languages|slice:":3" %}
+                                    {% if language.name %}
+                                        <span><span class="ba-dot" style="--ba-dot: {{ language.name|language_color }}"></span>{{ language.name }} <span class="ba-num">{{ language.percent|floatformat:0 }}%</span></span>
+                                    {% endif %}
                                 {% endfor %}
-                                {% if awesome_list.first_commit_at %}
-                                    <span>first commit {{ awesome_list.first_commit_at|date:"Y-m-d" }}</span>
-                                {% endif %}
                                 {% if awesome_list.github_pushed_at %}
-                                    <span>pushed {{ awesome_list.github_pushed_at|date:"Y-m-d" }}</span>
-                                {% endif %}
-                                {% if awesome_list.last_scanned_at %}
-                                    <span>scanned {{ awesome_list.last_scanned_at|date:"Y-m-d" }}</span>
-                                {% else %}
-                                    <span>not scanned yet</span>
+                                    <span class="ml-auto" title="pushed {{ awesome_list.github_pushed_at|date:'Y-m-d' }}">Updated {{ awesome_list.github_pushed_at|ago }}</span>
+                                {% elif not awesome_list.last_scanned_at %}
+                                    <span class="ml-auto">not scanned yet</span>
                                 {% endif %}
                             </div>
                         </div>
-                        <div class="grid shrink-0 grid-cols-2 gap-3 text-sm sm:grid-cols-3 lg:w-[420px]">
-                            <div class="repo-metric repo-metric-stars">
-                                <div class="repo-metric-label">Stars</div>
-                                <div class="repo-metric-value">★ {{ awesome_list.stars|intcomma }}</div>
-                            </div>
-                            <div class="repo-metric repo-metric-source">
-                                <div class="repo-metric-label">README repos</div>
-                                <div class="repo-metric-value">
-                                    {% if awesome_list.last_scanned_at %}
-                                        {{ awesome_list.readme_repository_count|intcomma }}
-                                    {% else %}
-                                        -
-                                    {% endif %}
-                                </div>
-                            </div>
-                            <div class="repo-metric repo-metric-catalog">
-                                <div class="repo-metric-label">Indexed</div>
-                                <div class="repo-metric-value">{{ awesome_list.indexed_repo_count|intcomma }}</div>
-                            </div>
-                            <div class="repo-metric repo-metric-momentum">
-                                <div class="repo-metric-label">Commits</div>
-                                <div class="repo-metric-value">
-                                    {% if awesome_list.commits_count is not None %}
-                                        {{ awesome_list.commits_count|intcomma }}
-                                    {% else %}
-                                        -
-                                    {% endif %}
-                                </div>
-                            </div>
-                            <div class="repo-metric repo-metric-source">
-                                <div class="repo-metric-label">Forks</div>
-                                <div class="repo-metric-value">{{ awesome_list.forks|intcomma }}</div>
-                            </div>
-                            <div class="repo-metric repo-metric-risk">
-                                <div class="repo-metric-label">Issues</div>
-                                <div class="repo-metric-value">{{ awesome_list.open_issues|intcomma }}</div>
-                            </div>
-                        </div>
-                    </div>
-                </article>
-            {% empty %}
-                <div class="rounded-2xl border border-dashed border-gray-300 bg-gray-50 p-10 text-center dark:border-gray-700 dark:bg-gray-900/60">
-                    <h2 class="text-lg font-bold text-gray-950 dark:text-white">No lists made the cut.</h2>
-                    <p class="mx-auto mt-2 max-w-md text-sm leading-6 text-gray-600 dark:text-gray-300">
-                        {% if empty_list_repository_search_url %}
-                            This search checks lists, not the projects inside them. Try the same term in repository search.
-                            List history and sorting won't carry over.
-                        {% else %}
-                            Try a broader keyword, or nominate one that belongs here.
-                        {% endif %}
-                    </p>
-                    <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:justify-center">
-                        {% if empty_list_repository_search_url %}
-                            <a href="{{ empty_list_repository_search_url }}"
-                               data-discovery-action="directory_empty_repositories"
-                               class="inline-flex min-h-11 items-center justify-center rounded-xl bg-green-700 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-green-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-50 dark:bg-green-500 dark:text-green-950 dark:hover:bg-green-400 dark:focus-visible:ring-offset-gray-900">
-                                Search repositories for this term
-                            </a>
-                        {% endif %}
-                        <a href="{% url 'repos:list' %}"
-                           class="inline-flex min-h-11 items-center justify-center rounded-xl border border-gray-300 bg-white px-5 py-2.5 text-sm font-semibold text-gray-900 shadow-sm transition hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-50 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100 dark:hover:bg-gray-800 dark:focus-visible:ring-offset-gray-900">
-                            Clear search
-                        </a>
-                        <a href="{% url 'repos:request_list' %}"
-                           @click.prevent="openRequestList()"
-                           class="inline-flex min-h-11 items-center justify-center rounded-xl border border-gray-300 bg-white px-5 py-2.5 text-sm font-semibold text-gray-900 shadow-sm transition hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-50 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100 dark:hover:bg-gray-800 dark:focus-visible:ring-offset-gray-900">
-                            Request a list
-                        </a>
-                    </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="ba-empty">
+                <h2 class="ba-h2">No lists made the cut.</h2>
+                <p class="mx-auto mt-2 max-w-md text-sm leading-6 ba-text-2">
+                    {% if empty_list_repository_search_url %}
+                        This search checks lists, not the projects inside them. Try the same term in repository search.
+                        List history and sorting won't carry over.
+                    {% else %}
+                        Try a broader keyword, or nominate one that belongs here.
+                    {% endif %}
+                </p>
+                <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:justify-center">
+                    {% if empty_list_repository_search_url %}
+                        <a href="{{ empty_list_repository_search_url }}"
+                           data-discovery-action="directory_empty_repositories"
+                           class="ba-btn ba-btn-primary">Search repositories for this term</a>
+                    {% endif %}
+                    <a href="{% url 'repos:list' %}" class="ba-btn ba-btn-secondary">Clear search</a>
+                    <a href="{% url 'repos:request_list' %}"
+                       @click.prevent="openRequestList()"
+                       class="ba-btn ba-btn-secondary">Request a list</a>
                 </div>
-            {% endfor %}
-        </div>
-        <details class="discovery-guides">
-            <summary>Catalog statistics</summary>
-            <dl class="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-                <div class="catalog-stat-card catalog-stat-card-primary">
-                    <dt class="catalog-stat-label">Lists tracked</dt>
-                    <dd class="catalog-stat-value">
-                        {{ total_lists|intcomma }}
-                    </dd>
-                </div>
-                <div class="catalog-stat-card catalog-stat-card-source">
-                    <dt class="catalog-stat-label">README repos found</dt>
-                    <dd class="catalog-stat-value">
-                        {{ total_readme_repositories|intcomma }}
-                    </dd>
-                </div>
-                <div class="catalog-stat-card catalog-stat-card-primary">
-                    <dt class="catalog-stat-label">Indexed links</dt>
-                    <dd class="catalog-stat-value">
-                        {{ total_indexed_links|intcomma }}
-                    </dd>
-                </div>
-                <div class="catalog-stat-card catalog-stat-card-momentum">
-                    <dt class="catalog-stat-label">List stars</dt>
-                    <dd class="catalog-stat-value">
-                        {{ total_list_stars|intcomma }}
-                    </dd>
-                </div>
-                <div class="catalog-stat-card catalog-stat-card-momentum">
-                    <dt class="catalog-stat-label">Latest scan</dt>
-                    <dd class="catalog-stat-value">
-                        {{ latest_scan|date:"Y-m-d"|default:"-" }}
-                    </dd>
-                </div>
-            </dl>
-        </details>
-        {% if is_paginated %}
-            <nav class="mt-8 flex items-center justify-center gap-3">
-                {% if page_obj.has_previous %}
-                    <a class="shortcut-hint rounded-full border px-4 py-2"
-                       href="?page={{ page_obj.previous_page_number }}{% if querystring %}&{{ querystring }}{% endif %}"
-                       data-shortcut-page="previous">
-                        Previous
-                        <kbd class="shortcut-kbd hidden lg:inline-flex" aria-hidden="true">P</kbd>
-                    </a>
-                {% endif %}
-                <span class="text-sm text-gray-500">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
-                {% if page_obj.has_next %}
-                    <a class="shortcut-hint rounded-full border px-4 py-2"
-                       href="?page={{ page_obj.next_page_number }}{% if querystring %}&{{ querystring }}{% endif %}"
-                       data-shortcut-page="next">
-                        Next
-                        <kbd class="shortcut-kbd hidden lg:inline-flex" aria-hidden="true">N</kbd>
-                    </a>
-                {% endif %}
-            </nav>
+            </div>
         {% endif %}
+        {% include "repos/_pagination.html" with pagination_label="Awesome lists pagination" %}
+        {% if list_starting_points %}
+            {% include "repos/_list_starting_points.html" %}
+        {% endif %}
+        <dl class="ba-statgrid mt-10" aria-label="Catalog statistics">
+            <div class="ba-stat">
+                <dt class="ba-stat-label">Lists tracked</dt>
+                <dd class="ba-stat-value">{{ total_lists|intcomma }}</dd>
+            </div>
+            <div class="ba-stat">
+                <dt class="ba-stat-label">README repos found</dt>
+                <dd class="ba-stat-value">{{ total_readme_repositories|intcomma }}</dd>
+            </div>
+            <div class="ba-stat">
+                <dt class="ba-stat-label">Indexed links</dt>
+                <dd class="ba-stat-value">{{ total_indexed_links|intcomma }}</dd>
+            </div>
+            <div class="ba-stat">
+                <dt class="ba-stat-label">List stars</dt>
+                <dd class="ba-stat-value">{{ total_list_stars|intcomma }}</dd>
+            </div>
+            <div class="ba-stat">
+                <dt class="ba-stat-label">Latest scan</dt>
+                <dd class="ba-stat-value">{{ latest_scan|date:"Y-m-d"|default:"-" }}</dd>
+            </div>
+        </dl>
         <div x-cloak
              x-show="requestListOpen"
              x-transition.opacity
