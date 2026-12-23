@@ -1,159 +1,152 @@
-{% load static humanize repo_stack_tags %}
-<header class="discovery-masthead">
-    <div class="discovery-intro">
-        <h1>Explore open source.</h1>
-        <p>Find GitHub projects picked by awesome-list curators.</p>
-        <form action="{% url 'repos:search' %}" method="get" role="search" class="discovery-search">
-            <label class="sr-only" for="discover-query">Search repositories</label>
-            <input id="discover-query" data-shortcut-search type="search" name="q" placeholder="Search repositories">
-            {% if category %}<input type="hidden" name="list" value="{{ category.slug }}">{% endif %}
-            <button type="submit">Search</button>
+{% load static humanize repo_stack_tags catalog_tags %}
+<header class="ba-hero ba-hero-landing">
+    <div class="ba-hero-landing-copy">
+        <p class="ba-eyebrow">The searchable index of awesome lists</p>
+        <h1 class="ba-display mt-3">Explore open source.</h1>
+        <p class="ba-lede mt-4">
+            Find GitHub projects picked by awesome-list curators:
+            <span class="ba-num text-white">{{ totals.repositories|intcomma }}</span> repositories from
+            <a href="{% url 'repos:list' %}" class="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white"><span class="ba-num">{{ totals.lists|intcomma }}</span> lists</a>,
+            ranked by stars, momentum and how many curators chose them.
+        </p>
+        <form action="{% url 'repos:search' %}" method="get" role="search" class="mt-7 max-w-2xl text-[var(--ba-text)]">
+            <div class="ba-searchbar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z" />
+                </svg>
+                <label class="sr-only" for="discover-query">Search repositories</label>
+                <input id="discover-query" data-shortcut-search type="search" name="q" placeholder="Search repositories" autocomplete="off">
+                <kbd class="ba-kbd hidden lg:inline-flex" aria-hidden="true">/</kbd>
+                <button type="submit" class="ba-btn ba-btn-primary">Search</button>
+            </div>
         </form>
+        <div class="ba-chiprow mt-5" aria-label="Ways to explore">
+            {% for lens in lenses %}
+                <a href="{% url 'repos:search' %}{% if lens.key != 'popular' %}?view={{ lens.key }}{% endif %}"
+                   class="ba-pill ba-pill-lg ba-pill-onink"
+                   title="{{ lens.description }}"
+                   data-discovery-action="landing_lens_{{ lens.key }}">{{ lens.label }}</a>
+            {% endfor %}
+            <a href="{% url 'repos:random' %}" rel="nofollow" class="ba-pill ba-pill-lg ba-pill-lime" data-discovery-action="landing_surprise_me">Surprise me</a>
+        </div>
     </div>
-    <div class="discovery-art" aria-hidden="true">
+    <div class="ba-hero-landing-art" aria-hidden="true">
         <img src="{% static 'brand/field-glasses.webp' %}" width="520" height="453" alt="">
     </div>
 </header>
 
-<section id="rankings" aria-labelledby="rankings-heading">
-    <div class="discovery-toolbar">
-        <h2 id="rankings-heading">This week’s rankings</h2>
-        <form method="get" action="#rankings" class="category-form">
-            <input type="hidden" name="ranking" value="{{ ranking }}">
-            <label for="category">Category</label>
-            <select id="category" name="category">
-                <option value="">All awesome lists</option>
-                {% for item in categories %}
-                    <option value="{{ item.slug }}"{% if item.slug == category.slug %} selected{% endif %}>{{ item.name }}</option>
-                {% endfor %}
-            </select>
-            <button type="submit">Apply</button>
-        </form>
-    </div>
-    <div class="discovery-columns">
-        <div class="min-w-0">
-            <nav class="ranking-switch" aria-label="Weekly ranking">
-                {% for key, option in rankings.items %}
-                    <a href="{% querystring ranking=key %}#rankings"{% if ranking == key %} aria-current="page"{% endif %}>{{ option.0 }}</a>
-                {% endfor %}
-            </nav>
-            <p class="ranking-note">
-                {% if ranking == "commits" %}Net commits added since the first snapshot in the last 7 days.
-                {% elif ranking == "growth" %}Percentage increase in stars since the first snapshot in the last 7 days.
-                {% else %}Net stars gained since the first snapshot in the last 7 days.{% endif %}
-            </p>
-            <table class="ranking-table">
-                <caption class="sr-only">Weekly repository ranking{% if category %} for {{ category.name }}{% endif %}</caption>
-                <thead>
-                    <tr>
-                        <th scope="col" class="rank-number"><span aria-hidden="true">#</span><span class="sr-only">Rank</span></th>
-                        <th scope="col">Repository</th>
-                        <th scope="col" class="repo-language">Language</th>
-                        <th scope="col" class="numeric">{% if ranking == "commits" %}Commits added{% elif ranking == "growth" %}Star growth{% else %}Stars gained{% endif %}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for repo in ranked_repositories %}
-                        <tr data-shortcut-list-item>
-                            <td class="rank-number">{{ forloop.counter|stringformat:"02d" }}</td>
-                            <td>
-                                <a class="project-name" data-shortcut-list-target href="{{ repo.get_absolute_url }}"><span>{{ repo.owner }}/</span>{{ repo.name }}</a>
-                                {% if repo.description %}<p class="project-description">{{ repo.description }}</p>{% endif %}
-                            </td>
-                            <td class="repo-language">{{ repo.language|default:"—" }}</td>
-                            <td class="numeric rank-value">
-                                {% if ranking == "growth" %}{{ repo.stars_growth_7d_percent|signed_percent }}{% elif ranking == "commits" %}+{{ repo.commits_growth_7d|intcomma }}{% else %}+{{ repo.stars_growth_7d|intcomma }}{% endif %}
-                            </td>
-                        </tr>
-                    {% empty %}
-                        <tr><td colspan="4" class="ranking-empty">No recorded gains for this ranking in the last 7 days.
-                            <a href="{% url 'repos:search' %}{% if category %}?list={{ category.slug|urlencode }}{% endif %}">Browse repositories{% if category %} in {{ category.name }}{% endif %}</a>
-                        </td></tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-            {% if ranked_repositories and ranking != "growth" %}
-                <a class="index-link mt-3" href="{% url 'repos:search' %}?sort={% if ranking == 'commits' %}commits_growth_7d{% else %}stars_growth_7d{% endif %}{% if category %}&amp;list={{ category.slug|urlencode }}{% endif %}">Browse all by weekly {% if ranking == "commits" %}commit{% else %}star{% endif %} gain <span aria-hidden="true">→</span></a>
-            {% endif %}
+<section id="rankings" class="mt-10 grid gap-x-8 gap-y-10 lg:grid-cols-3" aria-label="Starting points">
+    <div class="min-w-0" aria-labelledby="rankings-heading">
+        <div class="ba-panel-head">
+            <h2 class="ba-h2" id="rankings-heading">Trending this week</h2>
+            <a class="ba-link text-sm" href="{% url 'repos:search' %}?view=trending" data-discovery-action="landing_trending_all">See all</a>
         </div>
-        <aside class="recent-index" aria-labelledby="recent-heading">
-            <h3 id="recent-heading">Recently indexed</h3>
-            <ul>
-                {% for repo in recent_repositories %}
-                    <li>
-                        <a class="project-name" href="{{ repo.get_absolute_url }}"><span>{{ repo.owner }}/</span>{{ repo.name }}</a>
-                        {% if repo.description %}<p class="project-description">{{ repo.description }}</p>{% endif %}
-                        <p class="recent-meta">{{ repo.created_at|date:"M j, Y" }}{% if repo.language %} · {{ repo.language }}{% endif %}</p>
-                    </li>
-                {% empty %}
-                    <li>New additions will appear here as repositories are indexed.</li>
-                {% endfor %}
-            </ul>
-            <a class="index-link" href="{% url 'repos:search' %}{% if category %}?list={{ category.slug|urlencode }}{% endif %}">Browse the repository catalog <span aria-hidden="true">→</span></a>
-        </aside>
+        <p class="ba-shelf-note">Most GitHub stars gained in the last 7 days.</p>
+        <ul class="ba-shelf">
+            {% for repo in trending_repositories %}
+                {% include "repos/_repository_mini.html" with mini_metric="growth" mini_action="landing_trending" %}
+            {% empty %}
+                <li class="ba-shelf-empty">No recorded gains in the last 7 days.
+                    <a class="ba-link" href="{% url 'repos:search' %}">Browse repositories</a>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+    <div class="min-w-0" aria-labelledby="gems-heading">
+        <div class="ba-panel-head">
+            <h2 class="ba-h2" id="gems-heading">Hidden gems</h2>
+            <a class="ba-link text-sm" href="{% url 'repos:search' %}?view=gems" data-discovery-action="landing_gems_all">See all</a>
+        </div>
+        <p class="ba-shelf-note">Under 3,000 stars, on several lists. A new handful every visit.</p>
+        <ul class="ba-shelf">
+            {% for repo in hidden_gems %}
+                {% include "repos/_repository_mini.html" with mini_metric="lists" mini_action="landing_gem" %}
+            {% empty %}
+                <li class="ba-shelf-empty">Gems appear once repositories show up on more than one list.</li>
+            {% endfor %}
+        </ul>
+    </div>
+    <div class="min-w-0" aria-labelledby="recent-heading">
+        <div class="ba-panel-head">
+            <h2 class="ba-h2" id="recent-heading">Recently indexed</h2>
+            <a class="ba-link text-sm" href="{% url 'repos:search' %}?view=new" data-discovery-action="landing_new_all">See all</a>
+        </div>
+        <p class="ba-shelf-note">The latest additions to the catalog.</p>
+        <ul class="ba-shelf">
+            {% for repo in recent_repositories %}
+                {% include "repos/_repository_mini.html" with mini_action="landing_recent" %}
+            {% empty %}
+                <li class="ba-shelf-empty">New additions will appear here as repositories are indexed.</li>
+            {% endfor %}
+        </ul>
     </div>
 </section>
-<section id="similar" class="discovery-similar" aria-labelledby="similar-heading">
-    <div class="discovery-toolbar">
-        <h2 id="similar-heading">Find similar GitHub repositories</h2>
-        <a class="index-link" href="{% url 'similar_repositories' %}#similar-how-to-read" data-discovery-action="landing_similar_tool">How the matching works <span aria-hidden="true">→</span></a>
+
+{% if landing_lists %}
+    <section id="lists" class="mt-14" aria-labelledby="landing-lists-heading">
+        <div class="ba-panel-head">
+            <h2 class="ba-h2" id="landing-lists-heading">Browse by awesome list</h2>
+            <a class="ba-link text-sm" href="{% url 'repos:list' %}" data-discovery-action="landing_lists_index">All awesome lists <span aria-hidden="true">→</span></a>
+        </div>
+        <p class="ba-shelf-note">Search, filter and sort the projects in each list. These pages also have a short introduction reviewed by our editors.</p>
+        <ul class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+            {% for item in landing_lists %}
+                <li class="ba-tile ba-tile-hover relative">
+                    <a class="ba-repo-name text-base after:absolute after:inset-0" href="{{ item.url }}" data-discovery-action="landing_list">{{ item.name }}</a>
+                    {% if item.description %}<p class="ba-mini-desc mt-1" style="-webkit-line-clamp: 2">{{ item.description }}</p>{% endif %}
+                    <p class="mt-auto pt-3 text-xs ba-muted ba-num">{{ item.indexed_repo_count|intcomma }} indexed repositor{{ item.indexed_repo_count|pluralize:"y,ies" }}</p>
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+{% endif %}
+
+<section id="similar" class="ba-card ba-card-pad ba-card-soft mt-14 grid gap-6 lg:grid-cols-2 lg:items-center" aria-labelledby="similar-heading">
+    <div class="min-w-0">
+        <p class="ba-eyebrow">Free tool</p>
+        <h2 class="ba-h2 mt-2" id="similar-heading">Find similar GitHub repositories</h2>
+        <p class="mt-2 text-sm ba-text-2">Paste the URL of a project you know to see the closest matches in the catalog.
+            <a class="ba-link" href="{% url 'similar_repositories' %}#similar-how-to-read" data-discovery-action="landing_similar_tool">How the matching works <span aria-hidden="true">→</span></a>
+        </p>
     </div>
-    <p class="ranking-note">Paste the URL of a project you know to see the closest matches in the catalog.</p>
-    <form action="{% url 'similar_repositories' %}" method="get" class="discovery-search">
+    <form action="{% url 'similar_repositories' %}" method="get" class="ba-searchbar min-w-0">
         <label class="sr-only" for="similar-repo">GitHub repository URL or owner/repo</label>
         <input id="similar-repo" type="text" name="repo" maxlength="255" required placeholder="https://github.com/psf/requests">
-        <button type="submit">Find similar</button>
+        <button type="submit" class="ba-btn ba-btn-primary">Find similar</button>
     </form>
 </section>
-{% if landing_lists %}
-    <section id="lists" class="discovery-best" aria-labelledby="landing-lists-heading">
-        <div class="discovery-toolbar">
-            <h2 id="landing-lists-heading">Browse by awesome list</h2>
-            <a class="index-link" href="{% url 'repos:list' %}" data-discovery-action="landing_lists_index">All awesome lists <span aria-hidden="true">→</span></a>
-        </div>
-        <p class="ranking-note">Search, filter and sort the projects in each list. These pages also have a short introduction reviewed by our editors.</p>
-        <ul>
-            {% for item in landing_lists %}
-                <li>
-                    <a class="project-name" href="{{ item.url }}" data-discovery-action="landing_list">{{ item.name }}</a>
-                    {% if item.description %}<p class="project-description">{{ item.description }}</p>{% endif %}
-                    <p class="recent-meta">{{ item.indexed_repo_count|intcomma }} indexed repositor{{ item.indexed_repo_count|pluralize:"y,ies" }}</p>
-                </li>
-            {% endfor %}
-        </ul>
-    </section>
-{% endif %}
+
 {% if best_guides %}
-    <section id="guides" class="discovery-best" aria-labelledby="best-guides-heading">
-        <div class="discovery-toolbar">
-            <h2 id="best-guides-heading">Best-of guides</h2>
-            <a class="index-link" href="{% url 'guides:index' %}#best" data-discovery-action="landing_best_index">All guides <span aria-hidden="true">→</span></a>
+    <section id="guides" class="mt-14" aria-labelledby="best-guides-heading">
+        <div class="ba-panel-head">
+            <h2 class="ba-h2" id="best-guides-heading">Best-of guides</h2>
+            <a class="ba-link text-sm" href="{% url 'guides:index' %}#best" data-discovery-action="landing_best_index">All guides <span aria-hidden="true">→</span></a>
         </div>
-        <p class="ranking-note">Monthly guides to open-source projects by category, built from the catalog’s GitHub star and commit snapshots.</p>
-        <ul>
+        <p class="ba-shelf-note">Monthly guides to open-source projects by category, built from the catalog’s GitHub star and commit snapshots.</p>
+        <ul class="ba-linkgrid mt-4">
             {% for guide in best_guides %}
                 <li>
-                    <a class="project-name" href="{{ guide.get_absolute_url }}" data-discovery-action="landing_best_guide">{{ guide.title }}</a>
-                    {% if guide.edition %}<p class="recent-meta">Data: {{ guide.edition }}</p>{% endif %}
+                    <a class="ba-repo-name text-[0.95rem]" href="{{ guide.get_absolute_url }}" data-discovery-action="landing_best_guide">{{ guide.title }}</a>
+                    {% if guide.edition %}<p class="mt-0.5 text-xs ba-muted ba-num">Data: {{ guide.edition }}</p>{% endif %}
                 </li>
             {% endfor %}
         </ul>
     </section>
 {% endif %}
+
 {% if newsletter_enabled %}
-    <section id="newsletter" class="discovery-newsletter">
-        <h2>Get the weekly email</h2>
-        <p>New projects and highlights from the catalog.</p>
-        {% include "pages/newsletter_form.html" with form=newsletter_form %}
+    <section id="newsletter" class="ba-card ba-card-pad mt-14 max-w-2xl">
+        <h2 class="ba-h2">Get the weekly email</h2>
+        <p class="mt-1 text-sm ba-text-2">New projects and highlights from the catalog.</p>
+        <div class="mt-4">{% include "pages/newsletter_form.html" with form=newsletter_form %}</div>
     </section>
 {% endif %}
-<details class="discovery-guides">
-    <summary>Guides to the catalog</summary>
-    <div>
-        <a href="{% url 'blog:post_detail' slug='how-to-shortlist-github-repositories' %}">Shortlisting repositories</a>
-        <a href="{% url 'blog:post_detail' slug='filter-github-repositories-by-license' %}">Filtering by license</a>
-        <a href="{% url 'blog:post_detail' slug='github-star-growth' %}">Understanding star growth</a>
-        <a href="{% url 'blog:post_detail' slug='search-awesome-lists-with-mcp' %}">Searching with MCP</a>
-        <a href="{% url 'guides:index' %}#how-to">All how-to guides</a>
-    </div>
-</details>
+
+<nav class="mt-12 flex flex-wrap gap-x-5 gap-y-2 border-t pt-6 text-sm" style="border-color: var(--ba-line)" aria-label="Guides to the catalog">
+    <span class="ba-eyebrow">Guides to the catalog</span>
+    <a class="ba-link" href="{% url 'blog:post_detail' slug='how-to-shortlist-github-repositories' %}">Shortlisting repositories</a>
+    <a class="ba-link" href="{% url 'blog:post_detail' slug='filter-github-repositories-by-license' %}">Filtering by license</a>
+    <a class="ba-link" href="{% url 'blog:post_detail' slug='github-star-growth' %}">Understanding star growth</a>
+    <a class="ba-link" href="{% url 'blog:post_detail' slug='search-awesome-lists-with-mcp' %}">Searching with MCP</a>
+    <a class="ba-link" href="{% url 'guides:index' %}#how-to">All how-to guides</a>
+</nav>

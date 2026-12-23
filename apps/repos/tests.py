@@ -5270,6 +5270,7 @@ def test_awesome_list_history_chart_data_falls_back_to_current_list_metadata():
             "captured_at": scanned_at.isoformat(),
             "stars": 1200,
             "commit_count": 350,
+            "repos": None,
         }
     ]
 
@@ -6362,13 +6363,18 @@ def test_awesome_list_detail_page_renders_activity_metrics(client):
     assert b"350" in response.content
     assert b"80,000" in response.content
     assert b"Tracked list growth" in response.content
-    assert b"Likes history" in response.content
-    assert b"Commits history" in response.content
+    assert b'data-chart-metric="stars"' in response.content
+    assert b'data-chart-metric="commit_count"' in response.content
+    # One capture cannot draw a repo-count line, so that metric is not offered.
+    assert b'data-chart-metric="repos"' not in response.content
     assert b"/static/vendors/js/d3.min.js" in response.content
     assert b"/static/js/modules/repository-history-charts.js" in response.content
     assert b"awesome-list-history-data" in response.content
     assert b'data-metric="stars"' in response.content
-    assert b'data-metric="commit_count"' in response.content
+    # The growth chart sits in the header, ahead of the repository list.
+    assert response.content.index(b"Tracked list growth") < response.content.index(
+        b"data-list-repositories"
+    )
     assert b'"stars": 1200' in response.content
     assert b'"commit_count": 350' in response.content
     assert b'data-ad-rail="left"' not in response.content
@@ -6419,8 +6425,7 @@ def test_awesome_list_detail_page_renders_list_history_not_repository_aggregate(
 
     assert response.status_code == 200
     assert b"Tracked list growth" in response.content
-    assert b"Likes history" in response.content
-    assert b"Commits history" in response.content
+    assert b'data-chart-metric="commit_count"' in response.content
     assert b"/static/vendors/js/d3.min.js" in response.content
     assert b"/static/js/modules/repository-history-charts.js" in response.content
     assert b"awesome-list-history-data" in response.content

@@ -30,6 +30,7 @@ export function initRepositoryHistoryCharts(root = document) {
   charts.forEach((chart) => {
     const data = historyData(chart.dataset.historySource);
     const renderer = () => renderChart(chart, data);
+    initMetricSwitch(chart, renderer);
 
     if (window.ResizeObserver) {
       const observer = new ResizeObserver(renderer);
@@ -86,6 +87,23 @@ function initRangeControls(root, charts) {
 
     updateRangeControls(control, controlRange(control));
     updateModeControls(control);
+  });
+}
+
+// One chart can show several metrics; the buttons swap which series is drawn.
+function initMetricSwitch(chart, renderer) {
+  const buttons = [...chart.querySelectorAll("[data-chart-metric]")];
+  buttons.forEach((button) => {
+    button.addEventListener("click", () => {
+      chart.dataset.metric = button.dataset.chartMetric;
+      chart.dataset.label = button.dataset.chartLabel || button.textContent.trim();
+      buttons.forEach((other) => other.setAttribute("aria-pressed", other === button ? "true" : "false"));
+      const note = chart.querySelector("[data-chart-metric-note]");
+      if (note) {
+        note.textContent = button.dataset.chartNote || "";
+      }
+      renderer();
+    });
   });
 }
 
@@ -353,7 +371,7 @@ function chartRange(chart) {
 function chartMode(chart) {
   const sourceId = chart.dataset.historySource;
   const control = sourceId ? rangeControlForSource(sourceId) : null;
-  return control?.dataset.chartMode || "inferred";
+  return control?.dataset.chartMode || chart.dataset.chartMode || "inferred";
 }
 
 function rangeControlForSource(sourceId) {
@@ -514,9 +532,9 @@ function rangeSummary(range) {
 function chartTheme(metric) {
   const styles = getComputedStyle(document.documentElement);
   const line =
-    metric === "stars"
-      ? themeToken(styles, CHART_THEME_TOKENS.stars)
-      : themeToken(styles, CHART_THEME_TOKENS.commits);
+    metric === "commit_count"
+      ? themeToken(styles, CHART_THEME_TOKENS.commits)
+      : themeToken(styles, CHART_THEME_TOKENS.stars);
   return {
     border: themeToken(styles, CHART_THEME_TOKENS.border),
     grid: themeToken(styles, CHART_THEME_TOKENS.grid),

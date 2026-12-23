@@ -1,0 +1,23 @@
+{% load humanize catalog_tags repo_stack_tags %}
+<li class="ba-mini">
+    <img class="ba-avatar ba-avatar-md" src="{{ repo.owner|owner_avatar:64 }}" alt="" width="32" height="32" loading="lazy" decoding="async" />
+    <div class="min-w-0">
+        <a class="ba-repo-name project-name text-[0.95rem]"
+           href="{{ repo.get_absolute_url }}"
+           data-shortcut-list-target
+           {% if mini_action %}data-discovery-action="{{ mini_action }}"{% endif %}><span class="ba-owner">{{ repo.owner }}/</span>{{ repo.name }}</a>
+        {% if repo.description %}<p class="ba-mini-desc project-description">{{ repo.description }}</p>{% endif %}
+    </div>
+    <div class="ba-mini-metric">
+        {% if mini_metric == "growth" %}
+            <span class="ba-up">+{{ repo.stars_growth_7d|intcomma }}</span>
+            <small>stars this week</small>
+        {% elif mini_metric == "lists" %}
+            <span>{{ repo.stars|compact_number }}</span>
+            <small>stars · on {{ repo.awesome_count }} list{{ repo.awesome_count|pluralize }}</small>
+        {% else %}
+            <span>{{ repo.stars|compact_number }}</span>
+            <small>{{ repo.created_at|date:"M j" }}{% if repo.language %} · {{ repo.language }}{% endif %}</small>
+        {% endif %}
+    </div>
+</li>

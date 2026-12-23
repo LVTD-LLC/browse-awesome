@@ -53,56 +53,77 @@ def test_404_uses_awesome_list_copy(client, settings):
     assert "Try the catalog. It has better links." in content
 
 
-def test_landing_categories_and_weekly_rankings(client):
+def test_landing_shelves_hand_off_to_catalog_lenses(client):
     cache.clear()
-    collection = AwesomeList.objects.create(
+    first = AwesomeList.objects.create(
         name="CLI tools", slug="cli", source_url="https://github.com/example/cli"
+    )
+    second = AwesomeList.objects.create(
+        name="Terminal", slug="terminal", source_url="https://github.com/example/terminal"
     )
     baseline_at = timezone.now() - timedelta(days=6)
 
-    def project(name, baseline, gain, commits, *, in_category=True, captured_at=baseline_at):
+    def project(name, baseline, gain, *, lists=(), captured_at=baseline_at, **fields):
         repo = Repository.objects.create(
             full_name=f"example/{name}",
             owner="example",
             name=name,
             url=f"https://github.com/example/{name}",
+            description=f"{name} description",
             stars=baseline + gain,
-            commit_count=40 + commits,
+            github_pushed_at=timezone.now(),
+            **fields,
         )
-        RepositorySnapshot.objects.create(
-            repository=repo, captured_at=captured_at, stars=baseline, commit_count=40
-        )
-        if in_category:
-            AwesomeListItem.objects.create(awesome_list=collection, repository=repo)
+        RepositorySnapshot.objects.create(repository=repo, captured_at=captured_at, stars=baseline)
+        for awesome_list in lists:
+            AwesomeListItem.objects.create(awesome_list=awesome_list, repository=repo)
         return repo
 
-    popular = project("popular", 100, 50, 1)
-    rising = project("rising", 5, 15, 9)
-    outside = project("outside", 50, 1000, 1000, in_category=False)
-    project("expired", 5, 2000, 2000, captured_at=timezone.now() - timedelta(days=8))
-    zero = project("from-zero", 0, 1, 0)
-    url = reverse("landing")
-    global_page = client.get(url)
-    assert global_page.context["ranked_repositories"][0] == outside
-    for metric, expected in (
-        ("stars", [popular, rising, zero]),
-        ("commits", [rising, popular]),
-        ("growth", [rising, popular]),
-    ):
-        response = client.get(url, {"category": "cli", "ranking": metric})
-        assert response.context["ranked_repositories"] == expected
-        assert outside not in response.context["recent_repositories"]
-        assert b'value="cli" selected' in response.content
-        assert b'name="list" value="cli"' in response.content
-        assert_ad_free_layout(response.content.decode())
+    popular = project("popular", 100000, 50)
+    rising = project("rising", 500, 150, lists=(first, second))
+    project("expired", 5, 2000, captured_at=timezone.now() - timedelta(days=8))
+    project("flat", 70, 0)
 
-    popular.is_awesome_list_candidate = True
-    popular.save()
-    assert client.get(url, {"category": "cli"}).context["ranked_repositories"] == [rising, zero]
+    response = client.get(reverse("landing"))
+
+    assert response.status_code == 200
+    assert response.context["trending_repositories"] == [rising, popular]
+    assert response.context["hidden_gems"] == [rising]
+    assert len(response.context["recent_repositories"]) == 4
+    assert response.context["totals"] == {"repositories": 4, "lists": 2}
+    content = response.content.decode()
+    assert "+150" in content
+    for view in ("trending", "gems", "new", "active", "curated"):
+        assert f'href="/repos/?view={view}"' in content
+    assert 'name="category"' not in content
+    assert_ad_free_layout(content)
+
+    # A repository hidden after the ranking was cached drops out immediately.
+    rising.is_awesome_list_candidate = True
+    rising.save()
+    assert client.get(reverse("landing")).context["trending_repositories"] == [popular]
+    cache.clear()
+
+
+def test_landing_redirects_old_ranking_links_to_catalog_lenses(client):
+    collection = AwesomeList.objects.create(
+        name="CLI tools", slug="cli", source_url="https://github.com/example/cli"
+    )
+    url = reverse("landing")
+
+    for params, expected in (
+        ({"category": "cli"}, "/lists/cli/?view=trending"),
+        ({"category": "cli", "ranking": "commits"}, "/lists/cli/?view=active"),
+        ({"ranking": "commits"}, "/repos/?view=active"),
+        ({"ranking": "growth"}, "/repos/?view=trending"),
+    ):
+        response = client.get(url, params)
+        assert response.status_code == 301
+        assert response["Location"] == expected
+
     collection.is_active = False
     collection.save()
     assert client.get(url, {"category": "cli"}).status_code == 404
-    cache.clear()
 
 
 def test_landing_explains_missing_history_and_links_to_catalog(client):

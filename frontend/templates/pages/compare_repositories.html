@@ -4,38 +4,31 @@
     {% include "components/seo_meta.html" with title="Compare GitHub repositories | Browse Awesome" description="Compare two indexed GitHub repositories: stored stars, language, license labels, archive status, sync dates and awesome-list sources. No winner scores." robots=robots canonical_path=canonical_path %}
 {% endblock meta %}
 {% block content %}
-    <div class="mx-auto max-w-6xl pb-10" data-comparison-state="{{ comparison_state }}">
-        <nav aria-label="Breadcrumb"
-             class="text-sm text-gray-600 dark:text-gray-400">
-            <a href="{% url 'tools' %}" class="underline">Tools</a> <span aria-hidden="true">/</span> Compare repositories
+    <div class="mx-auto max-w-6xl pb-12 pt-1" data-comparison-state="{{ comparison_state }}">
+        <nav aria-label="Breadcrumb" class="mb-4 text-sm ba-muted">
+            <a href="{% url 'tools' %}" class="ba-link">Tools</a> <span aria-hidden="true">/</span> Compare repositories
         </nav>
-        <header class="mt-6">
-            <p class="text-sm font-semibold text-green-700 dark:text-green-400">From shortlist to evidence</p>
-            <h1 class="mt-2 text-3xl font-black tracking-tight sm:text-4xl">Compare GitHub repositories</h1>
-            <p class="mt-4 max-w-4xl text-lg leading-8 text-gray-600 dark:text-gray-300">
+        <header class="ba-hero px-5 py-8 sm:px-8 sm:py-10">
+            <p class="ba-eyebrow">From shortlist to evidence</p>
+            <h1 class="ba-h1 mt-2">Compare GitHub repositories</h1>
+            <p class="ba-lede mt-3" style="max-width: 75ch">
                 Compare two GitHub repositories already indexed by Browse Awesome. Enter each exact owner/repository or GitHub URL to view stored metadata, observation dates and awesome-list sources side by side. Use the differences to plan your upstream checks, not to select a winner from stars or infer that a project is maintained.
             </p>
-        </header>
-        <section class="mt-7 rounded-2xl border border-gray-200 bg-gray-50 p-5 dark:border-gray-800 dark:bg-gray-900 sm:p-6"
-                 aria-labelledby="comparison-form-heading">
-            <h2 id="comparison-form-heading" class="text-lg font-bold">Choose two repository identities</h2>
-            <p id="comparison-input-help"
-               class="mt-2 text-sm leading-6 text-gray-600 dark:text-gray-300">
-                Use owner/repo or https://github.com/owner/repo. Repository subpages, query strings and other hosts are not accepted. Nothing is fetched from GitHub when you submit.
-            </p>
-            <form method="get" action="{% url 'compare_repositories' %}" class="mt-5">
+            <section aria-labelledby="comparison-form-heading">
+                <h2 id="comparison-form-heading" class="sr-only">Choose two repository identities</h2>
+                <form method="get" action="{% url 'compare_repositories' %}" class="mt-6 text-[var(--ba-text)]">
                 {% if comparison_state == "prepared" %}
-                    <p class="mb-4 text-sm leading-6 text-gray-600 dark:text-gray-300">
+                    <p class="mb-4 max-w-3xl text-sm leading-6 text-[#cfdcd3]">
                         Your first repository identity is entered. Enter a second repository that solves the same task, then compare the stored evidence.
-                        Need another candidate? <a href="{% url 'repos:search' %}" class="font-semibold underline">Find one in repository search</a>.
+                        Need another candidate? <a href="{% url 'repos:search' %}" class="font-semibold text-white underline">Find one in repository search</a>.
                     </p>
                 {% endif %}
                 {% if form.non_field_errors %}
-                    <div role="alert" class="mb-4 text-sm text-red-700 dark:text-red-300">{{ form.non_field_errors }}</div>
+                    <div role="alert" class="mb-4 text-sm font-semibold text-red-200">{{ form.non_field_errors }}</div>
                 {% endif %}
-                <div class="grid gap-5 sm:grid-cols-2">
+                <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-end">
                     <div>
-                        <label for="id_first" class="block text-sm font-semibold">First repository</label>
+                        <label for="id_first" class="ba-field-label !text-[#cfdcd3]">First repository</label>
                         <input id="id_first"
                                name="first"
                                type="text"
@@ -44,15 +37,16 @@
                                placeholder="psf/requests"
                                aria-describedby="comparison-input-help{% if form.first.errors %} first-errors{% endif %}"
                                {% if form.first.errors %}aria-invalid="true"{% endif %}
-                               class="mt-2 min-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-950 focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500 dark:border-gray-700 dark:bg-gray-950 dark:text-white" />
+                               class="ba-input ba-input-lg mt-0" />
                         {% if form.first.errors %}
                             <div id="first-errors"
                                  role="alert"
-                                 class="mt-2 text-sm text-red-700 dark:text-red-300">{{ form.first.errors }}</div>
+                                 class="mt-2 text-sm font-semibold text-red-200">{{ form.first.errors }}</div>
                         {% endif %}
                     </div>
+                    <span class="ba-eyebrow hidden pb-3.5 sm:block" aria-hidden="true">vs</span>
                     <div>
-                        <label for="id_second" class="block text-sm font-semibold">Second repository</label>
+                        <label for="id_second" class="ba-field-label !text-[#cfdcd3]">Second repository</label>
                         <input id="id_second"
                                name="second"
                                type="text"
@@ -61,34 +55,38 @@
                                placeholder="encode/httpx"
                                aria-describedby="comparison-input-help{% if form.second.errors %} second-errors{% endif %}"
                                {% if form.second.errors %}aria-invalid="true"{% endif %}
-                               class="mt-2 min-h-11 w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-950 focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500 dark:border-gray-700 dark:bg-gray-950 dark:text-white" />
+                               class="ba-input ba-input-lg mt-0" />
                         {% if form.second.errors %}
                             <div id="second-errors"
                                  role="alert"
-                                 class="mt-2 text-sm text-red-700 dark:text-red-300">{{ form.second.errors }}</div>
+                                 class="mt-2 text-sm font-semibold text-red-200">{{ form.second.errors }}</div>
                         {% endif %}
                     </div>
                 </div>
                 <div class="mt-5 flex flex-wrap items-center gap-4">
                     <button type="submit"
-                            class="min-h-11 rounded-full bg-green-700 px-6 py-3 text-sm font-semibold text-white hover:bg-green-800 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900">
+                            class="ba-btn ba-btn-primary !bg-[var(--ba-lime)] !text-[var(--ba-ink)]">
                         Compare repositories
                     </button>
                     <a href="{% url 'compare_repositories' %}"
-                       class="touch-inline-link text-sm font-semibold underline">Reset</a>
+                       class="touch-inline-link text-sm font-semibold text-white underline">Reset</a>
                 </div>
             </form>
-        </section>
+                <p id="comparison-input-help" class="mt-3 max-w-3xl text-xs leading-5 text-[#cfdcd3]">
+                    Use owner/repo or https://github.com/owner/repo. Repository subpages, query strings and other hosts are not accepted. Nothing is fetched from GitHub when you submit.
+                </p>
+            </section>
+        </header>
         {% if columns %}
             <section class="mt-8" aria-labelledby="comparison-results-heading">
-                <h2 id="comparison-results-heading" class="text-2xl font-bold">
+                <h2 id="comparison-results-heading" class="ba-h2">
                     {% if is_example %}
                         Example comparison
                     {% else %}
                         Catalog comparison
                     {% endif %}
                 </h2>
-                <p class="mt-2 text-sm leading-6 text-gray-600 dark:text-gray-300">
+                <p class="mt-2 text-sm leading-6 ba-text-2">
                     {% if is_example %}Requests and HTTPX demonstrate the fields, not interchangeable recommendations.{% endif %}
                     Stored observations, not a live GitHub check. Dates are UTC. A missing observation is not a zero or a pass.
                     <a href="#comparison-next-check" class="font-semibold underline">Choose the next check for your task</a>.
@@ -100,7 +98,7 @@
                 </div>
             </section>
         {% elif comparison_state == "empty" %}
-            <p class="mt-6 rounded-xl border border-gray-200 p-4 text-sm leading-6 text-gray-600 dark:border-gray-800 dark:text-gray-300">
+            <p class="ba-card mt-6 p-4 text-sm leading-6 ba-text-2">
                 The demonstration pair is not fully available in this catalog. Choose two identities from <a href="{% url 'repos:search' %}" class="underline">repository search</a>; unavailable entries remain explicitly unobserved.
             </p>
         {% endif %}

@@ -1759,6 +1759,7 @@ def awesome_list_history_chart_data(
             "captured_at",
             "stars",
             "commits_count",
+            "readme_repository_count",
         )[:limit]
     )
     if snapshots:
@@ -1767,6 +1768,8 @@ def awesome_list_history_chart_data(
                 "captured_at": snapshot.captured_at.isoformat(),
                 "stars": snapshot.stars,
                 "commit_count": snapshot.commits_count,
+                # Zero means the README was not scanned for that capture, not an empty list.
+                "repos": snapshot.readme_repository_count or None,
             }
             for snapshot in reversed(snapshots)
         ]
@@ -1783,6 +1786,7 @@ def awesome_list_history_chart_data(
             "captured_at": captured_at.isoformat(),
             "stars": awesome_list.stars,
             "commit_count": awesome_list.commits_count,
+            "repos": awesome_list.readme_repository_count or None,
         }
     ]
     return _history_chart_data_with_origin(points, awesome_list.first_commit_at, captured_at)
