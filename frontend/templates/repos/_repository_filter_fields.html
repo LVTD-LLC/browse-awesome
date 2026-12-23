@@ -1,21 +1,29 @@
-{% with control_class="mt-2 block min-h-11 w-full rounded-xl border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 shadow-sm placeholder:text-gray-500 focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100 dark:placeholder:text-gray-400" label_class="block text-sm font-semibold text-gray-800 dark:text-gray-200" %}
-    <div class="space-y-5">
-        <div class="grid gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:items-end">
-            <div class="{% if search_field_class %}{{ search_field_class }} {% endif %}min-w-0">
-                <label for="{{ filter_id_prefix }}-query" class="{{ label_class }}">Search repositories</label>
+{% with control_class="ba-input" label_class="ba-field-label" %}
+    <div class="space-y-4">
+        {% if lens and lens.key != "popular" %}<input type="hidden" name="view" value="{{ lens.key }}" />{% endif %}
+        {% if filter_part != "filters" %}
+        <div class="flex flex-col gap-3 lg:flex-row lg:items-center">
+            <div class="ba-searchbar min-w-0 flex-1{% if search_field_class %} {{ search_field_class }}{% endif %}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z" />
+                </svg>
+                <label for="{{ filter_id_prefix }}-query" class="sr-only">Search repositories</label>
                 <input id="{{ filter_id_prefix }}-query"
+                       type="search"
                        name="q"
                        value="{{ request.GET.q }}"
-                       placeholder="Name, description, language, topic, tag, stack"
-                       class="{{ control_class }} min-h-12 text-base"
+                       placeholder="{{ search_placeholder|default:'Search by name, description, topic or stack' }}"
+                       autocomplete="off"
                        data-shortcut-search
                        x-ref="repositorySearch" />
+                <kbd class="ba-kbd hidden lg:inline-flex" aria-hidden="true">/</kbd>
+                <button type="submit" class="ba-btn ba-btn-primary">Search<span class="sr-only"> repositories</span></button>
             </div>
             {% if show_search_mode %}
-                <fieldset>
-                    <legend class="{{ label_class }}">Search mode</legend>
-                    <div class="mt-2 grid min-h-12 grid-cols-2 rounded-xl border border-gray-300 bg-white p-1 text-sm shadow-sm dark:border-gray-700 dark:bg-gray-950">
-                        <label class="flex cursor-pointer items-center justify-center rounded-lg px-3 py-2 font-semibold text-gray-700 transition has-[:checked]:bg-green-700 has-[:checked]:text-white dark:text-gray-200 dark:has-[:checked]:bg-green-400 dark:has-[:checked]:text-green-950">
+                <fieldset class="shrink-0">
+                    <legend class="sr-only">Search mode</legend>
+                    <div class="ba-seg w-full lg:w-auto">
+                        <label class="flex-1" title="Match the words you type">
                             <input type="radio"
                                    name="mode"
                                    value=""
@@ -24,7 +32,7 @@
                                    {% if request.GET.mode != "semantic" %}checked{% endif %} />
                             Keyword
                         </label>
-                        <label class="flex cursor-pointer items-center justify-center rounded-lg px-3 py-2 font-semibold text-gray-700 transition has-[:checked]:bg-green-700 has-[:checked]:text-white dark:text-gray-200 dark:has-[:checked]:bg-green-400 dark:has-[:checked]:text-green-950">
+                        <label class="flex-1" title="Describe what you need and match by meaning">
                             <input type="radio"
                                    name="mode"
                                    value="semantic"
@@ -37,35 +45,11 @@
                 </fieldset>
             {% endif %}
         </div>
-        <details class="border-y border-gray-200 py-2 dark:border-gray-800" {% if active_repository_filter_count %}open{% endif %}>
-            <summary class="cursor-pointer py-2 text-sm font-semibold">Filter and sort repositories</summary>
-            <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-                {% if show_list_filter %}
-                    <div>
-                        <label for="{{ filter_id_prefix }}-list" class="{{ label_class }}">Awesome list</label>
-                        <input id="{{ filter_id_prefix }}-list"
-                               type="text"
-                               name="list"
-                               value="{{ request.GET.list }}"
-                               list="{{ filter_id_prefix }}-list-options"
-                               aria-describedby="{{ filter_id_prefix }}-list-help"
-                               placeholder="Any list"
-                               autocomplete="off"
-                               class="{{ control_class }}" />
-                        <datalist id="{{ filter_id_prefix }}-list-options">
-                            {% for awesome_list in awesome_lists %}
-                                <option value="{{ awesome_list.name }}">
-                                    {{ awesome_list.name }}
-                                    {% if awesome_list.repo_count %}({{ awesome_list.repo_count }}){% endif %}
-                                </option>
-                            {% endfor %}
-                        </datalist>
-                        <p id="{{ filter_id_prefix }}-list-help" class="mt-2 text-xs leading-5 text-gray-600 dark:text-gray-400">
-                            To find shared repositories, choose “Also in awesome list” under More filters.
-                        </p>
-                    </div>
-                {% endif %}
-                <div>
+        {% endif %}
+        {% if filter_part != "search" %}
+        <div class="ba-toolbar" data-filter-basics>
+
+                <div class="hidden sm:block">
                     <label for="{{ filter_id_prefix }}-language" class="{{ label_class }}">Language</label>
                     <input id="{{ filter_id_prefix }}-language"
                            type="text"
@@ -87,6 +71,7 @@
                     <label for="{{ filter_id_prefix }}-updated-days" class="{{ label_class }}">Freshness</label>
                     <select id="{{ filter_id_prefix }}-updated-days"
                             name="updated_days"
+                            x-on:change="$el.form.requestSubmit ? $el.form.requestSubmit() : $el.form.submit()"
                             class="{{ control_class }}">
                         <option value="">Updated any time</option>
                         <option value="30"
@@ -107,11 +92,15 @@
                     <label for="{{ filter_id_prefix }}-sort" class="{{ label_class }}">Sort</label>
                     <select id="{{ filter_id_prefix }}-sort"
                             name="sort"
+                            x-on:change="$el.form.requestSubmit ? $el.form.requestSubmit() : $el.form.submit()"
                             {% if show_search_mode %}x-bind:disabled="searchMode === 'semantic'"{% endif %}
-                            class="{{ control_class }} disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400 disabled:dark:bg-gray-900 disabled:dark:text-gray-500"
+                            class="{{ control_class }}"
                             {% if show_search_mode and request.GET.mode == "semantic" %}disabled{% endif %}>
+                        {% if lens and lens.key != "popular" %}
+                            <option value="" {% if not request.GET.sort %}selected{% endif %}>{{ lens.label }} (default)</option>
+                        {% endif %}
                         <option value="stars"
-                                {% if request.GET.sort == "stars" or not request.GET.sort %}selected{% endif %}>
+                                {% if request.GET.sort == "stars" %}selected{% elif not request.GET.sort and lens.key|default:"popular" == "popular" %}selected{% endif %}>
                             Stars
                         </option>
                         {% if is_personal_starred_search %}
@@ -152,35 +141,46 @@
                         <option value="name" {% if request.GET.sort == "name" %}selected{% endif %}>Name</option>
                     </select>
                 </div>
-                <div>
-                    <label for="{{ filter_id_prefix }}-sort-direction" class="{{ label_class }}">Direction</label>
-                    <select id="{{ filter_id_prefix }}-sort-direction"
-                            name="sort_direction"
-                            {% if show_search_mode %}x-bind:disabled="searchMode === 'semantic'"{% endif %}
-                            class="{{ control_class }} disabled:cursor-not-allowed disabled:bg-gray-100 disabled:text-gray-400 disabled:dark:bg-gray-900 disabled:dark:text-gray-500"
-                            {% if show_search_mode and request.GET.mode == "semantic" %}disabled{% endif %}>
-                        <option value="" {% if not request.GET.sort_direction %}selected{% endif %}>Default for sort</option>
-                        <option value="desc"
-                                {% if request.GET.sort_direction == "desc" %}selected{% endif %}>Descending</option>
-                        <option value="asc"
-                                {% if request.GET.sort_direction == "asc" %}selected{% endif %}>Ascending</option>
-                    </select>
-                </div>
-            </div>
-            <details class="group rounded-2xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-950"
-                     {% if advanced_repository_filters_applied %}open{% endif %}>
-                <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 text-left marker:hidden">
-                    <span>
-                        <span class="block text-base font-bold text-gray-950 dark:text-white">More filters</span>
-                        <span class="mt-0.5 block text-sm text-gray-500 dark:text-gray-400">Topics, tags, stack, license, files, age, archive status, and growth.</span>
-                    </span>
-                    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gray-200 text-lg font-semibold text-gray-600 transition group-open:rotate-45 dark:border-gray-700 dark:text-gray-300"
-                          aria-hidden="true">+</span>
-                </summary>
-                <div class="border-t border-gray-200 px-4 py-4 dark:border-gray-800">
-                    <div class="grid gap-6 xl:grid-cols-4">
-                        <fieldset class="space-y-4">
-                            <legend class="text-sm font-bold text-gray-950 dark:text-white">Ecosystem</legend>
+
+        <details class="ba-filters"
+                 {% if advanced_repository_filters_applied %}open{% endif %}>
+            <summary>
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                    <path stroke-linecap="round" d="M3 5.5h14M6 10h8M8.5 14.5h3" />
+                </svg>
+                More filters
+                {% if active_repository_filter_count %}<span class="ba-badge-count">{{ active_repository_filter_count }}</span>{% endif %}
+                <span class="sr-only">Topics, tags, stack, license, files, age, archive status, and growth.</span>
+            </summary>
+            <div class="ba-filter-panel">
+                    <div class="grid gap-x-8 gap-y-6 md:grid-cols-2 xl:grid-cols-4">
+                        <fieldset class="ba-filter-group space-y-4">
+                            <legend>Ecosystem</legend>
+                            {% if show_list_filter %}
+                    <div>
+                        <label for="{{ filter_id_prefix }}-list" class="{{ label_class }}">Awesome list</label>
+                        <input id="{{ filter_id_prefix }}-list"
+                               type="text"
+                               name="list"
+                               value="{{ request.GET.list }}"
+                               list="{{ filter_id_prefix }}-list-options"
+                               aria-describedby="{{ filter_id_prefix }}-list-help"
+                               placeholder="Any list"
+                               autocomplete="off"
+                               class="{{ control_class }}" />
+                        <datalist id="{{ filter_id_prefix }}-list-options">
+                            {% for awesome_list in awesome_lists %}
+                                <option value="{{ awesome_list.name }}">
+                                    {{ awesome_list.name }}
+                                    {% if awesome_list.repo_count %}({{ awesome_list.repo_count }}){% endif %}
+                                </option>
+                            {% endfor %}
+                        </datalist>
+                        <p id="{{ filter_id_prefix }}-list-help" class="ba-field-help">
+                            To find shared repositories, choose “Also in awesome list” under More filters.
+                        </p>
+                    </div>
+                {% endif %}
                             {% if show_list_filter %}
                                 <div>
                                     <label for="{{ filter_id_prefix }}-also-in" class="{{ label_class }}">Also in awesome list</label>
@@ -202,7 +202,7 @@
                                         {% endfor %}
                                     </datalist>
                                     <p id="{{ filter_id_prefix }}-overlap-help"
-                                       class="mt-2 text-xs leading-5 text-gray-600 dark:text-gray-400">
+                                       class="ba-field-help">
                                         Use the exact slug from these suggestions; an unavailable slug returns no matches. With Awesome list above, results must belong to both lists in this catalog. Shared listing is not proof of independent review or project quality; check each upstream README.
                                     </p>
                                 </div>
@@ -303,17 +303,17 @@
                                     {% for license_name in license_options %}<option value="{{ license_name }}"></option>{% endfor %}
                                 </datalist>
                                 <p id="{{ filter_id_prefix }}-license-help"
-                                   class="mt-2 text-xs leading-5 text-gray-600 dark:text-gray-400">
+                                   class="ba-field-help">
                                     Exact stored GitHub label, not a license audit. Verify terms upstream.
                                     NOASSERTION is unclassified, not permission to reuse.
                                     <a href="{% url 'blog:post_detail' slug='filter-github-repositories-by-license' %}"
                                        {% if not is_personal_starred_search %}data-discovery-action="filter_license_guide"{% endif %}
-                                       class="font-semibold text-green-700 underline underline-offset-2 hover:text-green-800 dark:text-green-400 dark:hover:text-green-300">See a worked license-evidence example.</a>
+                                       class="ba-link">See a worked license-evidence example.</a>
                                 </p>
                             </div>
                         </fieldset>
-                        <fieldset class="space-y-4 border-t border-gray-200 pt-5 dark:border-gray-800 xl:border-l xl:border-t-0 xl:pl-6 xl:pt-0">
-                            <legend class="text-sm font-bold text-gray-950 dark:text-white">Files</legend>
+                        <fieldset class="ba-filter-group space-y-4">
+                            <legend>Files</legend>
                             <div x-data="{
                                 selected: [{% for file_path in selected_has_file_filters %}'{{ file_path|escapejs }}'{% if not forloop.last %}, {% endif %}{% endfor %}],
                                 pending: '',
@@ -341,7 +341,7 @@
                                        list="{{ filter_id_prefix }}-has-file-options"
                                        placeholder="Any tracked file"
                                        autocomplete="off"
-                                       class="{{ control_class }} font-mono text-xs sm:text-sm"
+                                       class="{{ control_class }} font-mono"
                                        x-model="pending"
                                        x-on:change="addPending()"
                                        x-on:blur="addPending()"
@@ -353,20 +353,20 @@
                                 </datalist>
                                 <div x-cloak class="mt-2 flex flex-wrap gap-2" x-show="selected.length">
                                     <template x-for="file in selected" :key="file">
-                                        <span class="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-green-200 bg-green-50 px-2.5 py-1 font-mono text-xs font-medium text-green-900 dark:border-green-900/70 dark:bg-green-950/40 dark:text-green-100">
+                                        <span class="ba-pill ba-pill-accent font-mono">
                                             <span x-text="file"></span>
                                             <button type="button"
-                                                    class="inline-flex h-5 w-5 items-center justify-center rounded-full text-green-700 transition hover:bg-green-100 hover:text-green-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 dark:text-green-300 dark:hover:bg-green-900 dark:hover:text-green-100"
+                                                    class="ba-pill-x cursor-pointer"
                                                     x-bind:aria-label="`Remove ${file} file filter`"
                                                     x-on:click="removeFile(file)">x</button>
                                         </span>
                                     </template>
                                 </div>
-                                <p class="mt-2 text-xs leading-5 text-gray-500 dark:text-gray-400">Choose a suggestion or use commas to require multiple files.</p>
+                                <p class="ba-field-help">Choose a suggestion or use commas to require multiple files.</p>
                             </div>
                         </fieldset>
-                        <fieldset class="space-y-4 border-t border-gray-200 pt-5 dark:border-gray-800 xl:border-l xl:border-t-0 xl:pl-6 xl:pt-0">
-                            <legend class="text-sm font-bold text-gray-950 dark:text-white">Health</legend>
+                        <fieldset class="ba-filter-group space-y-4">
+                            <legend>Health</legend>
                             <div>
                                 <label for="{{ filter_id_prefix }}-min-stars" class="{{ label_class }}">Minimum stars</label>
                                 <input id="{{ filter_id_prefix }}-min-stars"
@@ -376,6 +376,28 @@
                                        value="{{ request.GET.min_stars }}"
                                        placeholder="0"
                                        class="{{ control_class }}" />
+                            </div>
+                            <div>
+                                <label for="{{ filter_id_prefix }}-max-stars" class="{{ label_class }}">Maximum stars</label>
+                                <input id="{{ filter_id_prefix }}-max-stars"
+                                       type="number"
+                                       min="0"
+                                       name="max_stars"
+                                       value="{{ request.GET.max_stars }}"
+                                       placeholder="No limit"
+                                       class="{{ control_class }}" />
+                                <p class="ba-field-help">Cap the star count to surface lesser-known projects.</p>
+                            </div>
+                            <div>
+                                <label for="{{ filter_id_prefix }}-created-days" class="{{ label_class }}">Created</label>
+                                <select id="{{ filter_id_prefix }}-created-days"
+                                        name="created_days"
+                                        class="{{ control_class }}">
+                                    <option value="">Any time</option>
+                                    <option value="90" {% if request.GET.created_days == "90" %}selected{% endif %}>In the last 90 days</option>
+                                    <option value="365" {% if request.GET.created_days == "365" %}selected{% endif %}>In the last year</option>
+                                    <option value="730" {% if request.GET.created_days == "730" %}selected{% endif %}>In the last 2 years</option>
+                                </select>
                             </div>
                             <div>
                                 <label for="{{ filter_id_prefix }}-min-age-years" class="{{ label_class }}">Repository age</label>
@@ -400,7 +422,7 @@
                                         10+ years old
                                     </option>
                                 </select>
-                                <p class="mt-2 text-xs leading-5 text-gray-500 dark:text-gray-400">Uses known first-commit dates.</p>
+                                <p class="ba-field-help">Uses known first-commit dates.</p>
                             </div>
                             <div>
                                 <label for="{{ filter_id_prefix }}-archived" class="{{ label_class }}">Archive status</label>
@@ -429,8 +451,22 @@
                                 </select>
                             </div>
                         </fieldset>
-                        <fieldset class="space-y-4 border-t border-gray-200 pt-5 dark:border-gray-800 xl:border-l xl:border-t-0 xl:pl-6 xl:pt-0">
-                            <legend class="text-sm font-bold text-gray-950 dark:text-white">Momentum</legend>
+                        <fieldset class="ba-filter-group space-y-4">
+                            <legend>Momentum</legend>
+                            <div>
+                    <label for="{{ filter_id_prefix }}-sort-direction" class="{{ label_class }}">Direction</label>
+                    <select id="{{ filter_id_prefix }}-sort-direction"
+                            name="sort_direction"
+                            {% if show_search_mode %}x-bind:disabled="searchMode === 'semantic'"{% endif %}
+                            class="{{ control_class }}"
+                            {% if show_search_mode and request.GET.mode == "semantic" %}disabled{% endif %}>
+                        <option value="" {% if not request.GET.sort_direction %}selected{% endif %}>Default for sort</option>
+                        <option value="desc"
+                                {% if request.GET.sort_direction == "desc" %}selected{% endif %}>Descending</option>
+                        <option value="asc"
+                                {% if request.GET.sort_direction == "asc" %}selected{% endif %}>Ascending</option>
+                    </select>
+                </div>
                             <div>
                                 <label for="{{ filter_id_prefix }}-unmaintained-days"
                                        class="{{ label_class }}">Unmaintained for</label>
@@ -503,17 +539,22 @@
                                        value="{% if request.GET.min_star_growth_percent %}{{ request.GET.min_star_growth_percent }}{% else %}{{ request.GET.min_liability_percent }}{% endif %}"
                                        placeholder="Minimum percent gain"
                                        class="{{ control_class }}" />
-                                <p class="mt-2 text-xs leading-5 text-gray-500 dark:text-gray-400">
+                                <p class="ba-field-help">
                                     A smaller starting count can mean a larger percentage.
                                     <a href="{% url 'blog:post_detail' slug='github-star-growth' %}"
                                        data-discovery-action="filter_growth_guide"
-                                       class="touch-inline-link font-semibold text-green-700 underline underline-offset-4 dark:text-green-300">Compare star-growth baselines</a> before setting a threshold.
+                                       class="ba-link">Compare star-growth baselines</a> before setting a threshold.
                                 </p>
                             </div>
                         </fieldset>
                     </div>
+                    <div class="mt-6 flex flex-col-reverse gap-3 border-t pt-4 sm:flex-row sm:justify-end ba-divider">
+                        <a href="{{ search_reset_url }}" class="ba-btn ba-btn-ghost">Reset filters</a>
+                        <button type="submit" class="ba-btn ba-btn-primary">Apply filters</button>
+                    </div>
                 </div>
-            </details>
         </details>
+        </div>
+        {% endif %}
     </div>
 {% endwith %}

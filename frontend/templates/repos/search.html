@@ -1,5 +1,5 @@
 {% extends "base_landing.html" %}
-{% load humanize %}
+{% load humanize catalog_tags %}
 {% block meta %}
     {% if is_personal_starred_search %}
         {% include "components/seo_meta.html" with title="Search your starred repositories · Browse Awesome" description=search_description robots="noindex, nofollow" canonical_path=request.path %}
@@ -12,90 +12,134 @@
     {% endif %}
 {% endblock meta %}
 {% block content %}
-    <section class="pb-10 pt-2">
-        <header class="flex flex-wrap items-baseline justify-between gap-3 border-b border-gray-200 pb-4 dark:border-gray-800">
-            <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">{{ search_title }}</h1>
-            <div class="flex flex-wrap gap-x-4 text-sm">
-                {% if is_personal_starred_search %}
-                    <a class="index-link" href="{% url 'settings' %}">Import stars</a>
-                    <a class="index-link" href="{% url 'repos:search' %}">All repositories</a>
-                {% else %}
-                    <a class="index-link" href="{% url 'repos:list' %}">Browse awesome lists</a>
-                    <a class="index-link" href="{% url 'compare_repositories' %}">Compare two repositories</a>
-                    <a class="index-link" href="{% url 'similar_repositories' %}">Find similar repositories</a>
-                {% endif %}
-            </div>
-        </header>
+    <section class="pb-12 pt-1" data-catalog-page>
         <form method="get"
               action="{{ search_action_url }}"
-              class="mt-5"
-              x-data="{ searchMode: '{{ request.GET.mode|escapejs }}' }">
-            <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-                {% if active_repository_filter_count %}
-                    <a href="{{ search_reset_url }}"
-                       class="touch-inline-link text-sm text-green-700 hover:underline dark:text-green-300">Clear {{ active_repository_filter_count }} refinement{{ active_repository_filter_count|pluralize }}</a>
+              x-data="{ searchMode: '{{ request.GET.mode|escapejs }}' }"
+              data-catalog-search-form>
+        <header class="ba-hero px-5 py-7 sm:px-8 sm:py-9">
+            <div class="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
+                <div class="min-w-0">
+                    <p class="ba-eyebrow">{{ search_eyebrow }}</p>
+                    <h1 class="ba-h1 mt-2">{{ search_title }}</h1>
+                    <p class="ba-lede mt-3">
+                        {% if is_personal_starred_search %}
+                            {{ search_description }}
+                        {% else %}
+                            <span class="ba-num text-white">{{ total_repositories|intcomma }}</span> repositories hand-picked by the curators of
+                            <a href="{% url 'repos:list' %}" class="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white"><span class="ba-num">{{ total_lists|intcomma }}</span> awesome lists</a>.
+                            Search them, rank them, or wander.
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    {% if is_personal_starred_search %}
+                        <a class="ba-btn ba-btn-secondary" href="{% url 'settings' %}">Import stars</a>
+                        <a class="ba-btn ba-btn-secondary" href="{% url 'repos:search' %}">All repositories</a>
+                    {% else %}
+                        <a class="ba-btn ba-btn-primary !bg-[var(--ba-lime)] !text-[var(--ba-ink)]"
+                           href="{% url 'repos:random' %}"
+                           rel="nofollow"
+                           data-discovery-action="surprise_me"
+                           data-shortcut-link
+                           data-shortcut-key="x"
+                           data-shortcut-label="Surprise me">
+                            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                                <rect x="3" y="3" width="14" height="14" rx="3" />
+                                <circle cx="7" cy="7" r="1" fill="currentColor" />
+                                <circle cx="13" cy="13" r="1" fill="currentColor" />
+                                <circle cx="13" cy="7" r="1" fill="currentColor" />
+                                <circle cx="7" cy="13" r="1" fill="currentColor" />
+                                <circle cx="10" cy="10" r="1" fill="currentColor" />
+                            </svg>
+                            Surprise me
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="mt-6 text-[var(--ba-text)]">
+                {% include "repos/_repository_filter_fields.html" with filter_part="search" %}
+            </div>
+        </header>
+        {% if show_explore and not is_personal_starred_search and facets.languages %}
+            <div class="mt-5 space-y-2.5" data-explore-facets>
+                <div class="flex items-center gap-3">
+                    <span class="ba-eyebrow w-20 shrink-0">Languages</span>
+                    <div class="ba-chiprow ba-chiprow-scroll">
+                        {% for language in facets.languages %}
+                            <a href="{{ search_action_url }}?language={{ language.name|urlencode }}{% if lens.key != 'popular' %}&amp;view={{ lens.key }}{% endif %}"
+                               class="ba-pill ba-pill-lg{% if request.GET.language == language.name %} ba-pill-active{% endif %}"
+                               data-discovery-action="facet_language">
+                                <span class="ba-dot" style="--ba-dot: {{ language.name|language_color }}"></span>
+                                {{ language.name }}
+                                <span class="ba-pill-count">{{ language.count|compact_number }}</span>
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% if facets.topics %}
+                    <div class="flex items-center gap-3">
+                        <span class="ba-eyebrow w-20 shrink-0">Topics</span>
+                        <div class="ba-chiprow ba-chiprow-scroll">
+                            {% for topic in facets.topics %}
+                                <a href="{{ search_action_url }}?topic={{ topic.name|urlencode }}{% if lens.key != 'popular' %}&amp;view={{ lens.key }}{% endif %}"
+                                   class="ba-pill ba-pill-lg{% if request.GET.topic == topic.name %} ba-pill-active{% endif %}"
+                                   data-discovery-action="facet_topic">
+                                    #{{ topic.name }}
+                                    <span class="ba-pill-count">{{ topic.count|compact_number }}</span>
+                                </a>
+                            {% endfor %}
+                        </div>
+                    </div>
                 {% endif %}
             </div>
-            <div class="mt-5">{% include "repos/_repository_filter_fields.html" %}</div>
-            <div class="mt-3 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-                <a href="{{ search_reset_url }}"
-                   class="inline-flex min-h-11 items-center justify-center rounded-xl border border-gray-300 bg-white px-5 py-2.5 text-sm font-semibold text-gray-900 shadow-sm transition hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:border-gray-700 dark:bg-gray-950 dark:text-gray-100 dark:hover:bg-gray-800 dark:focus-visible:ring-offset-gray-900">
-                    Reset filters
-                </a>
-                <button type="submit"
-                        class="inline-flex min-h-11 items-center justify-center rounded-xl bg-green-700 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-green-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:bg-green-500 dark:text-green-950 dark:hover:bg-green-400 dark:focus-visible:ring-offset-gray-900">
-                    Search repositories
-                </button>
-            </div>
+        {% endif %}
+            <div class="mt-5">{% include "repos/_repository_filter_fields.html" with filter_part="filters" %}</div>
         </form>
-        <div class="mb-6 mt-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-                <div class="text-sm font-semibold text-gray-950 dark:text-white">
-                    {{ page_obj.paginator.count|intcomma }} repo{{ page_obj.paginator.count|pluralize }} shown
-                </div>
-                <div class="mt-2 flex flex-wrap gap-2 text-xs text-gray-600 dark:text-gray-300">
-                    {% include "repos/_repository_filter_chips.html" %}
-                </div>
+        <div class="mt-6">{% include "repos/_lens_tabs.html" %}</div>
+        <div class="mb-2 mt-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div class="min-w-0">
+                <p class="text-sm ba-text-2">
+                    <span class="ba-num font-semibold text-[var(--ba-text)]">{{ page_obj.paginator.count|intcomma }} repo{{ page_obj.paginator.count|pluralize }} shown</span>
+                    {% if request.GET.mode == "semantic" and request.GET.q %}
+                        · ranked by meaning
+                    {% elif not request.GET.sort %}
+                        · {{ lens.description }}
+                    {% endif %}
+                </p>
+                {% if active_repository_filters %}
+                    <div class="mt-2 flex flex-wrap items-center gap-2 text-xs">
+                        {% include "repos/_repository_filter_chips.html" %}
+                        <a href="{{ search_reset_url }}" class="ba-link text-xs">Clear {{ active_repository_filter_count }} refinement{{ active_repository_filter_count|pluralize }}</a>
+                    </div>
+                {% endif %}
             </div>
             {% if repositories %}
-                <span class="shortcut-hint hidden text-xs font-black uppercase text-gray-500 dark:text-gray-400 lg:inline-flex"
+                <span class="shortcut-hint hidden shrink-0 text-xs ba-muted lg:inline-flex"
                       aria-label="List navigation shortcuts">
                     Browse
-                    <kbd class="shortcut-kbd" aria-hidden="true">J</kbd>
-                    <kbd class="shortcut-kbd" aria-hidden="true">K</kbd>
+                    <kbd class="ba-kbd" aria-hidden="true">J</kbd>
+                    <kbd class="ba-kbd" aria-hidden="true">K</kbd>
                 </span>
             {% endif %}
         </div>
-        <div>
+        <div class="{% if repositories %}ba-repo-list{% endif %}">
             {% for repo in repositories %}
-                {% include "repos/_repository_list_card.html" %}
+                {% include "repos/_repository_list_card.html" with show_rank=True rank=forloop.counter0|add:page_obj.start_index %}
             {% empty %}
                 {% include "repos/_repository_empty_state.html" %}
             {% endfor %}
         </div>
-        {% if is_paginated %}
-            <nav class="mt-8 flex items-center justify-center gap-3">
-                {% if page_obj.has_previous %}
-                    <a class="shortcut-hint rounded-full border px-4 py-2"
-                       href="?page={{ page_obj.previous_page_number }}{% if querystring %}&{{ querystring }}{% endif %}"
-                       data-shortcut-page="previous">
-                        Previous
-                        <kbd class="shortcut-kbd hidden lg:inline-flex" aria-hidden="true">P</kbd>
-                    </a>
-                {% endif %}
-                <span class="text-sm text-gray-500">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
-                {% if page_obj.has_next %}
-                    <a class="shortcut-hint rounded-full border px-4 py-2"
-                       href="?page={{ page_obj.next_page_number }}{% if querystring %}&{{ querystring }}{% endif %}"
-                       data-shortcut-page="next">
-                        Next
-                        <kbd class="shortcut-kbd hidden lg:inline-flex" aria-hidden="true">N</kbd>
-                    </a>
-                {% endif %}
-            </nav>
-        {% endif %}
+        {% include "repos/_pagination.html" with pagination_label="Repository pagination" %}
         {% include "repos/_stack_starting_points.html" %}
-        <a class="index-link mr-4 mt-4" href="{% url 'blog:post_detail' slug='how-to-shortlist-github-repositories' %}">Repository shortlisting guide</a>
-        {% if not is_personal_starred_search %}<a class="index-link" href="{% url 'repos:request_list' %}">Request a list</a>{% endif %}
+        <div class="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+            {% if not is_personal_starred_search %}
+                <a class="ba-link" href="{% url 'repos:list' %}">Browse awesome lists</a>
+                <a class="ba-link" href="{% url 'compare_repositories' %}">Compare two repositories</a>
+                <a class="ba-link" href="{% url 'similar_repositories' %}">Find similar repositories</a>
+            {% endif %}
+            <a class="ba-link" href="{% url 'blog:post_detail' slug='how-to-shortlist-github-repositories' %}">Repository shortlisting guide</a>
+            {% if not is_personal_starred_search %}<a class="ba-link" href="{% url 'repos:request_list' %}">Request a list</a>{% endif %}
+        </div>
     </section>
 {% endblock content %}

@@ -5,20 +5,20 @@ description: "A full-width field guide to repositories across curated awesome li
 colors:
   brand-ink: "#162D25"
   brand-lime: "#D5F36A"
-  primary: "#15803D"
-  primary-hover: "#166534"
-  primary-soft: "#DCFCE7"
-  secondary: "#0F172A"
-  secondary-soft: "#E2E8F0"
-  accent: "#2563EB"
-  neutral: "#F8FAFC"
+  primary: "#162D25"
+  primary-hover: "#0F211B"
+  primary-soft: "#E6F4EA"
+  secondary: "#101A15"
+  secondary-soft: "#E2E6DE"
+  accent: "#17694A"
+  neutral: "#F7F8F5"
   surface: "#FFFFFF"
-  surface-muted: "#F1F5F9"
-  surface-dark: "#020617"
-  border: "#E2E8F0"
-  border-dark: "#1E293B"
-  text: "#0F172A"
-  text-muted: "#475569"
+  surface-muted: "#EFF1EC"
+  surface-dark: "#0B110E"
+  border: "#E2E6DE"
+  border-dark: "#223029"
+  text: "#101A15"
+  text-muted: "#4E5A52"
   text-inverse: "#FFFFFF"
   success: "#166534"
   warning: "#F59E0B"
@@ -26,73 +26,73 @@ colors:
   signal-source: "oklch(54.6% 0.215 262.9)"
   signal-stack: "oklch(54.1% 0.281 293.0)"
   signal-momentum: "oklch(66.6% 0.179 58.3)"
-  chart-stars: "#15803D"
+  chart-stars: "#17694A"
   chart-commits: "#2563EB"
-  chart-border: "#E2E8F0"
-  chart-border-dark: "#334155"
-  chart-grid: "#E2E8F0"
-  chart-grid-dark: "#1E293B"
-  chart-hover-line: "#94A3B8"
-  chart-hover-line-dark: "#64748B"
-  chart-muted: "#64748B"
-  chart-muted-dark: "#94A3B8"
+  chart-border: "#E2E6DE"
+  chart-border-dark: "#314239"
+  chart-grid: "#EFF1EC"
+  chart-grid-dark: "#223029"
+  chart-hover-line: "#98A39A"
+  chart-hover-line-dark: "#6A766D"
+  chart-muted: "#6A766D"
+  chart-muted-dark: "#8A988F"
   chart-surface: "#FFFFFF"
-  chart-surface-dark: "#020617"
-  chart-text: "#0F172A"
-  chart-text-dark: "#E2E8F0"
+  chart-surface-dark: "#111A16"
+  chart-text: "#101A15"
+  chart-text-dark: "#E9EFEA"
 typography:
   headline-display:
-    fontFamily: Inter, ui-sans-serif, system-ui, sans-serif
+    fontFamily: Geist Variable, ui-sans-serif, system-ui, sans-serif
     fontSize: 60px
     fontWeight: 800
     lineHeight: 1
     letterSpacing: -0.04em
   headline-lg:
-    fontFamily: Inter, ui-sans-serif, system-ui, sans-serif
+    fontFamily: Geist Variable, ui-sans-serif, system-ui, sans-serif
     fontSize: 48px
     fontWeight: 800
     lineHeight: 1.05
     letterSpacing: -0.035em
   headline-md:
-    fontFamily: Inter, ui-sans-serif, system-ui, sans-serif
+    fontFamily: Geist Variable, ui-sans-serif, system-ui, sans-serif
     fontSize: 30px
     fontWeight: 700
     lineHeight: 1.15
     letterSpacing: -0.025em
   headline-sm:
-    fontFamily: Inter, ui-sans-serif, system-ui, sans-serif
+    fontFamily: Geist Variable, ui-sans-serif, system-ui, sans-serif
     fontSize: 24px
     fontWeight: 700
     lineHeight: 1.2
     letterSpacing: -0.015em
   body-lg:
-    fontFamily: Inter, ui-sans-serif, system-ui, sans-serif
+    fontFamily: Geist Variable, ui-sans-serif, system-ui, sans-serif
     fontSize: 18px
     fontWeight: 400
     lineHeight: 1.65
   body-md:
-    fontFamily: Inter, ui-sans-serif, system-ui, sans-serif
+    fontFamily: Geist Variable, ui-sans-serif, system-ui, sans-serif
     fontSize: 16px
     fontWeight: 400
     lineHeight: 1.65
   body-sm:
-    fontFamily: Inter, ui-sans-serif, system-ui, sans-serif
+    fontFamily: Geist Variable, ui-sans-serif, system-ui, sans-serif
     fontSize: 14px
     fontWeight: 400
     lineHeight: 1.55
   label-md:
-    fontFamily: Inter, ui-sans-serif, system-ui, sans-serif
+    fontFamily: Geist Variable, ui-sans-serif, system-ui, sans-serif
     fontSize: 14px
     fontWeight: 600
     lineHeight: 1.3
   label-caps:
-    fontFamily: Inter, ui-sans-serif, system-ui, sans-serif
+    fontFamily: Geist Variable, ui-sans-serif, system-ui, sans-serif
     fontSize: 12px
     fontWeight: 700
     lineHeight: 1
     letterSpacing: 0.14em
   code-sm:
-    fontFamily: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace
+    fontFamily: Geist Mono Variable, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace
     fontSize: 13px
     fontWeight: 500
     lineHeight: 1.6
@@ -199,10 +199,27 @@ components:
 
 Use the established binoculars wordmark for navigation and the engraved field glasses on the discovery masthead. The media kit pairs deep ink green (`#162D25`) with lime (`#D5F36A`). Reserve lime for the illustration and active discovery controls. Keep the catalog background neutral and support light and dark themes.
 
+## Color and type
+
+Neutrals are sage-tinted (`--color-gray-*` in `frontend/src/styles/catalog.css`) so every gray sits with the ink-green brand. In light mode the primary action is ink green; in dark mode it is lime on near-black green. Body text and headings use Geist Variable. Counts, dates and eyebrow labels use Geist Mono Variable with tabular numerals. Both fonts are self-hosted from `frontend/static/vendors/fonts/` and copied there by `npm run build`.
+
+## Catalog components
+
+Catalog pages (repositories, lists, updates, liked) are built from the `ba-*` classes in `frontend/src/styles/catalog.css`. Reuse them before writing new utility strings.
+
+- `ba-hero`: the ink-green page header holding the title, one-line summary and the search bar.
+- `ba-btn` with `ba-btn-primary`, `ba-btn-secondary` or `ba-btn-ghost`; `ba-icon-btn` for like and GitHub actions.
+- `ba-searchbar`, `ba-input`, `ba-seg` (two- or three-way toggles) and `ba-toolbar` for filters.
+- `ba-pill` for anything a visitor can follow to a new search: language (with a `ba-dot` in the language's GitHub color), topic, list, tag. `ba-pill-gem`, `ba-pill-warn` and `ba-pill-active` mark state.
+- `ba-tabs` for lenses and sort orders. A tab is a link, so every view has a URL.
+- `ba-repo` rows: avatar, name, two-line description, one meta line, then a sparkline, one headline number and actions. Everything else sits behind "Lists, topics and stats".
+- `ba-tile` for list, similar-repository and update cards. `ba-statgrid` for the few numbers that describe a page.
+- `ba-prose` for README previews and update posts. `ba-chart` wraps a D3 history chart.
+
 ## Layout and type
 
 Let navigation and catalog pages fill the viewport with consistent responsive gutters. Give long-form text and account forms a readable measure. Use a wide ranking table and a narrower stream of recent additions on desktop. Stack them on small screens. Use sans-serif headings and monospace, tabular numerals for comparable counts.
 
 ## Discovery controls
 
-Put the repository search and results ahead of guides and account prompts. Use awesome-list membership for category filters. Rank by a single clearly labelled metric at a time and state its observation window. Separate rows with rules. Keep dates and descriptions near the project name, and align numeric columns for comparison.
+Put the repository search and results ahead of guides and account prompts. Offer lenses (Popular, Trending, Hidden gems, New, Most active, Curators' picks) as tabs above results; a lens fills in filters and a sort the visitor has not set and states its rule in one line. Show one headline metric per row that matches the active lens or sort, plus a 30-day star sparkline. Every language, topic, tag and list name is a link to more repositories. Use awesome-list membership for category filters. Keep dates and descriptions near the project name, and align numeric columns for comparison.

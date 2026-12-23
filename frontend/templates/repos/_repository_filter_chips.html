@@ -1,12 +1,12 @@
 {% if active_repository_filters %}
     {% for filter in active_repository_filters %}
         <a href="{{ search_action_url }}{% if filter.remove_querystring %}?{{ filter.remove_querystring }}{% endif %}"
-           class="active-filter-chip"
+           class="ba-pill ba-pill-accent active-filter-chip-link"
            aria-label="Remove {{ filter.label }} filter: {{ filter.value }}">
             <span>{{ filter.label }}: {{ filter.value }}</span>
-            <span aria-hidden="true" class="text-base leading-none opacity-65">&times;</span>
+            <span aria-hidden="true" class="ba-pill-x">&times;</span>
         </a>
     {% endfor %}
 {% else %}
-    <span class="text-gray-500 dark:text-gray-400">No filters applied</span>
+    <span class="ba-muted">No filters applied</span>
 {% endif %}

@@ -13,7 +13,7 @@
                 aria-label="{% if repository.is_liked %}Remove {{ repository.full_name }} from liked repositories{% else %}Like {{ repository.full_name }}{% endif %}"
                 aria-pressed="{% if repository.is_liked %}true{% else %}false{% endif %}"
                 title="{% if repository.is_liked %}Liked{% else %}Like this repo{% endif %}"
-                class="inline-flex h-11 w-11 items-center justify-center rounded-full border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-gray-950 {% if repository.is_liked %}border-red-300 bg-red-50 text-red-700 hover:bg-red-50 dark:border-red-900/70 dark:bg-gray-900 dark:text-red-300 dark:hover:bg-red-950/40{% else %}border-gray-300 bg-white text-gray-600 hover:bg-gray-50 hover:text-gray-900 dark:border-gray-700 dark:bg-gray-950 dark:text-gray-300 dark:hover:bg-gray-900 dark:hover:text-white{% endif %}">
+                class="ba-icon-btn">
             <span class="sr-only">
                 {% if repository.is_liked %}
                     Unlike
@@ -38,7 +38,7 @@
        href="{% url 'account_login' %}?next={{ request.get_full_path|urlencode }}"
        aria-label="Sign in to like {{ repository.full_name }}"
        title="Sign in to like this repo"
-       class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-gray-300 bg-white text-gray-600 transition-colors hover:bg-gray-50 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:border-gray-700 dark:bg-gray-950 dark:text-gray-300 dark:hover:bg-gray-900 dark:hover:text-white dark:focus-visible:ring-offset-gray-950">
+       class="ba-icon-btn">
         <span class="sr-only">Sign in to like {{ repository.full_name }}</span>
         <svg class="h-5 w-5"
              xmlns="http://www.w3.org/2000/svg"

@@ -1,7 +1,7 @@
 <section aria-labelledby="empty-results-heading"
-         class="rounded-2xl border border-dashed border-gray-300 bg-gray-50 p-6 dark:border-gray-700 dark:bg-gray-900/70 sm:p-8">
+         class="ba-empty !text-left">
     <h2 id="empty-results-heading"
-        class="text-xl font-bold tracking-tight text-gray-950 dark:text-white">
+        class="ba-h2">
         {% if filters_applied %}
             No repositories match these filters
         {% elif is_personal_starred_search %}
@@ -39,21 +39,21 @@
         {% if language_retry %}
             <a href="{{ language_retry.url }}"
                data-discovery-action="empty_split_language"
-               class="inline-flex min-h-11 items-center justify-center rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-900 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-100 dark:hover:bg-gray-800">
+               class="ba-btn ba-btn-secondary">
                 Try “{{ language_retry.query }}” in this list with the {{ language_retry.language }} filter
             </a>
         {% endif %}
         {% if search_across_catalog_url %}
             <a href="{{ search_across_catalog_url }}"
                data-discovery-action="empty_search_across_catalog"
-               class="inline-flex min-h-11 items-center justify-center rounded-xl bg-green-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-green-800 dark:bg-green-500 dark:text-green-950 dark:hover:bg-green-400">
+               class="ba-btn ba-btn-primary">
                 Search across all lists
             </a>
         {% endif %}
         {% if search_without_license_url %}
             <a href="{{ search_without_license_url }}"
                {% if not is_personal_starred_search %}data-discovery-action="empty_remove_license"{% endif %}
-               class="inline-flex min-h-11 items-center justify-center rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-900 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-100 dark:hover:bg-gray-800">
+               class="ba-btn ba-btn-secondary">
                 Remove only license label
             </a>
         {% endif %}
@@ -67,7 +67,7 @@
         {% if filters_applied %}
             <a href="{{ search_reset_url }}"
                {% if not is_personal_starred_search %}data-discovery-action="empty_reset_filters"{% endif %}
-               class="inline-flex min-h-11 items-center justify-center rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-900 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-100 dark:hover:bg-gray-800">
+               class="ba-btn ba-btn-secondary">
                 {% if is_personal_starred_search %}
                     Show all imported stars
                 {% elif awesome_list %}
@@ -80,7 +80,7 @@
         {% if not is_personal_starred_search %}
             <a href="{% url 'repos:list' %}"
                data-discovery-action="empty_browse_lists"
-               class="inline-flex min-h-11 items-center justify-center rounded-xl border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-900 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-100 dark:hover:bg-gray-800">
+               class="ba-btn ba-btn-secondary">
                 Browse awesome lists
             </a>
         {% endif %}

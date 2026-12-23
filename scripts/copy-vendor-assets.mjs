@@ -14,6 +14,14 @@ const vendorFiles = [
     source: "node_modules/d3/dist/d3.min.js",
     destination: "frontend/static/vendors/js/d3.min.js",
   },
+  {
+    source: "node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2",
+    destination: "frontend/static/vendors/fonts/geist-latin-wght-normal.woff2",
+  },
+  {
+    source: "node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2",
+    destination: "frontend/static/vendors/fonts/geist-mono-latin-wght-normal.woff2",
+  },
 ];
 
 for (const file of vendorFiles) {
