@@ -1,0 +1,39 @@
+{% extends "base_landing.html" %}
+{% block meta %}
+    {% include "components/seo_meta.html" with title="Connect an MCP client · Browse Awesome" description="Authorize an MCP client to search Browse Awesome with your account." robots="noindex, nofollow" canonical_path=request.path %}
+{% endblock meta %}
+{% block content %}
+    <section class="mx-auto flex min-h-[65vh] max-w-xl items-center py-10" data-mcp-authorize>
+        <div class="ba-card ba-section w-full">
+            <div class="ba-section-head">
+                <div>
+                    <p class="ba-eyebrow">MCP authorization</p>
+                    <h1 class="ba-h2 mt-2">Connect {{ client.client_name|default:"this MCP client" }} to {{ project_name }}</h1>
+                    <p class="mt-2 text-sm leading-6 ba-text-2">
+                        It will be able to search repositories and awesome lists in the catalog as you. It cannot change your account, likes or subscriptions.
+                    </p>
+                </div>
+            </div>
+            <dl class="ba-deflist">
+                <div>
+                    <dt>Client</dt>
+                    <dd class="break-all">{{ client.client_name|default:client.client_id }}</dd>
+                </div>
+                <div>
+                    <dt>Signed in as</dt>
+                    <dd class="break-all">{{ request.user.email|default:request.user.get_username }}</dd>
+                </div>
+                <div>
+                    <dt>Access</dt>
+                    <dd>Read-only catalog search <span class="ba-num text-xs font-normal ba-muted">({{ scope }})</span></dd>
+                </div>
+            </dl>
+            <form method="post" class="ba-section-foot">
+                {% csrf_token %}
+                <button type="submit" name="decision" value="approve" class="ba-btn ba-btn-primary">Allow</button>
+                <button type="submit" name="decision" value="deny" class="ba-btn ba-btn-secondary">Deny</button>
+                <p class="w-full text-xs ba-muted">You can disconnect this client at any time in Settings.</p>
+            </form>
+        </div>
+    </section>
+{% endblock content %}

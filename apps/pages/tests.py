@@ -349,7 +349,8 @@ def test_settings_includes_copyable_mcp_setup_prompt(client, settings):
     content = response.content.decode()
     assert "MCP for AI agents" in content
     assert "https://awesome.example/mcp" in content
-    assert "Authentication: none required" in content
+    assert "Authentication: OAuth" in content
+    assert "none required" not in content
     assert 'id="mcp-agent-setup-prompt"' in content
     assert 'data-copy-source="#mcp-agent-setup-prompt"' in content
 

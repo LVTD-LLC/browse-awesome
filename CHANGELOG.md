@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-24
+
+- The MCP server at `/mcp` now requires OAuth and a Browse Awesome account. Requests without a valid access token get `401` with a `WWW-Authenticate` header pointing at `/.well-known/oauth-protected-resource/mcp`. MCP clients that support OAuth handle the rest: they register at `/oauth/register`, open `/oauth/authorize` in the browser where you sign in (with GitHub) and choose Allow or Deny, then exchange the code at `/oauth/token`. PKCE with S256 is required, access tokens last one hour and refresh tokens 30 days, rotating on use. **Breaking:** clients configured before this change with no authentication stop working until they reconnect and sign in.
+- Settings → AI agents shows the MCP endpoint, the setup prompt (now with OAuth instructions) and every MCP client connected to your account, each with a Disconnect button that revokes its tokens.
+- The "Search awesome lists with MCP" guide and the README describe the sign-in step.
+
 ## 2026-12-23
 - Rotate the starting list for daily discovery to prevent alphabetically early lists from repeatedly consuming the shared GitHub budget.
 

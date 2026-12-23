@@ -2,14 +2,14 @@
 title: Search awesome lists with MCP
 seo_title: Search awesome lists with MCP | Browse Awesome
 description: >-
-  To search awesome lists with MCP, connect your agent to Browse Awesome's public
-  endpoint, discover a relevant list, and search its indexed repositories. Page
+  To search awesome lists with MCP, connect your agent to Browse Awesome's MCP
+  endpoint, sign in, discover a relevant list, and search its indexed repositories. Page
   through a bounded set of results, inspect selected READMEs, then verify the
   requirements upstream. The result is an evidence-backed shortlist, not an
   automatic recommendation to install software.
 meta_description: Search awesome lists from an AI agent with a tested MCP workflow, paginated repository queries, bounded README excerpts, and upstream checks.
 published_at: 2026-10-14T01:30:00+03:00
-updated_at: 2026-10-14T01:30:00+03:00
+updated_at: 2026-12-24T01:30:00+03:00
 author: Browse Awesome Team
 author_type: Organization
 categories:
@@ -24,7 +24,7 @@ keywords:
 
 An agent can produce a plausible list of libraries without checking whether its suggestions exist in the catalog, belong to the topic, or meet your requirements. Give it a search procedure instead. This walkthrough uses a self-hosted bookmark manager as the discovery task and keeps a clear boundary between catalog observations and facts checked in upstream documentation.
 
-You need a Model Context Protocol (MCP) client that supports remote Streamable HTTP servers and a way to open public web pages for the final checks. MCP supplies the tool connection; it does not decide which project is right for you. If you only want to browse once, the [awesome-list directory](/lists/) may be the simpler starting point.
+You need a Model Context Protocol (MCP) client that supports remote Streamable HTTP servers with OAuth sign-in, a free Browse Awesome account (you sign in with GitHub), and a way to open public web pages for the final checks. MCP supplies the tool connection; it does not decide which project is right for you. If you only want to browse once, the [awesome-list directory](/lists/) may be the simpler starting point.
 
 1. Connect and inspect the available tools.
 2. Discover the list slug instead of guessing it.
@@ -34,11 +34,11 @@ You need a Model Context Protocol (MCP) client that supports remote Streamable H
 
 ## 1. Connect to the public catalog
 
-Add `https://browseawesome.com/mcp` as a remote **Streamable HTTP** MCP server in your client's supported configuration. Browse Awesome's MCP endpoint is public, read-only, and does not require authentication. Its separate authenticated API is not the connection used here. Client configuration formats vary, so use your client's remote-server instructions rather than pasting another client's configuration file.
+Add `https://browseawesome.com/mcp` as a remote **Streamable HTTP** MCP server in your client's supported configuration. Browse Awesome's MCP endpoint is read-only and uses OAuth: the first time your client connects, it opens Browse Awesome in your browser, you sign in and choose Allow, and the client stores its own token. There is no API key to paste, and you can disconnect a client at any time under AI agents in [Settings](/settings). Since December 24, 2026 the endpoint no longer accepts requests without that sign-in. The site's separate API is not the connection used here. Client configuration formats vary, so use your client's remote-server instructions rather than pasting another client's configuration file.
 
 After connecting, ask the client to list the server's tools. Expect `search_repositories`, `get_repository`, `search_awesome_lists`, `get_awesome_list`, and `search_awesome_list_repositories`. If these are missing, resolve the connection before asking for recommendations. An agent answering from memory is not evidence that it called the server.
 
-These tools search Browse Awesome's index of repositories discovered through awesome lists. They do not search all GitHub code, inspect private repositories, or install anything. For the connection contract, see the [Browse Awesome MCP documentation in the repository](https://github.com/LVTD-LLC/awesome/blob/0f1e49cd511826571ca8a01e743e0b65eecada67/README.md#api-and-mcp). Public access also does not mean your client's other tools or model usage are free.
+These tools search Browse Awesome's index of repositories discovered through awesome lists. They do not search all GitHub code, inspect private repositories, or install anything. For the connection contract, see the [Browse Awesome MCP documentation in the repository](https://github.com/LVTD-LLC/awesome/blob/0f1e49cd511826571ca8a01e743e0b65eecada67/README.md#api-and-mcp). A free account also does not mean your client's other tools or model usage are free.
 
 ## 2. Find the list before searching its projects
 
