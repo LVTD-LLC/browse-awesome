@@ -7752,3 +7752,15 @@ def test_stack_starting_points_do_not_reset_refined_search(client, params):
     response = client.get(reverse("repos:search"), params)
     assert response.status_code == 200
     assert b'aria-labelledby="stack-starting-points-heading"' not in response.content
+
+
+def test_discovery_rotates_first_list_across_days():
+    from apps.repos.tasks import _daily_list_order
+
+    lists = ["a", "b", "c"]
+    assert _daily_list_order([], 1) == []
+    assert [_daily_list_order(lists, day) for day in range(3)] == [
+        ["a", "b", "c"],
+        ["b", "c", "a"],
+        ["c", "a", "b"],
+    ]
