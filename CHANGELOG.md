@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-24
+- Add a public `/llms.txt` guide to MCP and API searches and link it from both site footers.
 - Use only the application credential for catalog sync. Replace the 250/day discovery cap with per-list continuations, shared GitHub rate-limit pauses and exponential retry delays for failed repositories.
 
 - Stop the 502 errors during deploys. The container had no health check, so Docker stopped the old server a few seconds after starting the new one, which needs about 90 seconds to come up. The image now reports healthy only after the web server has answered once (workers: after the database is reachable), so the old server keeps serving until then. After that first success the check always passes, so a slow server is not restarted by it.

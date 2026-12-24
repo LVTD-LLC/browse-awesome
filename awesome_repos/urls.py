@@ -18,6 +18,7 @@ from django.conf import settings
 from django.contrib import admin
 from django.contrib.sitemaps.views import sitemap
 from django.http import HttpResponse, HttpResponseRedirect
+from django.template.loader import render_to_string
 from django.templatetags.static import static
 from django.urls import include, path
 from django.views.decorators.cache import cache_page
@@ -32,6 +33,12 @@ handler404 = "apps.pages.error_views.page_not_found"
 
 def favicon(_request):
     return HttpResponseRedirect(static("brand/favicon-32.png"))
+
+
+def llms_txt(_request):
+    return HttpResponse(
+        render_to_string("pages/llms.txt"), content_type="text/plain; charset=utf-8"
+    )
 
 
 def robots_txt(_request):
@@ -84,6 +91,7 @@ urlpatterns += [
     path("guides/", include("apps.blog.guides_urls")),
     path("favicon.ico", favicon, name="favicon"),
     path("robots.txt", robots_txt, name="robots_txt"),
+    path("llms.txt", llms_txt, name="llms_txt"),
     path("indexnow-key.txt", indexnow_key, name="indexnow_key"),
     path("", include("apps.mcp_server.urls")),
     path("", include("apps.repos.urls")),
