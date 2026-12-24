@@ -430,7 +430,7 @@ def test_published_repository_shortlist_guide_renders_body_and_structured_data(c
     published_at = datetime.fromisoformat("2026-10-10T01:20:00+03:00")
     assert datetime.fromisoformat(article["datePublished"]) == published_at
     assert datetime.fromisoformat(article["dateModified"]) == datetime.fromisoformat(
-        "2026-12-22T01:45:00+03:00"
+        "2026-12-25T02:00:00+03:00"
     )
     assert article["articleBody"]
     graph = next(value["@graph"] for value in schemas if "@graph" in value)
@@ -462,6 +462,7 @@ def test_published_repository_shortlist_guide_renders_body_and_structured_data(c
         "find-django-github-projects",
         "awesome-lists-audit",
         "python-cli-library-comparison",
+        "how-to-check-if-a-github-repo-is-safe",
     ],
 )
 def test_published_guides_are_in_blog_sitemap(client, slug):
@@ -501,6 +502,23 @@ def test_python_cli_comparison_publishes_results_faq_and_inbound_links(client):
     assert f'href="{path}"' in response_text(client.get(reverse("guides:index")))
     cli_guide = client.get(reverse("best:page_detail", kwargs={"slug": "modern-cli-tools"}))
     assert f'href="{path}"' in response_text(cli_guide)
+
+
+def test_repository_safety_guide_publishes_commands_faq_and_inbound_links(client):
+    slug = "how-to-check-if-a-github-repo-is-safe"
+    path = reverse("blog:post_detail", kwargs={"slug": slug})
+    post = get_blog_post(slug)
+    content = response_text(client.get(path))
+
+    assert "npm install --ignore-scripts" in content
+    assert "git ls-files | grep -E" in content
+    assert 'href="/hidden-gems/"' in content
+    graph = next(block for block in _schema_blocks(content) if "@graph" in block)["@graph"]
+    faq = next(node for node in graph if node["@type"] == "FAQPage")
+    assert [entry["name"] for entry in faq["mainEntity"]] == [question for question, _ in post.faq]
+    shortlist = reverse("blog:post_detail", kwargs={"slug": "how-to-shortlist-github-repositories"})
+    for inbound in (reverse("landing"), reverse("hidden_gems"), reverse("guides:index"), shortlist):
+        assert f'href="{path}"' in response_text(client.get(inbound))
 
 
 @pytest.mark.parametrize("page_name", ["landing", "repos:search", "guides:index"])

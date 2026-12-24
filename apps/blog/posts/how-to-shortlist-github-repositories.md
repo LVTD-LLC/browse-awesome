@@ -8,7 +8,7 @@ description: >-
   checks to choose a small trial, not to declare a repository production-ready.
 meta_description: Find GitHub repositories through awesome lists, understand activity filters, and compare candidates with a practical evidence worksheet.
 published_at: 2026-10-10T01:20:00+03:00
-updated_at: 2026-12-22T01:45:00+03:00
+updated_at: 2026-12-25T02:00:00+03:00
 author: Browse Awesome Team
 author_type: Organization
 categories:
@@ -115,7 +115,7 @@ Do not average these rows into a score. A failed hard requirement can outweigh s
 
 ## 5. Test the smallest real use case
 
-Return to the Django task example. After checking the candidate's supported versions and documented setup, use a disposable development environment and synthetic data. Exercise one representative job, then deliberately trigger the failure behavior your application needs to handle. If retries matter, verify the documented retry behavior. If duplicate execution would be harmful, include that case in the trial.
+Return to the Django task example. After checking the candidate's supported versions and documented setup, use a disposable development environment and synthetic data. Before you install a candidate there, [list the files in it that can run on their own](/blog/how-to-check-if-a-github-repo-is-safe/). Exercise one representative job, then deliberately trigger the failure behavior your application needs to handle. If retries matter, verify the documented retry behavior. If duplicate execution would be harmful, include that case in the trial.
 
 Record the exact version, configuration, expected result and observed result. Separate what you tested from what you only read. This guide has not installed or benchmarked any candidate, and the example does not imply that a specific library passes those checks.
 

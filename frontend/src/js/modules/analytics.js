@@ -101,6 +101,7 @@
     ["python_cli_guide", "python_cli_guide"],
     ["repository_more_from_owner", "repository_more_from_owner"],
     ["repository_similar", "repository_similar"],
+    ["safety_guide", "safety_guide"],
     ["surprise_me", "surprise_me"],
     ["tools_mcp_guide", "tools_mcp_guide"],
     ["tools_surprise_me", "tools_surprise_me"],

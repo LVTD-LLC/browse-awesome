@@ -441,6 +441,10 @@
                         Check recent releases, issue responses, and fit for your project with the
                         <a href="{% url 'blog:post_detail' slug='how-to-shortlist-github-repositories' %}"
                            class="ba-link">repository shortlisting checklist</a>.
+                        Before you install it, see
+                        <a href="{% url 'blog:post_detail' slug='how-to-check-if-a-github-repo-is-safe' %}"
+                           data-discovery-action="safety_guide"
+                           class="ba-link">what can run on your computer</a>.
                     </p>
                     {% if repository.readme_url and not readme_preview_html %}
                         <a href="{{ repository.readme_url }}" target="_blank" rel="noopener" class="ba-btn ba-btn-secondary ba-btn-sm mt-4 w-full">README</a>
