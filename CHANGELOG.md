@@ -2,6 +2,7 @@
 
 ## 2026-12-25
 - Publish `/blog/how-to-check-if-a-github-repo-is-safe/`, a tested guide to checking a GitHub repository before running it. Sample repositories with harmless markers were cloned, opened and installed with Git, npm, pnpm, Yarn, Bun, pip, uv, Cargo, Go, Make, direnv, VS Code and Claude Code to record which steps ran its code. It adds two commands that list files that can run on their own, install commands that skip scripts, and a survey of how common those files are in 1,000 popular repositories. The homepage, repository pages, `/hidden-gems/` and the shortlisting guide link to it; those clicks (except from the guide) are recorded as `safety_guide`.
+- Inline code in blog posts and `/best/` guides no longer shows literal backticks around it.
 
 ## 2026-12-24
 - Accept Browse Awesome API keys on the read-only MCP server alongside OAuth.

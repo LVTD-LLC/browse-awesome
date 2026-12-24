@@ -62,19 +62,21 @@ No check can prove that a repository is safe. These steps show you what would ru
 
 ## What ran in our test
 
-| What we did | Did the repository's code run? |
+The first column says whether any code from the repository ran.
+
+| Code ran? | What we did |
 | --- | --- |
-| `git clone`, switch branch, commit | No |
-| Install with npm, pnpm, Yarn or Bun | **Yes** |
-| `pip install .` or `uv sync` with a `setup.py` | **Yes** |
-| `pip install --dry-run .` | **Yes** |
-| `cargo check` or `cargo build` | **Yes** |
-| `go build` or `go vet` | No |
-| `make -n` (print, don't run) | **Yes** |
-| Enter a folder with an `.envrc`, using [direnv](https://direnv.net/) | No, until `direnv allow` |
-| Open in VS Code | No, until you trust it |
-| Start Claude Code | No, until you trust it |
-| Run `claude -p` | **Yes** |
+| No | `git clone`, switch branch, commit |
+| **Yes** | Install with npm, pnpm, Yarn or Bun |
+| **Yes** | `pip install .`, or `uv sync` on a project built with `setup.py` |
+| **Yes** | `pip install --dry-run .` |
+| **Yes** | `cargo check` or `cargo build` |
+| No | `go build` or `go vet` |
+| **Yes** | `make -n` (print, don't run) |
+| Not until allowed | Enter a folder with an `.envrc`, using [direnv](https://direnv.net/) |
+| Not until trusted | Open in VS Code |
+| Not until trusted | Start Claude Code |
+| **Yes** | Run `claude -p` |
 
 Two of the "yes" rows look like previews. `pip install --dry-run` still runs `setup.py` to learn the package's name and version. `make -n` still runs any `$(shell …)` line in the Makefile while reading it.
 
@@ -101,13 +103,13 @@ Don't download an archive from somewhere else instead. A `.git` folder inside an
 From the top folder of the clone, this lists files that common tools run or take commands from:
 
 ```bash
-git ls-files | grep -E '(^|/)(\.vscode/tasks\.json|\.claude/settings\.json|\.mcp\.json|\.codex/(config\.toml|hooks\.json)|\.devcontainer/.+|\.devcontainer\.json|\.envrc|\.npmrc|\.yarnrc(\.yml)?|\.?pnpmfile\.[cm]?js|pnpm-workspace\.yaml|binding\.gyp|setup\.py|pyproject\.toml|conftest\.py|build\.rs|\.cargo/config(\.toml)?|(GNU)?[Mm]akefile)$'
+git ls-files | grep -E '(^|/)(\.vscode/tasks\.json|\.claude/settings(\.local)?\.json|\.mcp\.json|\.codex/(config\.toml|hooks\.json)|\.devcontainer/.+|\.devcontainer\.json|\.envrc|\.npmrc|\.yarnrc(\.yml)?|\.?pnpmfile\.[cm]?js|pnpm-workspace\.yaml|binding\.gyp|setup\.py|pyproject\.toml|conftest\.py|build\.rs|\.cargo/config(\.toml)?|(GNU)?[Mm]akefile)$'
 ```
 
 This finds many of the settings that make code run during an install, a build or when a folder opens:
 
 ```bash
-git grep -nE '"((pre|post)?(install|prepare)|prepublish|pnpm:devPreinstall|allowScripts|onlyBuiltDependencies|trustedDependencies|built|hooks|runOn)" *:|dangerously|allowBuilds|onlyBuiltDependencies|enableScripts|yarnPath|yarn-path|^plugins:|pnpmfile|^ *git *=|rustc' -- '*package.json' '*tasks.json' '*.claude/settings.json' '*.npmrc' '*.yarnrc' '*.yarnrc.yml' '*pnpm-workspace.yaml' '*.cargo/config*'
+git grep -nE '"((pre|post)?(install|prepare)|prepublish|pnpm:devPreinstall|allowScripts|onlyBuiltDependencies|trustedDependencies|built|hooks|runOn)" *:|dangerously|allowBuilds|onlyBuiltDependencies|enableScripts|yarnPath|yarn-path|^plugins:|pnpmfile|^ *git *=|rustc' -- '*package.json' '*tasks.json' '*.claude/settings*.json' '*.npmrc' '*.yarnrc' '*.yarnrc.yml' '*pnpm-workspace.yaml' '*.cargo/config*'
 ```
 
 Both only read files. On Windows, run them in Git Bash.
@@ -118,15 +120,17 @@ They give you a short list to read, not a verdict. They don't cover every tool, 
 
 Finding one of these files isn't a warning by itself. We also checked the main folder of 1,000 popular GitHub repositories to see how common they are:
 
-| What the repository contains | Out of 1,000 |
-| --- | ---: |
-| Its own install script in `package.json`, including `prepare` | 180 |
-| Settings that let dependencies run install scripts | 142 |
-| Claude Code hooks (commands it runs automatically) | 49 |
-| `setup.py` | 48 |
-| `.envrc` | 31 |
-| `.mcp.json` that starts a local program for AI tools | 25 |
-| VS Code task that runs when the folder opens | 1 |
+| Out of 1,000 | What the repository contains |
+| ---: | --- |
+| 180 | `package.json` install script |
+| 142 | Approved dependency scripts |
+| 49 | Claude Code hooks |
+| 48 | `setup.py` |
+| 31 | `.envrc` |
+| 25 | `.mcp.json` local program |
+| 1 | VS Code task that runs on open |
+
+Install scripts here include `prepare`, which also runs on install. Approved dependency scripts are explained in step 4. Hooks are commands Claude Code runs automatically, and `.mcp.json` lists helper programs for AI tools.
 
 Only 393 of the 1,000 have a `package.json` there, so close to half of those run a script of their own when you install.
 
@@ -146,9 +150,9 @@ Scroll sideways too. Kaspersky's report describes malicious code hidden far alon
 
 Use a container, a virtual machine or a cloud development environment for this step if you can. Don't give it your home folder, SSH keys or cloud credentials. Turning scripts off helps, but it doesn't close every route.
 
-Current package managers block install scripts from your *dependencies*, the packages a project pulls in. That protection doesn't cover the repository you're standing in.
+Current package managers block install scripts from your *dependencies*, the packages a project pulls in. That protection doesn't cover the repository you're standing in. This is what happened to each one's install scripts:
 
-| Version tested | Repository's scripts | Dependency's scripts |
+| Version | Repository's | Dependency's |
 | --- | --- | --- |
 | npm 10.9 and 11.21 | Ran | **Ran** |
 | npm 12.2 | Ran | Blocked |
@@ -180,7 +184,7 @@ The flags only cover the install. `npm test` or `npm start` still runs the proje
 
 ### Python, Rust and Go
 
-- **Python:** read `setup.py` and `pyproject.toml` first. `pip install --only-binary :all: .` didn't help: it still ran the local `setup.py`. To install a project's dependencies without building anything, use `uv sync --no-install-project --no-build`. It stops with an error if a dependency has no ready-built version. `pytest` runs `conftest.py`.
+- **Python:** read `setup.py` and `pyproject.toml` first. `pip install --only-binary :all: .` didn't help: it still ran the local `setup.py`. To install a project's dependencies without building anything, use `uv sync --no-install-project --no-build`. It stops with an error if a dependency has no ready-built version, or if uv would have to build the project itself to learn what it needs. `pytest` runs `conftest.py`.
 - **Rust:** `build.rs` runs on `cargo check` as well as `cargo build`, and so do the build scripts of dependencies. If `.cargo/config.toml` names a `rustc-wrapper`, a program to run in place of the compiler, even `cargo metadata` runs it. Editors use that command to load a Rust project.
 - **Go:** building [doesn't run the code by design](https://go.dev/blog/supply-chain). `go test`, `go run` and `go generate` do.
 - **C# and C++:** we didn't test these, but Kaspersky's report describes malicious commands in Visual Studio project files that run during a build.
