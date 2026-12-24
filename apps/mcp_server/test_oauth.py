@@ -498,3 +498,18 @@ def test_settings_lists_connected_clients_and_disconnect_revokes_their_tokens(
     )
     assert refresh.status_code == 400
     assert "No MCP clients are connected" in client.get(reverse("settings")).content.decode()
+
+
+@pytest.mark.django_db(transaction=True)
+def test_mcp_profile_key(profile):
+    user = profile.user
+    key = profile.rotate_api_key()
+    assert authenticate_mcp_headers({"x-api-key": key}) == user
+    assert authenticate_mcp_headers({"authorization": f"Bearer {key}"}) == user
+    assert authenticate_mcp_headers({"x-api-key": key + "wrong"}) is None
+    assert authenticate_mcp_headers({"x-api-key": key, "authorization": "Bearer invalid"}) is None
+    new_key = profile.rotate_api_key()
+    assert authenticate_mcp_headers({"authorization": f"Bearer {key}"}) is None
+    user.is_active = False
+    user.save()
+    assert authenticate_mcp_headers({"x-api-key": new_key}) is None
