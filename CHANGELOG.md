@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-24
+- Accept Browse Awesome API keys on the read-only MCP server alongside OAuth.
 - Add a public `/llms.txt` guide to MCP and API searches and link it from both site footers.
 - Use only the application credential for catalog sync. Replace the 250/day discovery cap with per-list continuations, shared GitHub rate-limit pauses and exponential retry delays for failed repositories.
 

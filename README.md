@@ -138,12 +138,14 @@ membership, growth history, README content, and similar repositories.
 
 Browse Awesome also exposes a Streamable HTTP MCP endpoint at `/mcp` so AI
 agents can use the same repository and awesome-list search surface as the API.
-The MCP server is read-only and requires OAuth. The site is its own
+The MCP server is read-only and accepts OAuth or a Browse Awesome API key
+(`X-API-Key` or `Authorization: Bearer <key>`, not both). Prefer OAuth for
+interactive clients: account keys also grant REST access. The site is its own
 authorization server (`apps/mcp_server/oauth.py`): clients discover it through
 `/.well-known/oauth-protected-resource/mcp`, register at `/oauth/register`,
 send the user to `/oauth/authorize` to sign in and approve, and exchange the
-code at `/oauth/token` (PKCE S256 required). Requests without a valid access
-token get `401` with a `WWW-Authenticate` challenge. Settings shows the
+code at `/oauth/token` (PKCE S256 required). Requests without a valid
+credential get `401` with a `WWW-Authenticate` challenge. Settings shows the
 endpoint, a copyable setup prompt and the MCP clients connected to the account,
 each with a Disconnect button.
 

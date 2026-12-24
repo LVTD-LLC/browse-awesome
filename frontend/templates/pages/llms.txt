@@ -4,7 +4,7 @@
 
 ### Connect
 
-- MCP (read-only): add `https://browseawesome.com/mcp` as a Streamable HTTP server. Let the client follow the OAuth challenge and have the user sign in and approve access. A 401 before authorization is expected.
+- MCP (read-only): add `https://browseawesome.com/mcp` as a Streamable HTTP server. Let the client follow the OAuth challenge and have the user sign in and approve access. For automation, send a Browse Awesome API key as `Authorization: Bearer <key>` or `X-API-Key`, not both. A 401 before authorization is expected.
 - REST (JSON): send a Browse Awesome API key in the `X-API-Key` header or as `Authorization: Bearer <key>`. Keep credentials out of URLs and chat. Use GET for discovery.
 - Without credentials, share the public catalog or list page. Do not treat an authentication error as an empty result.
 
