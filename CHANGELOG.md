@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-24
+- Stop two lists from raising list-mention counts across the site: `Correia-jpv/fucking-awesome-mac`, a copy of Awesome Mac, and the former `miantiao-me/awesome-homelab`, now a dashboard registry. Search, sorting, hidden gems, repository pages, comparisons, badges, social images, the API and MCP now use the rule `/hidden-gems/` already had. The lists shown for a repository match its count. Both lists keep their own pages and stay available in the list filter.
 - Use only the application credential for catalog sync. Replace the 250/day discovery cap with per-list continuations, shared GitHub rate-limit pauses and exponential retry delays for failed repositories.
 
 - Stop the 502 errors during deploys. The container had no health check, so Docker stopped the old server a few seconds after starting the new one, which needs about 90 seconds to come up. The image now reports healthy only after the web server has answered once (workers: after the database is reachable), so the old server keeps serving until then. After that first success the check always passes, so a slow server is not restarted by it.
