@@ -12,10 +12,10 @@ from django.utils import timezone
 from apps.repos.hidden_gems import (
     GEM_TOPICS,
     HIDDEN_GEMS_PER_TOPIC,
-    UNCOUNTED_LIST_SOURCES,
     gem_topic_key,
     hidden_gem_page,
 )
+from apps.repos.list_mentions import UNCOUNTED_LIST_SOURCES
 from apps.repos.models import AwesomeList, AwesomeListItem, Repository
 from awesome_repos.sitemaps import StaticViewSitemap
 

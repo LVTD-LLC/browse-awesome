@@ -4,7 +4,6 @@ import re
 
 from django import forms
 from django.conf import settings
-from django.db.models import Count
 from django.shortcuts import render
 from django.urls import reverse
 from django.views.decorators.http import require_safe
@@ -16,6 +15,7 @@ from apps.repos.comparison import (
     comparison_columns,
     parse_repository_identity,
 )
+from apps.repos.list_mentions import list_mention_count
 from apps.repos.services import similar_repositories_for_repository, visible_repository_queryset
 
 SIMILAR_RESULT_LIMIT = 12
@@ -176,7 +176,7 @@ def _indexed_repository(identity):
     return (
         visible_repository_queryset()
         .filter(full_name__iexact=identity)
-        .annotate(awesome_count=Count("awesome_items", distinct=True))
+        .annotate(awesome_count=list_mention_count())
         .order_by("-stars", "full_name")
         .first()
     )

@@ -56,6 +56,7 @@ from apps.repos.explore import (
     resolve_lens,
 )
 from apps.repos.forms import AwesomeListRequestForm, NewsletterSubscriptionForm
+from apps.repos.list_mentions import counted_list_items_prefetch, list_mention_count
 from apps.repos.models import (
     AwesomeList,
     NewsletterCadence,
@@ -543,7 +544,7 @@ def toggle_repository_like(request, owner: str, name: str):
 
 def repository_badge(request, owner: str, name: str):
     repository = get_object_or_404(
-        Repository.objects.annotate(awesome_count=Count("awesome_items", distinct=True)),
+        Repository.objects.annotate(awesome_count=list_mention_count()),
         full_name=f"{owner}/{name}",
     )
     try:
@@ -934,7 +935,7 @@ class RepositorySearchView(ListView):
             queryset,
             self.request.user,
         ).prefetch_related(
-            "awesome_items__awesome_list",
+            counted_list_items_prefetch(),
         )
 
     def get_context_data(self, **kwargs):
@@ -1061,7 +1062,7 @@ class UserStarredRepositorySearchView(LoginRequiredMixin, ListView):
         return with_repository_like_state(
             annotate_repository_recent_growth_metrics(queryset),
             self.request.user,
-        ).prefetch_related("awesome_items__awesome_list")
+        ).prefetch_related(counted_list_items_prefetch())
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -1141,7 +1142,7 @@ class LikedRepositoryListView(LoginRequiredMixin, ListView):
         queryset = with_repository_like_state(
             annotate_repository_recent_growth_metrics(liked_queryset),
             self.request.user,
-        ).prefetch_related("awesome_items__awesome_list")
+        ).prefetch_related(counted_list_items_prefetch())
         if sort in {"", "liked"}:
             return queryset.order_by("-likes__created_at", "full_name")
         return queryset
@@ -1330,7 +1331,7 @@ class RepositoryDetailView(DetailView):
 
     def get_object(self, queryset=None):
         full_name = f"{self.kwargs['owner']}/{self.kwargs['name']}"
-        queryset = Repository.objects.prefetch_related("awesome_items__awesome_list")
+        queryset = Repository.objects.prefetch_related(counted_list_items_prefetch())
         queryset = annotate_repository_recent_growth_metrics(queryset)
         queryset = with_repository_like_state(queryset, self.request.user)
         return get_object_or_404(queryset, full_name=full_name)
@@ -1623,7 +1624,7 @@ class AwesomeListDetailView(DetailView):
                 awesome_list_repository_queryset(self.object, lens_params(self.request.GET))
             ),
             self.request.user,
-        ).prefetch_related("awesome_items__awesome_list")
+        ).prefetch_related(counted_list_items_prefetch())
         all_list_repos = visible_repository_queryset().filter(
             awesome_items__awesome_list=self.object
         )

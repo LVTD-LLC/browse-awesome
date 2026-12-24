@@ -20,7 +20,7 @@ from django.core.cache import cache
 from django.core.exceptions import ObjectDoesNotExist
 from django.db import connection, models, transaction
 from django.db.models import Count
-from django.db.models.functions import Coalesce, Ln
+from django.db.models.functions import Ln
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from pgvector.django import CosineDistance
@@ -30,6 +30,7 @@ from apps.repos.embeddings import (
     repository_embeddings_configured,
     sync_repository_embedding,
 )
+from apps.repos.list_mentions import list_mention_count
 from apps.repos.models import (
     REPOSITORY_EMBEDDING_DIMENSIONS,
     AwesomeList,
@@ -2781,21 +2782,9 @@ def repository_search_queryset(
     include_snapshot_metrics: bool = True,
     extra_sort_map: RepositorySortMap | None = None,
 ):
-    mention_count = (
-        AwesomeListItem.objects.filter(repository=models.OuterRef("pk"))
-        .values("repository")
-        .annotate(total=Count("id"))
-        .values("total")
-    )
     base_queryset = queryset if queryset is not None else visible_repository_queryset()
     qs = base_queryset.annotate(
-        awesome_count=Coalesce(
-            models.Subquery(
-                mention_count,
-                output_field=models.PositiveIntegerField(),
-            ),
-            models.Value(0),
-        ),
+        awesome_count=list_mention_count(),
     )
     if include_snapshot_metrics or _requires_repository_snapshot_metrics(params):
         qs = _annotate_repository_snapshot_metrics(qs)
@@ -2852,7 +2841,7 @@ def similar_repositories_for_repository(repository: Repository, *, limit: int = 
         )
         .exclude(pk=repository.pk)
         .annotate(
-            awesome_count=Count("awesome_items", distinct=True),
+            awesome_count=list_mention_count(),
             vector_distance=CosineDistance("vector__embedding", source_embedding.embedding),
         )
         .order_by("vector_distance", "-stars", "full_name")[:limit]
