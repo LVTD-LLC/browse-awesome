@@ -1,6 +1,6 @@
 {% extends "base_landing.html" %}
 {% block meta %}
-    {% include "components/seo_meta.html" with title="GitHub repository discovery tools | Browse Awesome" description="Free Browse Awesome tools: find GitHub repositories similar to one you know, then compare indexed projects side by side with their awesome-list sources." %}
+    {% include "components/seo_meta.html" with title="GitHub repository discovery tools | Browse Awesome" description="Free tools: find GitHub repositories similar to one you know, compare two side by side, and see which files in a repository can run code." %}
 {% endblock meta %}
 {% block content %}
     <section class="pb-12 pt-1" data-catalog-page>
@@ -8,7 +8,7 @@
             <p class="ba-eyebrow">Browse Awesome tools</p>
             <h1 class="ba-h1 mt-2">GitHub repository discovery tools</h1>
             <p class="ba-lede mt-3">
-                Turn a discovery shortlist into an evidence check. These tools use the Browse Awesome catalog; they do not audit or install projects.
+                Turn a discovery shortlist into an evidence check. None of them installs a project or tells you that one is safe.
             </p>
         </header>
         <div class="mt-6 grid gap-4 md:grid-cols-2">
@@ -31,6 +31,16 @@
                     Put two exact indexed repositories side by side. Read stored GitHub facts, metadata sync dates, detected stacks and active awesome-list sources without a winner score.
                 </p>
                 <span class="ba-link mt-auto pt-4 text-sm">Open comparison tool →</span>
+            </a>
+            <a href="{% url 'repo_check' %}" class="ba-tile ba-tool-tile" data-discovery-action="repo_check_tool">
+                <span class="ba-tool-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h10M4 11h7M4 16h5M13 16l2.5 2.5L20 13" /></svg>
+                </span>
+                <h2 class="ba-h2 mt-4">GitHub repo safety check</h2>
+                <p class="mt-2 text-sm leading-6 ba-text-2">
+                    See which files in a public repository can run code when you install, open or build it, and read the commands inside them before you do.
+                </p>
+                <span class="ba-link mt-auto pt-4 text-sm">Check a repository →</span>
             </a>
             <a href="{% url 'hidden_gems' %}" class="ba-tile ba-tool-tile" data-discovery-action="hidden_gems_page">
                 <span class="ba-tool-icon" aria-hidden="true">

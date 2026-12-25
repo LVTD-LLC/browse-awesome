@@ -101,6 +101,7 @@
     ["python_cli_guide", "python_cli_guide"],
     ["repository_more_from_owner", "repository_more_from_owner"],
     ["repository_similar", "repository_similar"],
+    ["repo_check_tool", "repo_check_tool"],
     ["safety_guide", "safety_guide"],
     ["surprise_me", "surprise_me"],
     ["tools_mcp_guide", "tools_mcp_guide"],
@@ -120,6 +121,7 @@
   ]);
   const comparisonStates = new Set(["empty", "example", "prepared", "compared", "unobserved", "invalid"]);
   const similarStates = new Set(["empty", "example", "found", "unavailable", "unobserved", "invalid"]);
+  const repoCheckStates = new Set(["found", "none", "incomplete", "invalid", "not_found", "empty", "rate_limited", "network", "error"]);
   ph.init(config.posthogKey, {
     api_host: window.location.hostname === "browseawesome.com" && config.posthogHost === "https://us.i.posthog.com" ? "https://e.browseawesome.com" : config.posthogHost,
     ui_host: "https://us.posthog.com",
@@ -195,6 +197,11 @@
       if (similarStates.has(state)) ph.capture("similar_repositories_viewed", { state });
     }
   }
+  document.addEventListener("ba:repo-check", (event) => {
+    // The outcome only. The checked repository is never part of this event.
+    const state = event.detail?.state;
+    if (repoCheckStates.has(state)) ph.capture("repo_check_finished", { state });
+  });
   document.addEventListener("htmx:pushedIntoHistory", pageview);
   document.addEventListener("htmx:replacedInHistory", pageview);
   document.addEventListener("htmx:historyRestore", pageview);
