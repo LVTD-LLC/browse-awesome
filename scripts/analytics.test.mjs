@@ -249,3 +249,12 @@ test("catalog parameter names and sort values are allowlisted on load and HTMX n
   assert.deepEqual(Array.from(events.at(-1).properties.filter_names), ["also_in", "license", "page", "sort", "topic"]);
   assert.ok(!JSON.stringify(events).includes("@example.com"));
 });
+
+test("repository checks record an allowlisted outcome and nothing else", () => {
+  const { events, handlers } = setup("", "https://browseawesome.com/tools/github-repo-safety-check/");
+  handlers["ba:repo-check"]({ detail: { state: "found", repository: "secret/name" } });
+  handlers["ba:repo-check"]({ detail: { state: "secret/name" } });
+  handlers["ba:repo-check"]({});
+  const finished = events.filter((e) => e.event === "repo_check_finished");
+  assert.equal(JSON.stringify(finished.map((e) => e.properties)), '[{"state":"found"}]');
+});

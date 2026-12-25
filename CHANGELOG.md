@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-26
+- Publish `/tools/github-repo-safety-check/`, a free tool that lists the files in a public GitHub repository that can run code when you install, open or build it, and shows the commands inside them. It uses the rules from the repository safety guide, writes out hidden characters and long runs of spaces, says which files it could not read, and gives no score or verdict. The visitor's browser asks GitHub directly, so checks use none of the site's GitHub quota and the server never receives a typed repository name. Analytics record only the outcome (`repo_check_finished`). The tools page, homepage, `/hidden-gems/`, the safety guide and repository pages link to it; clicks are recorded as `repo_check_tool`, except from the guide.
+
 ## 2026-12-25
 - Publish `/blog/how-to-check-if-a-github-repo-is-safe/`, a tested guide to checking a GitHub repository before running it. Sample repositories with harmless markers were cloned, opened and installed with Git, npm, pnpm, Yarn, Bun, pip, uv, Cargo, Go, Make, direnv, VS Code and Claude Code to record which steps ran its code. It adds two commands that list files that can run on their own, install commands that skip scripts, and a survey of how common those files are in 1,000 popular repositories. The homepage, repository pages, `/hidden-gems/` and the shortlisting guide link to it; those clicks (except from the guide) are recorded as `safety_guide`.
 - Inline code in blog posts and `/best/` guides no longer shows literal backticks around it.

@@ -7,7 +7,7 @@ description: >-
   install scripts. Here is what to look for, with two commands that find it.
 meta_description: Cloning a repo ran nothing in our test. Installing it did. See which commands run a GitHub repo's code, and two commands that find it first.
 published_at: 2026-12-25T02:00:00+03:00
-updated_at: 2026-12-25T02:00:00+03:00
+updated_at: 2026-12-26T01:55:00+03:00
 author: Browse Awesome Team
 author_type: Organization
 heading_anchors: true
@@ -99,6 +99,8 @@ If you're still choosing between projects, our [shortlisting guide](/blog/how-to
 Update Git, then use a plain `git clone`. Leave out `--recurse-submodules`: a [2025 Git bug](https://nvd.nist.gov/vuln/detail/CVE-2025-48384), since fixed, could let a repository run code that way.
 
 Don't download an archive from somewhere else instead. A `.git` folder inside an archive can carry its own settings: when we put a harmless command in one, plain `git status` ran it. A clone of the same repository didn't.
+
+**Haven't cloned it yet?** Our [repo check](/tools/github-repo-safety-check/) lists these files for a public GitHub repository and shows the commands inside them, in your browser.
 
 From the top folder of the clone, this lists files that common tools run or take commands from:
 
