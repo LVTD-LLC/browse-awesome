@@ -275,6 +275,26 @@ def test_detect_awesome_list_candidate_uses_readme_links():
     assert "awesome_repo_name" in result["reasons"]
 
 
+@pytest.mark.parametrize(("link_count", "expected"), [(24, False), (49, False), (50, True)])
+def test_detect_awesome_list_candidate_needs_long_list_for_awesome_topic(link_count, expected):
+    readme = "# Vi mode\n" + "\n".join(
+        f"- [Repo {i}](https://github.com/owner/repo-{i})" for i in range(link_count)
+    )
+
+    result = detect_awesome_list_candidate(
+        {
+            "full_name": "owner/zsh-vi-mode",
+            "name": "zsh-vi-mode",
+            "description": "A better vi mode plugin for ZSH.",
+            "topics": ["awesome", "zsh-plugin"],
+        },
+        readme,
+    )
+
+    assert result["is_candidate"] is expected
+    assert result["reasons"] == (["github_topic_awesome"] if expected else [])
+
+
 @pytest.mark.django_db
 def test_detect_awesome_list_candidate_marks_tracked_source_repo():
     AwesomeList.objects.create(

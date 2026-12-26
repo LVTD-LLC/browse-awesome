@@ -82,6 +82,8 @@ REPOSITORY_HOMEPAGE_URL_MAX_LENGTH = Repository._meta.get_field("homepage_url").
 SKIP_REPO_NAMES = {"stargazers", "network", "issues", "pulls", "pull", "wiki", "releases"}
 README_CANDIDATES = ("README.md", "readme.md", "README.markdown", "README.rst")
 AWESOME_LIST_MIN_REPOSITORY_LINKS = 3
+# Ordinary projects also use the "awesome" topic, so it needs a longer link list.
+AWESOME_LIST_TOPIC_MIN_REPOSITORY_LINKS = 50
 AWESOME_LIST_TOPIC_MARKERS = {"awesome-list", "awesome-lists"}
 AWESOME_LIST_TITLE_RE = re.compile(
     r"^\s{0,3}#{1,2}\s+awesome(?:[\s:,-]|$)",
@@ -891,7 +893,7 @@ def detect_awesome_list_candidate(
         reasons.append("tracked_awesome_list_source")
     if topics & AWESOME_LIST_TOPIC_MARKERS:
         reasons.append("github_topic_awesome_list")
-    if "awesome" in topics and has_link_list:
+    if "awesome" in topics and detected_repo_count >= AWESOME_LIST_TOPIC_MIN_REPOSITORY_LINKS:
         reasons.append("github_topic_awesome")
     if has_awesome_title and has_link_list:
         reasons.append("awesome_readme_title")

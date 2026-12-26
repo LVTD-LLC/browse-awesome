@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-26
+- Fix ordinary projects such as `jeffreytse/zsh-vi-mode` and `xxh/xxh` being hidden from list pages and search because they use the `awesome` GitHub topic. That topic alone now marks a repository as an awesome list only when its README links to at least 50 GitHub repositories, up from 3. Other list signals are unchanged. Affected repositories reappear after their next refresh.
 - Publish `/tools/github-repo-safety-check/`, a free tool that lists the files in a public GitHub repository that can run code when you install, open or build it, and shows the commands inside them. It uses the rules from the repository safety guide, writes out hidden characters and long runs of spaces, says which files it could not read, and gives no score or verdict. The visitor's browser asks GitHub directly, so checks use none of the site's GitHub quota and the server never receives a typed repository name. Analytics record only the outcome (`repo_check_finished`). The tools page, homepage, `/hidden-gems/`, the safety guide and repository pages link to it; clicks are recorded as `repo_check_tool`, except from the guide.
 
 ## 2026-12-25
