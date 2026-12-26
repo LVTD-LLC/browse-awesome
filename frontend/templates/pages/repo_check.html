@@ -1,0 +1,129 @@
+{% extends "base_landing.html" %}
+{% load static %}
+{% block meta %}
+    {% include "components/seo_meta.html" with title="GitHub Repo Safety Check: See What Can Run Before You Install" description="Paste a GitHub repo to list the files that can run code when you install, open or build it, with the commands inside them. Free, runs in your browser." canonical_path=canonical_path %}
+    <script>
+      // Keep a linked repository name out of the address before analytics loads.
+      window.repoCheckFragment = window.location.hash.indexOf("#repo=") === 0 ? window.location.hash : "";
+      if (window.repoCheckFragment) window.history.replaceState(null, "", window.location.pathname);
+    </script>
+{% endblock meta %}
+{% block extra_head %}
+    <script type="module" src="{% static 'js/modules/repo-check.js' %}"></script>
+{% endblock extra_head %}
+{% block content %}
+    <div class="mx-auto max-w-4xl pb-12 pt-1" data-repo-check>
+        <nav aria-label="Breadcrumb" class="mb-4 text-sm ba-muted">
+            <a href="{% url 'tools' %}" class="ba-link">Tools</a> <span aria-hidden="true">/</span> GitHub repo safety check
+        </nav>
+        <header class="ba-hero px-5 py-8 sm:px-8 sm:py-10">
+            <p class="ba-eyebrow">Before you install</p>
+            <h1 class="ba-h1 mt-2">GitHub repo safety check</h1>
+            <p class="ba-lede mt-3">
+                See which files in a public repository can run code when you install, open or build it, and read the commands inside them. It doesn’t give a score or look for malware: you decide what looks wrong.
+            </p>
+            <form class="ph-no-capture mt-6 text-[var(--ba-text)]">
+                <label for="repo-check-input" class="sr-only">GitHub repository</label>
+                <div class="ba-searchbar">
+                    <input id="repo-check-input"
+                           type="text"
+                           maxlength="255"
+                           autocomplete="off"
+                           autocapitalize="off"
+                           spellcheck="false"
+                           placeholder="https://github.com/owner/repo"
+                           aria-describedby="repo-check-help repo-check-status"
+                           disabled />
+                    <button type="submit" class="ba-btn ba-btn-primary" disabled>Check</button>
+                </div>
+            </form>
+            <p id="repo-check-help" class="mt-3 text-xs leading-5 text-[#cfdcd3]">
+                Your browser asks GitHub directly, so we never receive the name you type. If you came from a repository page on this site, we can see which page that was. Try
+                <a href="#repo=pallets/flask" class="ph-no-capture underline">pallets/flask</a>,
+                <a href="#repo=Kilo-Org/kilocode" class="ph-no-capture underline">Kilo-Org/kilocode</a> or
+                <a href="#repo=immich-app/immich" class="ph-no-capture underline">immich-app/immich</a>.
+            </p>
+            <noscript>
+                <p class="mt-3 text-sm text-white">
+                    This tool needs JavaScript. The <a href="{% url 'blog:post_detail' slug='how-to-check-if-a-github-repo-is-safe' %}" class="underline">guide</a> has two commands that do a similar check on a cloned repository.
+                </p>
+            </noscript>
+        </header>
+        <p id="repo-check-status"
+           class="ph-no-capture mt-6 min-h-6 text-sm leading-6 ba-text-2"
+           role="status"
+           data-repo-check-status></p>
+        <div class="ph-no-capture mt-2 scroll-mt-24" data-repo-check-output></div>
+
+        <article class="mt-10 space-y-10">
+            <section>
+                <h2 class="ba-h2">What it looks for</h2>
+                <p class="mt-3 leading-7 ba-text-2">
+                    A plain <code>git clone</code> ran nothing in <a href="{% url 'blog:post_detail' slug='how-to-check-if-a-github-repo-is-safe' %}" data-discovery-action="safety_guide" class="ba-link">our test of common tools</a>. The next step is where a repository’s own code can start. These are the files the tool lists:
+                </p>
+                <dl class="mt-5 divide-y divide-[var(--ba-line)] border-y border-[var(--ba-line)]">
+                    <div class="py-4">
+                        <dt class="font-semibold">When you install</dt>
+                        <dd class="mt-1 text-sm leading-6 ba-text-2">Install scripts in <code>package.json</code>, <code>setup.py</code>, and Python build settings that use the repository’s own code. npm, pnpm, Yarn and Bun all ran a repository’s own install scripts without asking.</dd>
+                    </div>
+                    <div class="py-4">
+                        <dt class="font-semibold">Even with install scripts turned off</dt>
+                        <dd class="mt-1 text-sm leading-6 ba-text-2"><code>.pnpmfile.cjs</code>, <code>yarnPath</code> and <code>plugins</code> in <code>.yarnrc.yml</code>, <code>yarn-path</code> in <code>.yarnrc</code>, and <code>git=</code> in <code>.npmrc</code>. <code>--ignore-scripts</code> doesn’t stop these.</dd>
+                    </div>
+                    <div class="py-4">
+                        <dt class="font-semibold">For dependencies</dt>
+                        <dd class="mt-1 text-sm leading-6 ba-text-2">Settings that let dependencies run install scripts your package manager would otherwise block, such as <code>allowScripts</code>, <code>onlyBuiltDependencies</code> and <code>trustedDependencies</code>.</dd>
+                    </div>
+                    <div class="py-4">
+                        <dt class="font-semibold">When you open the folder</dt>
+                        <dd class="mt-1 text-sm leading-6 ba-text-2">VS Code tasks that start on open, dev container commands, <code>.envrc</code>, Claude Code, Codex and Cursor hooks, and local programs set up as MCP servers. Most of these ask you first.</dd>
+                    </div>
+                    <div class="py-4">
+                        <dt class="font-semibold">When you build or test</dt>
+                        <dd class="mt-1 text-sm leading-6 ba-text-2"><code>build.rs</code> and other Cargo build scripts, programs named in <code>.cargo/config.toml</code>, <code>conftest.py</code> and the top-level <code>Makefile</code>.</dd>
+                    </div>
+                </dl>
+            </section>
+            <section>
+                <h2 class="ba-h2">How to read the result</h2>
+                <ul class="mt-3 list-disc space-y-2 pl-5 leading-7 ba-text-2">
+                    <li>
+                        <strong>A listed file is normal.</strong> Of 1,000 popular repositories we checked on December 25, 180 had an install script in the main folder.
+                    </li>
+                    <li>
+                        <strong>Look closer</strong> if a command downloads something and runs it, contains a long scrambled string, or reads <code>.ssh</code>, <code>.env</code> or browser files.
+                    </li>
+                    <li>
+                        <strong>Follow the command.</strong> <code>node scripts/setup.js</code> tells you which file to open next. The tool doesn’t open it for you.
+                    </li>
+                    <li>
+                        <strong>Hidden characters are written out.</strong> Long runs of spaces and invisible characters show up as <code>[212 spaces]</code> or <code>[U+202E]</code>, because both have been used to hide code.
+                    </li>
+                </ul>
+            </section>
+            <section>
+                <h2 class="ba-h2">What it can’t tell you</h2>
+                <ul class="mt-3 list-disc space-y-2 pl-5 leading-7 ba-text-2">
+                    <li>
+                        <strong>Whether a repository is safe.</strong> The program itself can do harm when you run it, and so can its dependencies. An empty result only means that nothing on this list turned up.
+                    </li>
+                    <li>
+                        <strong>Anything outside the default branch:</strong> other branches, submodules, release downloads and private repositories.
+                    </li>
+                    <li>
+                        <strong>Every tool.</strong> Gradle, Maven, Composer, Bundler, CMake and Visual Studio projects can also run code and aren’t covered. Someone determined can also write a setting in a way the tool misses.
+                    </li>
+                    <li>
+                        <strong>Everything in a very large project.</strong> It reads the contents of up to 100 files and lists the ones it skipped.
+                    </li>
+                </ul>
+                <p class="mt-4 leading-7 ba-text-2">
+                    GitHub allows 60 anonymous requests an hour from one network, and a check uses at least two. If you run out, the guide has <a href="{% url 'blog:post_detail' slug='how-to-check-if-a-github-repo-is-safe' %}" data-discovery-action="safety_guide" class="ba-link">two commands for a cloned repository</a>. It also covers which first-install commands skip scripts, and how to use a container.
+                </p>
+            </section>
+        </article>
+    </div>
+{% endblock content %}
+{% block schema %}
+    <script type="application/ld+json">{{ schema_json|safe }}</script>
+{% endblock schema %}

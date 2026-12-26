@@ -1,8 +1,4 @@
-"""OAuth protection for the hosted MCP transport.
-
-Only access tokens issued by this site's OAuth endpoints are accepted, so every
-MCP request belongs to a registered Browse Awesome account.
-"""
+"""OAuth and account API key protection for the hosted MCP transport."""
 
 from urllib.parse import urlsplit, urlunsplit
 
@@ -13,6 +9,8 @@ from django.utils import timezone
 from starlette.datastructures import Headers
 from starlette.responses import JSONResponse
 
+from apps.core.api_keys import get_profile_for_api_key
+from apps.core.model_utils import get_api_key_prefix
 from apps.mcp_server.models import McpOAuthAccessToken
 
 MCP_OAUTH_SCOPE = "mcp:user"
@@ -57,13 +55,19 @@ def _bearer_token(headers) -> str:
 
 
 def authenticate_mcp_headers(headers):
-    """Return the active user for a valid OAuth access token, else None."""
-    token = _bearer_token(headers)
+    """Return the active user for a single valid credential, else None."""
+    key = headers.get("x-api-key", "").strip()
+    if key and "authorization" in headers:
+        return None
+    token = key or _bearer_token(headers)
     if not token:
         return None
 
     close_old_connections()
     try:
+        if key or get_api_key_prefix(token):
+            profile = get_profile_for_api_key(token)
+            return profile.user if profile and profile.user.is_active else None
         access_token = (
             McpOAuthAccessToken.objects.select_related("user")
             .filter(
@@ -80,7 +84,7 @@ def authenticate_mcp_headers(headers):
 
 
 class McpAuthMiddleware:
-    """Reject MCP requests that do not carry a valid OAuth access token."""
+    """Reject MCP requests that do not carry a valid OAuth token or API key."""
 
     def __init__(self, app):
         self.app = app
@@ -101,7 +105,7 @@ class McpAuthMiddleware:
             status_code=401,
             headers={
                 "WWW-Authenticate": build_www_authenticate_header(
-                    "invalid_token" if _bearer_token(headers) else None
+                    "invalid_token" if _bearer_token(headers) or headers.get("x-api-key") else None
                 )
             },
         )

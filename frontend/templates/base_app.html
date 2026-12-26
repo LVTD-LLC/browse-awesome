@@ -70,7 +70,10 @@
             </main>
             <footer class="bg-white dark:bg-gray-950">
                 <div class="site-gutters border-t border-gray-200 py-8 dark:border-gray-800 md:flex md:items-center md:justify-between">
-                    <a href="https://x.com/browseawesome" rel="me" class="touch-inline-link text-sm text-gray-600 hover:underline dark:text-gray-300">Browse Awesome on X</a>
+                    <div class="flex flex-wrap justify-center gap-x-6 gap-y-2">
+                        <a href="https://x.com/browseawesome" rel="me" class="touch-inline-link text-sm text-gray-600 hover:underline dark:text-gray-300">Browse Awesome on X</a>
+                        <a href="{% url 'llms_txt' %}" class="touch-inline-link text-sm text-gray-600 hover:underline dark:text-gray-300">llms.txt</a>
+                    </div>
                     <div class="mt-8 md:mt-0">
                         <p class="text-xs leading-5 text-center text-gray-500 dark:text-gray-400">
                             &copy; {% now "Y" %}

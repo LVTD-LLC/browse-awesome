@@ -14,6 +14,11 @@ urlpatterns = [
         tools.similar_repositories,
         name="similar_repositories",
     ),
+    path(
+        "tools/github-repo-safety-check/",
+        tools.repo_check,
+        name="repo_check",
+    ),
     path("hidden-gems/", hidden_gems.hidden_gems, name="hidden_gems"),
     path("newsletter/", newsletter.subscribe, name="newsletter"),
     path("newsletter/thanks/", newsletter.thanks, name="newsletter_thanks"),

@@ -1,7 +1,21 @@
 # Changelog
 
-## 2026-12-24
+## 2026-12-27
 - Stop two lists from raising list-mention counts across the site: `Correia-jpv/fucking-awesome-mac`, a copy of Awesome Mac, and the former `miantiao-me/awesome-homelab`, now a dashboard registry. Search, sorting, hidden gems, repository pages, comparisons, badges, social images, the API and MCP now use the rule `/hidden-gems/` already had. The lists shown for a repository match its count. Both lists keep their own pages and stay available in the list filter.
+
+## 2026-12-26
+- Fit the comparison tables in the open-source Postman alternatives guide on desktop, so the CI and account columns are no longer cut off.
+- Publish a monthly-refreshed `/best/open-source-postman-alternatives/` guide comparing Bruno, Insomnia, Hoppscotch, Yaak, Hurl and Posting. It moves one Postman collection to each tool and runs the result against a local server: which scripts and tests survive, where passwords and tokens end up, and whether a failing test fails the run. It also tests Postman v12's v3 YAML files, which the command-line importers rejected, and covers licenses, account rules, recent commits, Newman's limits and the tools left out. The modern CLI tools guide links to it.
+- Fix ordinary projects such as `jeffreytse/zsh-vi-mode` and `xxh/xxh` being hidden from list pages and search because they use the `awesome` GitHub topic. That topic alone now marks a repository as an awesome list only when its README links to at least 50 GitHub repositories, up from 3. Other list signals are unchanged. Affected repositories reappear after their next refresh.
+- Publish `/tools/github-repo-safety-check/`, a free tool that lists the files in a public GitHub repository that can run code when you install, open or build it, and shows the commands inside them. It uses the rules from the repository safety guide, writes out hidden characters and long runs of spaces, says which files it could not read, and gives no score or verdict. The visitor's browser asks GitHub directly, so checks use none of the site's GitHub quota and the server never receives a typed repository name. Analytics record only the outcome (`repo_check_finished`). The tools page, homepage, `/hidden-gems/`, the safety guide and repository pages link to it; clicks are recorded as `repo_check_tool`, except from the guide.
+
+## 2026-12-25
+- Publish `/blog/how-to-check-if-a-github-repo-is-safe/`, a tested guide to checking a GitHub repository before running it. Sample repositories with harmless markers were cloned, opened and installed with Git, npm, pnpm, Yarn, Bun, pip, uv, Cargo, Go, Make, direnv, VS Code and Claude Code to record which steps ran its code. It adds two commands that list files that can run on their own, install commands that skip scripts, and a survey of how common those files are in 1,000 popular repositories. The homepage, repository pages, `/hidden-gems/` and the shortlisting guide link to it; those clicks (except from the guide) are recorded as `safety_guide`.
+- Inline code in blog posts and `/best/` guides no longer shows literal backticks around it.
+
+## 2026-12-24
+- Accept Browse Awesome API keys on the read-only MCP server alongside OAuth.
+- Add a public `/llms.txt` guide to MCP and API searches and link it from both site footers.
 - Use only the application credential for catalog sync. Replace the 250/day discovery cap with per-list continuations, shared GitHub rate-limit pauses and exponential retry delays for failed repositories.
 
 - Stop the 502 errors during deploys. The container had no health check, so Docker stopped the old server a few seconds after starting the new one, which needs about 90 seconds to come up. The image now reports healthy only after the web server has answered once (workers: after the database is reachable), so the old server keeps serving until then. After that first success the check always passes, so a slow server is not restarted by it.

@@ -247,3 +247,27 @@ def similar_repositories(request):
     if has_query:
         response.headers["X-Robots-Tag"] = "noindex, follow"
     return response
+
+
+@require_safe
+def repo_check(request):
+    """Render the page only. The check runs in the visitor's browser against GitHub."""
+    return render(
+        request,
+        "pages/repo_check.html",
+        {
+            "schema_json": json_ld(
+                _tool_schema(
+                    url_name="repo_check",
+                    name="Browse Awesome GitHub repo safety check",
+                    description=(
+                        "Lists the files in a public GitHub repository that can run code when "
+                        "you install, open or build it, and shows the commands inside them. "
+                        "It is not a malware scanner."
+                    ),
+                    crumb="GitHub repo safety check",
+                )
+            ),
+            "canonical_path": reverse("repo_check"),
+        },
+    )

@@ -60,6 +60,7 @@ class StaticViewSitemap(ConfiguredDomainSitemap):
             "tools",
             "compare_repositories",
             "similar_repositories",
+            "repo_check",
             "hidden_gems",
             "repos:search",
             "repos:list",
@@ -82,8 +83,10 @@ class StaticViewSitemap(ConfiguredDomainSitemap):
             return datetime(2026, 11, 6, 22, 19, tzinfo=UTC)
         if item == "compare_repositories":
             return datetime(2026, 11, 16, 22, 21, tzinfo=UTC)
-        if item in {"hidden_gems", "tools"}:
+        if item == "hidden_gems":
             return datetime(2026, 12, 23, 23, 30, tzinfo=UTC)
+        if item in {"repo_check", "tools"}:
+            return datetime(2026, 12, 25, 23, 0, tzinfo=UTC)
         if item == "similar_repositories":
             return datetime(2026, 12, 10, 22, 30, tzinfo=UTC)
         return None
