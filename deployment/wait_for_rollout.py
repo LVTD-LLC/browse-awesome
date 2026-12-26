@@ -5,6 +5,7 @@ Docker can accept a deploy and then pause it, leaving old and new containers
 Usage: python deployment/wait_for_rollout.py <url> <expected revision>
 """
 
+import http.client
 import sys
 import time
 import urllib.request
@@ -20,7 +21,7 @@ def live_revision(url):
         # A new connection each time, so Docker can route it to any running container.
         with urllib.request.urlopen(request, timeout=10) as response:
             return response.headers.get(REVISION_HEADER) or "no revision header"
-    except OSError as error:
+    except (OSError, http.client.HTTPException) as error:
         return f"request failed: {error}"
 
 
