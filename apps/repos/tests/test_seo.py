@@ -28,16 +28,17 @@ def test_public_search_page_has_complete_seo_metadata(client):
 
     assert response.status_code == 200
     content = response_text(response)
-    assert "<title>Search Awesome Repositories · Browse Awesome</title>" in content
+    assert "<title>Search GitHub Projects by Language, License and Activity</title>" in content
     assert (
-        '<meta name="description" content="Search names, descriptions, topics, tags, and '
-        'stacks, then tune results by ecosystem, freshness, health, and cross-list signal." />'
-        in content
+        '<meta name="description" content="Search 0 GitHub projects picked by the curators of 0 '
+        "awesome lists. Filter by language, license, stars and last update, or sort by star "
+        'growth." />' in content
     )
     assert '<meta name="robots" content="index, follow" />' in content
     assert '<link rel="canonical" href="https://testserver/repos/" />' in content
     assert (
-        '<meta property="og:title" content="Search Awesome Repositories · Browse Awesome" />'
+        '<meta property="og:title" content="Search GitHub Projects by Language, License '
+        'and Activity" />'
         in content
     )
     assert '<meta name="twitter:card" content="summary_large_image" />' in content
@@ -605,6 +606,7 @@ def test_robots_txt_blocks_repository_details_and_advertises_sitemap(client):
         "Allow: /repos/$\n"
         "Allow: /repos/*/*/updates/\n"
         "Disallow: /repos/*/\n"
+        "Disallow: /repos/*/*/updates/*/feed.xml\n"
         "Disallow: /repos/?\n"
         "Disallow: /lists/*/?\n"
         "Disallow: /tools/compare-github-repositories/?\n"
@@ -639,6 +641,8 @@ def _robots_allows(rules, path):
         ("/lists/awesome-python/", True),
         ("/repos/", True),
         ("/repos/django/django/updates/", True),
+        ("/repos/django/django/updates/weekly/2026-05-25/", True),
+        ("/repos/django/django/updates/weekly/feed.xml", False),
         ("/tools/compare-github-repositories/", True),
         ("/tools/similar-github-repositories/", True),
         ("/repos/django/django/", False),

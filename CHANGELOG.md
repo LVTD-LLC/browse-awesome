@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-27
+- Homepage: "Recently indexed" now shows the newest described repository from up to six different awesome lists. It used to show the last six imported, so one large import could fill it (on December 26 all six came from Awesome Game Security).
+- `/repos/`: new title "Search GitHub Projects by Language, License and Activity", heading "Search GitHub projects", and a description that names the filters and gives the current repository and list counts.
+- `/llms.txt` now points assistants to the public pages for finding similar repositories, comparing two, checking which files can run code, and the guides.
+- Repository update RSS feeds linked to the old `awesome.lvtd.dev` domain over plain HTTP. Their links now use the site address. Feed readers may show recent entries once more, because the links identify them. Search crawlers are asked to skip the feed files, many of which are empty; the update pages stay crawlable.
+- Deploy Prod now fails if the new revision has not answered 30 requests in a row within 15 minutes. On December 25 Docker paused a rollout, old and new servers both answered, and the job still reported success. Deploys also run one at a time. The check covers the web app, not the workers.
+
 ## 2026-12-26
 - Fit the comparison tables in the open-source Postman alternatives guide on desktop, so the CI and account columns are no longer cut off.
 - Publish a monthly-refreshed `/best/open-source-postman-alternatives/` guide comparing Bruno, Insomnia, Hoppscotch, Yaak, Hurl and Posting. It moves one Postman collection to each tool and runs the result against a local server: which scripts and tests survive, where passwords and tokens end up, and whether a failing test fails the run. It also tests Postman v12's v3 YAML files, which the command-line importers rejected, and covers licenses, account rules, recent commits, Newman's limits and the tools left out. The modern CLI tools guide links to it.

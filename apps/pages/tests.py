@@ -89,7 +89,7 @@ def test_landing_shelves_hand_off_to_catalog_lenses(client):
     assert response.status_code == 200
     assert response.context["trending_repositories"] == [rising, popular]
     assert response.context["hidden_gems"] == [rising]
-    assert len(response.context["recent_repositories"]) == 4
+    assert response.context["recent_repositories"] == [rising]
     assert response.context["totals"] == {"repositories": 4, "lists": 2}
     content = response.content.decode()
     assert "+150" in content
@@ -102,6 +102,48 @@ def test_landing_shelves_hand_off_to_catalog_lenses(client):
     rising.is_awesome_list_candidate = True
     rising.save()
     assert client.get(reverse("landing")).context["trending_repositories"] == [popular]
+    cache.clear()
+
+
+def test_landing_recent_shelf_takes_one_repository_per_list(client):
+    cache.clear()
+    big = AwesomeList.objects.create(
+        name="Big", slug="big", source_url="https://github.com/example/big"
+    )
+    small = AwesomeList.objects.create(
+        name="Small", slug="small", source_url="https://github.com/example/small"
+    )
+    hidden = AwesomeList.objects.create(
+        name="Hidden",
+        slug="hidden",
+        source_url="https://github.com/example/hidden",
+        is_active=False,
+    )
+    now = timezone.now()
+
+    def project(name, awesome_list, minutes_ago, description="Does something"):
+        repo = Repository.objects.create(
+            full_name=f"example/{name}",
+            owner="example",
+            name=name,
+            url=f"https://github.com/example/{name}",
+            description=description,
+        )
+        Repository.objects.filter(pk=repo.pk).update(
+            created_at=now - timedelta(minutes=minutes_ago)
+        )
+        AwesomeListItem.objects.create(awesome_list=awesome_list, repository=repo)
+        return repo
+
+    project("undescribed", big, 1, description="")
+    newest_big = project("newest-big", big, 2)
+    project("older-big", big, 3)
+    project("from-hidden-list", hidden, 4)
+    newest_small = project("newest-small", small, 60)
+
+    response = client.get(reverse("landing"))
+
+    assert response.context["recent_repositories"] == [newest_big, newest_small]
     cache.clear()
 
 
@@ -301,7 +343,7 @@ def test_landing_page_shows_github_button_for_anonymous_users(client, settings):
     assert "brand/awesome-repos-mark.svg" in content
     assert "brand/apple-touch-icon.png" in content
     assert "brand/awesome-repos-social.png" in content
-    assert "Search awesome repositories" in content
+    assert "Search GitHub projects" in content
     assert "Browse awesome lists" in content
     # GitHub is the sole auth entry point; the old email-based buttons are gone.
     assert "/accounts/github/login/" in content

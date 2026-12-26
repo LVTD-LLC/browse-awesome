@@ -997,11 +997,12 @@ class RepositorySearchView(ListView):
         context["total_repositories"] = filter_options["total_repositories"]
         context["total_lists"] = filter_options["total_lists"]
         context["search_eyebrow"] = "GitHub projects from awesome lists"
-        context["search_title"] = "Search awesome repositories"
+        context["search_title"] = "Search GitHub projects"
         context["show_catalog_comparison_handoff"] = True
         context["search_description"] = (
-            "Search names, descriptions, topics, tags, and stacks, then tune results by "
-            "ecosystem, freshness, health, and cross-list signal."
+            f"Search {filter_options['total_repositories']:,} GitHub projects picked by the "
+            f"curators of {filter_options['total_lists']:,} awesome lists. Filter by language, "
+            "license, stars and last update, or sort by star growth."
         )
         context["total_repositories_label"] = "Repos indexed"
         context["total_lists_label"] = "Awesome lists tracked"
@@ -1549,6 +1550,21 @@ class RepositoryNewsletterIssueDetailView(DetailView):
 
 
 class RepositoryNewsletterFeed(Feed):
+    """Links are absolute because the sites framework still names the previous domain."""
+
+    @staticmethod
+    def absolute_url(path):
+        return f"{settings.SITE_URL.rstrip('/')}{path}"
+
+    def feed_url(self, obj):
+        repository, cadence = obj
+        return self.absolute_url(
+            reverse(
+                "repos:newsletter_feed",
+                kwargs={"owner": repository.owner, "name": repository.name, "cadence": cadence},
+            )
+        )
+
     def get_object(self, request, owner: str, name: str, cadence: str):
         if cadence not in NewsletterCadence.values:
             raise Http404("Unknown newsletter cadence.")
@@ -1561,9 +1577,11 @@ class RepositoryNewsletterFeed(Feed):
 
     def link(self, obj):
         repository, _cadence = obj
-        return reverse(
-            "repos:newsletter_issue_list",
-            kwargs={"owner": repository.owner, "name": repository.name},
+        return self.absolute_url(
+            reverse(
+                "repos:newsletter_issue_list",
+                kwargs={"owner": repository.owner, "name": repository.name},
+            )
         )
 
     def description(self, obj):
@@ -1584,7 +1602,7 @@ class RepositoryNewsletterFeed(Feed):
         return item.content_html
 
     def item_link(self, item):
-        return item.get_absolute_url()
+        return self.absolute_url(item.get_absolute_url())
 
     def item_pubdate(self, item):
         return item.published_at

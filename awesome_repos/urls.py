@@ -51,6 +51,9 @@ def robots_txt(_request):
         "Allow: /repos/$",
         "Allow: /repos/*/*/updates/",
         "Disallow: /repos/*/",
+        # RSS files, many of them empty, took over half of Bing's fetches in a
+        # December 2026 log sample. The update pages themselves stay crawlable.
+        "Disallow: /repos/*/*/updates/*/feed.xml",
         # Filtered, sorted and paginated catalog views and tool results already
         # send noindex and canonicalize to the unfiltered page. Their topic,
         # sort and pair combinations took most crawler fetches. The /lists/
