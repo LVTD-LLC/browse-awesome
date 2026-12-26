@@ -38,8 +38,7 @@ def test_public_search_page_has_complete_seo_metadata(client):
     assert '<link rel="canonical" href="https://testserver/repos/" />' in content
     assert (
         '<meta property="og:title" content="Search GitHub Projects by Language, License '
-        'and Activity" />'
-        in content
+        'and Activity" />' in content
     )
     assert '<meta name="twitter:card" content="summary_large_image" />' in content
     assert '<meta name="keywords"' not in content
