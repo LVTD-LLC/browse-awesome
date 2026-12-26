@@ -3,6 +3,8 @@
 ## 2026-12-27
 - Homepage: "Recently indexed" now shows the newest described repository from up to six different awesome lists. It used to show the last six imported, so one large import could fill it (on December 26 all six came from Awesome Game Security).
 - `/repos/`: new title "Search GitHub Projects by Language, License and Activity", heading "Search GitHub projects", and a description that names the filters and gives the current repository and list counts.
+- The repository safety guide now covers npm 12's `.npm-extension` files. In our test npm 12.2 ran one on `npm install`, `npm ls`, `npm outdated` and an unrelated `npx` command, without asking; `--ignore-scripts` stopped it. The guide's two commands also find npm's `dependencies` script, `pdm_build.py` and Cargo's `build =` setting.
+- `/tools/github-repo-safety-check/` explains when npm 12 runs an `.npm-extension` file, and reports `extension-file` in `.npmrc`. It no longer reports `.npm-extension.js`, a name npm does not load.
 - `/llms.txt` now points assistants to the public pages for finding similar repositories, comparing two, checking which files can run code, and the guides.
 - Repository update RSS feeds linked to the old `awesome.lvtd.dev` domain over plain HTTP. Their links now use the site address. Feed readers may show recent entries once more, because the links identify them. Search crawlers are asked to skip the feed files, many of which are empty; the update pages stay crawlable.
 - Deploy Prod now fails if the new revision has not answered 30 requests in a row within 15 minutes. On December 25 Docker paused a rollout, old and new servers both answered, and the job still reported success. Deploys also run one at a time. The check covers the web app, not the workers.
