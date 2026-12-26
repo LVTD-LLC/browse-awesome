@@ -692,6 +692,7 @@ BEST_PAGE_SLUGS = [
     "claude-code-memory",
     "modern-cli-tools",
     "self-hosted-google-photos-alternatives",
+    "open-source-postman-alternatives",
 ]
 
 
