@@ -68,7 +68,7 @@ The first column says whether any code from the repository ran.
 | --- | --- |
 | No | `git clone`, switch branch, commit |
 | **Yes** | Install with npm, pnpm, Yarn or Bun |
-| **Yes** | `npm ls` or `npx` with npm 12 |
+| **Yes** | `npm ls` or `npx` with npm 12, if there is an `.npm-extension` file |
 | **Yes** | `pip install .`, or `uv sync` on a project built with `setup.py` |
 | **Yes** | `pip install --dry-run .` |
 | **Yes** | `cargo check` or `cargo build` |
@@ -112,7 +112,7 @@ git ls-files | grep -E '(^|/)(\.vscode/tasks\.json|\.claude/settings(\.local)?\.
 This finds many of the settings that make code run during an install, a build or when a folder opens:
 
 ```bash
-git grep -nE '"((pre|post)?(install|prepare)|prepublish|pnpm:devPreinstall|allowScripts|onlyBuiltDependencies|trustedDependencies|built|hooks|runOn)" *:|"dependencies" *: *"|dangerously|allowBuilds|onlyBuiltDependencies|enableScripts|yarnPath|yarn-path|^plugins:|pnpmfile|extension-file|^ *git *=|^ *build *= *"|^ *rustc *=|rustc[a-z-]*wrapper' -- '*package.json' '*tasks.json' '*.claude/settings*.json' '*.npmrc' '*.yarnrc' '*.yarnrc.yml' '*pnpm-workspace.yaml' '*.cargo/config*' '*Cargo.toml'
+git grep -nE '"((pre|post)?(install|prepare)|prepublish|pnpm:devPreinstall|allowScripts|onlyBuiltDependencies|trustedDependencies|built|hooks|runOn)" *:|"dependencies" *: *"|dangerously|allowBuilds|onlyBuiltDependencies|enableScripts|yarnPath|yarn-path|^plugins:|pnpmfile|extension-file|^ *git *=|^[[:space:]]*(package\.)?build *= *[^[:space:]tf]|(^|[[:space:].])rustc *=|rustc[a-z-]*wrapper' -- '*package.json' '*tasks.json' '*.claude/settings*.json' '*.npmrc' '*.yarnrc' '*.yarnrc.yml' '*pnpm-workspace.yaml' '*.cargo/config*' '*Cargo.toml'
 ```
 
 Both only read files. On Windows, run them in Git Bash.
@@ -183,7 +183,7 @@ These commands stopped both kinds of install script in our test, even with an ap
 - **pnpm:** `.pnpmfile.cjs`, unless you add `--ignore-pnpmfile` as above.
 - **npm:** a program named by `git=` in `.npmrc`, when a dependency comes from a Git address. npm 12 refused to fetch it until the same file also allowed Git dependencies.
 
-**With npm 12, `npm ls` and `npx` can run the repository's code too.** A project can include a file called `.npm-extension.cjs` or `.npm-extension.mjs` to adjust its dependencies, or name one with `extension-file` in `.npmrc`. npm 12.2 ran ours on `npm install`, `npm ls` and `npm outdated`, and when we used `npx` in that folder to run an unrelated package. It didn't ask. `--ignore-scripts` stopped it each time, as [npm's docs](https://docs.npmjs.com/cli/v12/configuring-npm/npm-extension/) say it should. npm 10.9 and 11.21 ignored the file.
+**With npm 12, `npm ls` and `npx` can run the repository's code too.** A project can include a file called `.npm-extension.cjs` or `.npm-extension.mjs` to adjust its dependencies, or name one with `extension-file` in `.npmrc`. In a fresh clone, npm 12.2 ran ours on `npm install`, `npm ls` and `npm outdated`, and when we used `npx` there to run an unrelated package. It didn't ask. `--ignore-scripts` stopped it, as [npm's docs](https://docs.npmjs.com/cli/v12/configuring-npm/npm-extension/) say it should. With `npx`, put the flag before the package name. npm 10.9 and 11.21 ignored the file.
 
 The flags only cover the install. `npm test` or `npm start` still runs the project's code, because that's what you asked for. Some packages also won't work until their build script has run.
 

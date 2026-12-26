@@ -184,7 +184,7 @@ function readYarnrcYml(text) {
   return findings;
 }
 
-const NPM_EXTENSION_NOTE = "npm 12 runs this file on npm install, npm ls and npx in this folder, without asking. Add --ignore-scripts to skip it.";
+const NPM_EXTENSION_NOTE = "npm 12 can run this file on npm install, npm ls or npx in this folder, without asking. Add --ignore-scripts to skip it, before the package name if you use npx.";
 
 function readNpmrc(text) {
   const git = settingLines(text, /^\s*["']?git["']?\s*=/);
