@@ -8,7 +8,7 @@ description: >-
 meta_description: Modern replacements for grep, find, cat, ls, du, top, sed and more, with the defaults that differ, which are safe to alias and when each was last updated. Refreshed monthly.
 edition: December 2026
 published_at: 2026-12-19T01:45:00+03:00
-updated_at: 2026-12-22T13:10:00+03:00
+updated_at: 2026-12-26T15:30:00+03:00
 author: Browse Awesome Team
 author_type: Organization
 heading_anchors: true
@@ -254,7 +254,7 @@ tealdeer is a fast client for the community [tldr pages](https://github.com/tldr
 
 xh reimplements HTTPie's syntax in a single fast binary: `xh httpbin.org/post name=ada` sends JSON, and responses come back formatted and colored. `xhs` is the same command with HTTPS as the default scheme, and package-manager installs include it.
 
-**Worth knowing:** the syntax is HTTPie's, not curl's, so keep `curl` for copied commands and scripts.
+**Worth knowing:** the syntax is HTTPie's, not curl's, so keep `curl` for copied commands and scripts. To save requests, share them or run them as tests, see our [open-source Postman alternatives](/best/open-source-postman-alternatives/).
 
 ## How we chose these tools
 
