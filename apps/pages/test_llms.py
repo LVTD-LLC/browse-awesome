@@ -1,3 +1,5 @@
+import re
+
 import pytest
 from django.template.loader import render_to_string
 
@@ -12,6 +14,16 @@ def test_public_agent_guide(client):
     assert "OAuth" in guide
     assert "X-API-Key" in guide
     assert "/api/awesome-lists/" in guide
+
+
+@pytest.mark.django_db
+def test_public_agent_guide_page_links_work(client):
+    guide = client.get("/llms.txt").content.decode()
+    section = guide.split("### Point someone to a page", 1)[1].split("\n## ", 1)[0]
+    paths = re.findall(r"\(https://browseawesome\.com(/[^)]*)\)", section)
+    assert len(paths) == 5
+    for path in paths:
+        assert client.get(path).status_code == 200, path
 
 
 @pytest.mark.parametrize("layout", ["base_landing.html", "base_app.html"])

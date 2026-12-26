@@ -71,7 +71,7 @@
             <h2 class="ba-h2" id="recent-heading">Recently indexed</h2>
             <a class="ba-link text-sm" href="{% url 'repos:search' %}?view=new" data-discovery-action="landing_new_all">See all</a>
         </div>
-        <p class="ba-shelf-note">The latest additions to the catalog.</p>
+        <p class="ba-shelf-note">Recent additions from different awesome lists.</p>
         <ul class="ba-shelf">
             {% for repo in recent_repositories %}
                 {% include "repos/_repository_mini.html" with mini_action="landing_recent" %}

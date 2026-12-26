@@ -5,9 +5,9 @@
         {% include "components/seo_meta.html" with title="Search your starred repositories · Browse Awesome" description=search_description robots="noindex, nofollow" canonical_path=request.path %}
     {% else %}
         {% if request.GET %}
-            {% include "components/seo_meta.html" with title="Search Awesome Repositories · Browse Awesome" description=search_description robots="noindex, follow" canonical_path=request.path %}
+            {% include "components/seo_meta.html" with title="Search GitHub Projects by Language, License and Activity" description=search_description robots="noindex, follow" canonical_path=request.path %}
         {% else %}
-            {% include "components/seo_meta.html" with title="Search Awesome Repositories · Browse Awesome" description=search_description canonical_path=request.path %}
+            {% include "components/seo_meta.html" with title="Search GitHub Projects by Language, License and Activity" description=search_description canonical_path=request.path %}
         {% endif %}
     {% endif %}
 {% endblock meta %}

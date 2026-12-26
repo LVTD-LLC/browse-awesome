@@ -76,11 +76,11 @@ class StaticViewSitemap(ConfiguredDomainSitemap):
 
     def lastmod(self, item):
         if item == "landing":
-            return datetime(2026, 12, 22, 23, 0, tzinfo=UTC)
+            return datetime(2026, 12, 26, 23, 0, tzinfo=UTC)
         if item == "repos:list":
             return datetime(2026, 11, 7, 22, 23, tzinfo=UTC)
         if item == "repos:search":
-            return datetime(2026, 11, 6, 22, 19, tzinfo=UTC)
+            return datetime(2026, 12, 26, 23, 0, tzinfo=UTC)
         if item == "compare_repositories":
             return datetime(2026, 11, 16, 22, 21, tzinfo=UTC)
         if item == "hidden_gems":

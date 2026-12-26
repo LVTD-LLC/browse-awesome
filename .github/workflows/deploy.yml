@@ -13,6 +13,11 @@ permissions:
   contents: read
   packages: write
 
+# One rollout at a time, so the final check never sees a newer deploy take over.
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+
 jobs:
   build-and-deploy:
     name: Build and deploy
@@ -74,3 +79,8 @@ jobs:
           cap.deploy_app(app, image_name=image)
           cap.deploy_app(f"{app}-workers", image_name=image)
           PY
+
+      - name: Check that the new revision answers every request
+        run: >-
+          python deployment/wait_for_rollout.py
+          https://browseawesome.com/indexnow-key.txt "$GITHUB_SHA"

@@ -22,7 +22,7 @@ from apps.repos.explore import (
     order_by_id_position,
     random_repository_pool,
 )
-from apps.repos.models import AwesomeList
+from apps.repos.models import AwesomeList, AwesomeListItem
 from apps.repos.search_services import visible_awesome_list_item_count
 from apps.repos.services import (
     annotate_repository_recent_growth_metrics,
@@ -130,9 +130,30 @@ class LandingPageView(TemplateView):
         ids = random.sample(pool, min(self.shelf_size, len(pool)))
         return list(order_by_id_position(hidden_gem_queryset(visible_repository_queryset()), ids))
 
+    def recent_repositories(self):
+        """The newest described repository per list, so one bulk import can't fill the shelf."""
+        described = visible_repository_queryset().exclude(description="")
+        ids = cache.get("landing:recent:v1")
+        if ids is None:
+            newest_per_list = (
+                AwesomeListItem.objects.filter(
+                    awesome_list__is_active=True,
+                    awesome_list__is_disabled=False,
+                    awesome_list__is_archived=False,
+                    repository__in=described,
+                )
+                .order_by("awesome_list_id", "-repository__created_at", "repository__full_name")
+                .distinct("awesome_list_id")
+                .values_list("repository__created_at", "repository_id")
+            )
+            newest = sorted(newest_per_list, reverse=True)
+            ids = list(dict.fromkeys(pk for _created_at, pk in newest))[: self.shelf_size]
+            cache.set("landing:recent:v1", ids, timeout=600)
+        fields = ("owner", "name", "full_name", "description", "language", "stars", "created_at")
+        return list(order_by_id_position(described.only(*fields), ids))
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        fields = ("owner", "name", "full_name", "description", "language", "stars", "created_at")
         totals = cache.get("landing:totals:v1")
         if totals is None:
             totals = {
@@ -146,9 +167,7 @@ class LandingPageView(TemplateView):
                 "lenses": LENSES,
                 "trending_repositories": self.trending_repositories(),
                 "hidden_gems": self.hidden_gems(),
-                "recent_repositories": visible_repository_queryset()
-                .only(*fields)
-                .order_by("-created_at", "full_name")[: self.shelf_size],
+                "recent_repositories": self.recent_repositories(),
                 "landing_lists": landing_awesome_lists(),
                 "best_guides": cached_best_pages(),
                 "newsletter_enabled": enabled(),
