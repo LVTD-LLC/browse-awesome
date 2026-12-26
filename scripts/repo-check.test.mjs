@@ -99,6 +99,8 @@ test("less obvious ways to run code are found", () => {
   const code = (files) => check(files).flatMap((item) => item.code);
   assert.deepEqual(code({ "package.json": '{"scripts":{"dependencies":"node x"}}' }), ["dependencies: node x"]);
   assert.deepEqual(groups({ ".npm-extension.cjs": "", "pdm_build.py": "" }), ["install", "install"]);
+  assert.deepEqual(groups({ ".npm-extension.mjs": "", ".npm-extension.js": "" }), ["install"]);
+  assert.deepEqual(code({ ".npmrc": "extension-file=tools/x.cjs\n" }), ["extension-file=tools/x.cjs"]);
   assert.equal(code({ "pyproject.toml": '[tool.poetry.build]\nscript = "b.py"\n[tool.hatch.version]\nsource = "code"\n' }).length, 2);
   assert.deepEqual(code({ "pyproject.toml": '[tool.other]\nscript = "b.py"\nsource = "code"\n' }), []);
   assert.deepEqual(groups({ "pnpm-workspace.yaml": "\ufeffglobalPnpmfile: ./x.cjs\n" }), ["bypass"]);

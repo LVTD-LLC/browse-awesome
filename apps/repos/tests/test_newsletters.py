@@ -3,6 +3,7 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 
 import pytest
+from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.test import override_settings
 from django.urls import reverse
@@ -659,6 +660,12 @@ def test_public_repository_update_pages_and_rss_render(client, repository):
     )
     assert b"Follow future updates" in detail_response.content
     assert feed_response.status_code == 200
+    feed = feed_response.content.decode()
+    site_url = settings.SITE_URL.rstrip("/")
+    updates_url = f"{site_url}/repos/{repository.full_name}/updates/"
+    assert f"<link>{updates_url}</link>" in feed
+    assert f"<link>{site_url}{issue.get_absolute_url()}</link>" in feed
+    assert f'<atom:link href="{updates_url}weekly/feed.xml" rel="self"/>' in feed
     assert b"Django weekly update" in feed_response.content
 
     assert issue.get_absolute_url() == "/repos/django/django/updates/weekly/2026-05-25/"

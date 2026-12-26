@@ -7,7 +7,7 @@ description: >-
   install scripts. Here is what to look for, with two commands that find it.
 meta_description: Cloning a repo ran nothing in our test. Installing it did. See which commands run a GitHub repo's code, and two commands that find it first.
 published_at: 2026-12-25T02:00:00+03:00
-updated_at: 2026-12-26T01:55:00+03:00
+updated_at: 2026-12-27T03:00:00+03:00
 author: Browse Awesome Team
 author_type: Organization
 heading_anchors: true
@@ -68,6 +68,7 @@ The first column says whether any code from the repository ran.
 | --- | --- |
 | No | `git clone`, switch branch, commit |
 | **Yes** | Install with npm, pnpm, Yarn or Bun |
+| **Yes** | `npm ls` or `npx` with npm 12, if there is an `.npm-extension` file |
 | **Yes** | `pip install .`, or `uv sync` on a project built with `setup.py` |
 | **Yes** | `pip install --dry-run .` |
 | **Yes** | `cargo check` or `cargo build` |
@@ -105,13 +106,13 @@ Don't download an archive from somewhere else instead. A `.git` folder inside an
 From the top folder of the clone, this lists files that common tools run or take commands from:
 
 ```bash
-git ls-files | grep -E '(^|/)(\.vscode/tasks\.json|\.claude/settings(\.local)?\.json|\.mcp\.json|\.codex/(config\.toml|hooks\.json)|\.devcontainer/.+|\.devcontainer\.json|\.envrc|\.npmrc|\.yarnrc(\.yml)?|\.?pnpmfile\.[cm]?js|pnpm-workspace\.yaml|binding\.gyp|setup\.py|pyproject\.toml|conftest\.py|build\.rs|\.cargo/config(\.toml)?|(GNU)?[Mm]akefile)$'
+git ls-files | grep -E '(^|/)(\.vscode/tasks\.json|\.claude/settings(\.local)?\.json|\.mcp\.json|\.codex/(config\.toml|hooks\.json)|\.devcontainer/.+|\.devcontainer\.json|\.envrc|\.npmrc|\.npm-extension\.[cm]js|\.yarnrc(\.yml)?|\.?pnpmfile\.[cm]?js|pnpm-workspace\.yaml|binding\.gyp|setup\.py|pdm_build\.py|pyproject\.toml|conftest\.py|build\.rs|\.cargo/config(\.toml)?|(GNU)?[Mm]akefile)$'
 ```
 
 This finds many of the settings that make code run during an install, a build or when a folder opens:
 
 ```bash
-git grep -nE '"((pre|post)?(install|prepare)|prepublish|pnpm:devPreinstall|allowScripts|onlyBuiltDependencies|trustedDependencies|built|hooks|runOn)" *:|dangerously|allowBuilds|onlyBuiltDependencies|enableScripts|yarnPath|yarn-path|^plugins:|pnpmfile|^ *git *=|rustc' -- '*package.json' '*tasks.json' '*.claude/settings*.json' '*.npmrc' '*.yarnrc' '*.yarnrc.yml' '*pnpm-workspace.yaml' '*.cargo/config*'
+git grep -nE '"((pre|post)?(install|prepare)|prepublish|pnpm:devPreinstall|allowScripts|onlyBuiltDependencies|trustedDependencies|built|hooks|runOn)" *:|"dependencies" *: *"|dangerously|allowBuilds|onlyBuiltDependencies|enableScripts|yarnPath|yarn-path|^plugins:|pnpmfile|extension-file|^ *git *=|^[[:space:]]*(package\.)?build *= *[^[:space:]tf]|(^|[[:space:].])rustc *=|rustc[a-z-]*wrapper' -- '*package.json' '*tasks.json' '*.claude/settings*.json' '*.npmrc' '*.yarnrc' '*.yarnrc.yml' '*pnpm-workspace.yaml' '*.cargo/config*' '*Cargo.toml'
 ```
 
 Both only read files. On Windows, run them in Git Bash.
@@ -182,12 +183,14 @@ These commands stopped both kinds of install script in our test, even with an ap
 - **pnpm:** `.pnpmfile.cjs`, unless you add `--ignore-pnpmfile` as above.
 - **npm:** a program named by `git=` in `.npmrc`, when a dependency comes from a Git address. npm 12 refused to fetch it until the same file also allowed Git dependencies.
 
+**With npm 12, `npm ls` and `npx` can run the repository's code too.** A project can include a file called `.npm-extension.cjs` or `.npm-extension.mjs` to adjust its dependencies, or name one with `extension-file` in `.npmrc`. In a fresh clone, npm 12.2 ran ours on `npm install`, `npm ls` and `npm outdated`, and when we used `npx` there to run an unrelated package. It didn't ask. `--ignore-scripts` stopped it, as [npm's docs](https://docs.npmjs.com/cli/v12/configuring-npm/npm-extension/) say it should. With `npx`, put the flag before the package name. npm 10.9 and 11.21 ignored the file.
+
 The flags only cover the install. `npm test` or `npm start` still runs the project's code, because that's what you asked for. Some packages also won't work until their build script has run.
 
 ### Python, Rust and Go
 
-- **Python:** read `setup.py` and `pyproject.toml` first. `pip install --only-binary :all: .` didn't help: it still ran the local `setup.py`. To install a project's dependencies without building anything, use `uv sync --no-install-project --no-build`. It stops with an error if a dependency has no ready-built version, or if uv would have to build the project itself to learn what it needs. `pytest` runs `conftest.py`.
-- **Rust:** `build.rs` runs on `cargo check` as well as `cargo build`, and so do the build scripts of dependencies. If `.cargo/config.toml` names a `rustc-wrapper`, a program to run in place of the compiler, even `cargo metadata` runs it. Editors use that command to load a Rust project.
+- **Python:** read `setup.py` and `pyproject.toml` first, and `pdm_build.py` if there is one. Installing our PDM sample with uv ran it. `pip install --only-binary :all: .` didn't help: it still ran the local `setup.py`. To install a project's dependencies without building anything, use `uv sync --no-install-project --no-build`. It stops with an error if a dependency has no ready-built version, or if uv would have to build the project itself to learn what it needs. `pytest` runs `conftest.py`.
+- **Rust:** `build.rs`, or the file named by `build =` in `Cargo.toml`, runs on `cargo check` as well as `cargo build`, and so do the build scripts of dependencies. If `.cargo/config.toml` names a `rustc-wrapper`, a program to run in place of the compiler, even `cargo metadata` runs it. Editors use that command to load a Rust project.
 - **Go:** building [doesn't run the code by design](https://go.dev/blog/supply-chain). `go test`, `go run` and `go generate` do.
 - **C# and C++:** we didn't test these, but Kaspersky's report describes malicious commands in Visual Studio project files that run during a build.
 
@@ -215,7 +218,7 @@ If you already ran something you now doubt, disconnect the machine. Then, from a
 
 ## How we tested, and what we didn't
 
-- **Test:** Linux, Git 2.47.3, Node 24, Python 3.13, pip 26.2 and 26.3, uv 0.14, Go 1.27, direnv 2.38. Each command got a fresh clone and an empty home folder. The npm-style dependency was a local package. We repeated the npm 12 and pnpm 12 checks with esbuild from the npm registry, and it was blocked too.
+- **Test:** Linux, Git 2.47.3, Node 24, Python 3.13, pip 26.2 and 26.3, uv 0.14, Go 1.27, direnv 2.38. Each command got a fresh clone and an empty home folder. The npm-style dependency was a local package. We repeated the npm 12 and pnpm 12 checks with esbuild from the npm registry, and it was blocked too. On December 27 we added the `.npm-extension` tests (npm 10.9.11, 11.21.3 and 12.2.3), npm's `dependencies` script, `pdm_build.py` and Cargo's `build =` setting.
 - **Survey:** the 1,000 most-starred repositories linked from the awesome lists we track that weren't archived, all with more than 28,000 stars. We read fixed file names in the main folder only, so scripts deeper in a repository aren't counted. Of the 142 with approval settings, 21 only use an older pnpm setting. Popular projects aren't typical of all of GitHub.
 - **Not tested:** submodules, Windows, macOS, desktop VS Code, dev containers, JetBrains IDEs, Cursor, Gradle, Maven, Composer or Bundler. Several of those can run project code too.
 

@@ -5854,7 +5854,7 @@ def test_repository_search_has_dedicated_page(client):
 
     assert reverse("repos:search") == "/repos/"
     assert response.status_code == 200
-    assert b"Search awesome repositories" in response.content
+    assert b"Search GitHub projects" in response.content
     assert b'aria-labelledby="stack-starting-points-heading"' in response.content
     assert b'data-discovery-action="stack_search_django"' in response.content
     assert b'data-discovery-action="stack_search_fastapi"' not in response.content
