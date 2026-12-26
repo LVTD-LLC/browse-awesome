@@ -102,15 +102,22 @@ We ran the command-line tests and read each repository through the GitHub API on
 
 Our collection has four requests, one pre-request script and four test scripts. The first request logs in and saves a token. The others need that token, and one also needs an HMAC signature that the pre-request script computes with `crypto-js`. It uses a folder, bearer auth inherited from the collection, a query parameter, a `{{$guid}}` variable and an environment with a password marked secret.
 
-| Tool and version tested | Scripts after import | Requests that passed | Failing test fails the run? |
-| --- | --- | --- | --- |
-| Newman 6.2.3 (baseline) | Runs Postman's format | 4 of 4 | Yes, exit code 1 |
-| Bruno CLI 4.4.0 | All 5 translated | 4 of 4, after setting the password and the run order | Yes, exit code 1 |
-| Insomnia 13.5.0 (Inso CLI) | All 5 translated | 4 of 4, no edits | Yes, exit code 1 |
-| Hoppscotch web and CLI 0.31.4 | All 5, only with "Import scripts" ticked | 3 of 4; 4 of 4 after a one-line fix | Yes, exit code 1 |
-| Yaak CLI 2026.9.1 | None | 1 of 4; 4 of 4 after adding two template functions | No, it has no tests |
-| Hurl 8.1.0 | No Postman importer | 4 of 4, rewritten by hand | Yes, exit code 4 |
-| Posting 3.0.0-beta.1 | None, with a warning for each | Import checked, not run | Not tested |
+| Tool tested | Scripts kept | First run | After changes | Exit code on failure |
+| --- | --- | --- | --- | --- |
+| Newman 6.2.3 | All 5 | 4 of 4 | None needed | 1 |
+| Bruno CLI 4.4.0 | All 5 | 0 of 4 | 4 of 4 | 1 |
+| Insomnia 13.5.0 | All 5 | 4 of 4 | None needed | 1 |
+| Hoppscotch 0.31.4 | All 5, if ticked | 3 of 4 | 4 of 4 | 1 |
+| Yaak CLI 2026.9.1 | None | 1 of 4 | 4 of 4 | No tests |
+| Hurl 8.1.0 | No importer | Not run | 4 of 4 | 4 |
+| Posting 3 beta 1 | None | Not run | Not run | Not tested |
+
+"First run" is the number of requests the server accepted straight after the import. An exit code other than 0 is what makes a CI job fail. What we changed:
+
+- **Bruno:** passed the password on the command line and set the run order. No request files were edited.
+- **Hoppscotch** (the version is its CLI's): ticked "Import scripts" in the import dialog, then changed one line in one script.
+- **Yaak:** replaced two scripts with template functions. The tests have no replacement.
+- **Hurl:** rewrote the requests and tests by hand.
 
 This is one small collection that we wrote in Postman's v2.1 format, not a benchmark. OAuth flows, file uploads, `pm.sendRequest` and collection-level scripts are not covered. Use it to decide what to check first in your own import.
 
@@ -134,16 +141,14 @@ Bruno should be first to change. Code that reads v3 was merged into [its reposit
 
 ## Comparison table
 
-| Tool | License | Where requests live | Account needed? | Last commit | Commits in 30 days |
-| --- | --- | --- | --- | --- | --- |
-| Bruno | MIT | YAML files in a folder you choose | No | Dec 24, 2026 | 175 |
-| Insomnia | Apache-2.0 | Local, Git or Insomnia's cloud | For most features | Dec 25, 2026 | 73 |
-| Hoppscotch | MIT | Browser, or a server you host | No for local use | Nov 27, 2026 | 2 |
-| Yaak | MIT source, paid binaries for work | Local database, optional YAML sync | No | Dec 20, 2026 | 30 |
-| Hurl | Apache-2.0 | Plain `.hurl` files | No | Dec 26, 2026 | 54 |
-| Posting | Apache-2.0 | YAML files | No | Dec 9, 2026 | 11 |
-
-Commit counts cover November 26 to December 26, 2026 on each default branch. Hoppscotch does new work on a separate `next` branch, last changed on December 14, so its count looks lower than its activity. None of the six repositories is archived.
+| Tool | License | Requests live in | Account needed? |
+| --- | --- | --- | --- |
+| Bruno | MIT | YAML files | No |
+| Insomnia | Apache-2.0 | Local, Git or cloud | For most features |
+| Hoppscotch | MIT | Browser or your server | No for local use |
+| Yaak | MIT, paid builds for work | Local database | No |
+| Hurl | Apache-2.0 | `.hurl` text files | No |
+| Posting | Apache-2.0 | YAML files | No |
 
 | Tool | Runs as | Protocols its docs list |
 | --- | --- | --- |
@@ -153,6 +158,17 @@ Commit counts cover November 26 to December 26, 2026 on each default branch. Hop
 | Yaak | Desktop app, CLI | HTTP, GraphQL, gRPC, WebSocket, Server-Sent Events |
 | Hurl | CLI | HTTP, including GraphQL and SOAP requests |
 | Posting | Terminal app | HTTP, GraphQL, gRPC (version 3) |
+
+| Tool | Last commit | Commits in 30 days |
+| --- | --- | --- |
+| Bruno | Dec 24, 2026 | 175 |
+| Insomnia | Dec 25, 2026 | 73 |
+| Hoppscotch | Nov 27, 2026 | 2 |
+| Yaak | Dec 20, 2026 | 30 |
+| Hurl | Dec 26, 2026 | 54 |
+| Posting | Dec 9, 2026 | 11 |
+
+Commit counts cover November 26 to December 26, 2026 on each default branch. Hoppscotch does new work on a separate `next` branch, last changed on December 14, so its count looks lower than its activity. None of the six repositories is archived.
 
 ## Bruno: collections as files in your Git repository
 
@@ -171,7 +187,7 @@ The importer turned `pm.*` calls into Bruno's `bru`, `req` and `res` equivalents
 
 **Worth knowing:** we hit three surprises.
 
-- **Run order.** Postman's runner went top to bottom, so login came first. A plain `bru run` ran the folder before the request beside it, and three of four requests failed with a 401. Name the files and folders in order, as above.
+- **Run order.** Postman's runner went top to bottom, so login came first. Even with the password set, a plain `bru run` ran the folder before the request beside it, and three of four requests failed with a 401. Name the files and folders in order, as above.
 - **Passwords are left out, on purpose.** A variable marked secret in Postman arrives as a name without a value. That is right for Git, but you have to pass it with `--env-var`.
 - **Tokens are not.** Our login test saved its token with `pm.environment.set`. After one run, `git diff` showed the token in plain text in `environments/local.yml`. Marking `token` as `secret: true` in that file fixed it: the next run passed and wrote no value.
 
@@ -214,7 +230,7 @@ That version downloads the library from a public CDN when the script runs, which
 
 **Install:** download from [yaak.app](https://yaak.app/download); for the CLI, `npm install -g @yaakapp/cli` · **Repo:** [mountain-loop/yaak](https://github.com/mountain-loop/yaak)
 
-Yaak is a desktop client for REST, GraphQL, gRPC, WebSocket and Server-Sent Events, built with Tauri and Rust. It needs no account and works from a local database. It has no request scripts at all. Instead, a value can call a function: we replaced the login script with `response.body.path`, which reads the token from the login response, and the signature script with `hmac.sha256`. All four requests then passed.
+Yaak is a desktop client for REST, GraphQL, gRPC, WebSocket and Server-Sent Events, built with Tauri and Rust. It needs no account and works from a local database, which it can also sync to a folder of YAML files for Git. It has no request scripts at all. Instead, a value can call a function: we replaced the login script with `response.body.path`, which reads the token from the login response, and the signature script with `hmac.sha256`. All four requests then passed.
 
 For the usual "log in, then reuse the token" script, that is less to maintain than JavaScript. For assertions there is no replacement.
 
