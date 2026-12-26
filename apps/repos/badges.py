@@ -377,7 +377,7 @@ def _awesome_list_count(repository: Repository) -> int:
     annotated_count = getattr(repository, "awesome_count", None)
     if annotated_count is not None:
         return int(annotated_count)
-    return repository.awesome_items.count()
+    return repository.awesome_list_count
 
 
 def _metric_label(metric: BadgeMetric, value: int) -> str:

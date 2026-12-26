@@ -4,7 +4,7 @@ import re
 
 from django.db.models import Q
 
-from apps.repos.models import AwesomeListItem
+from apps.repos.list_mentions import counted_list_items
 from apps.repos.services import visible_repository_queryset
 from apps.repos.stack_detection import stack_label
 
@@ -60,7 +60,8 @@ def comparison_columns(identities: tuple[str, str]) -> list[dict]:
         column = {"identity": identity, "repository": repository}
         if repository is not None:
             sources = list(
-                AwesomeListItem.objects.filter(
+                counted_list_items()
+                .filter(
                     repository=repository,
                     awesome_list__is_active=True,
                     awesome_list__is_disabled=False,

@@ -147,7 +147,7 @@ class RepositoryAdmin(admin.ModelAdmin):
     )
 
     def awesome_count(self, obj):
-        return obj.awesome_items.count()
+        return obj.awesome_list_count
 
 
 @admin.register(RepositorySnapshot)

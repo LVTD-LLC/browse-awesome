@@ -17,6 +17,7 @@ from django.utils import timezone
 from django.utils.html import strip_tags
 from django.utils.text import Truncator
 
+from apps.repos.list_mentions import list_mention_count
 from apps.repos.models import AwesomeListItem, Repository, RepositorySnapshot
 
 HIDDEN_GEM_MAX_STARS = 3000
@@ -238,12 +239,6 @@ def is_hidden_gem(repository) -> bool:
 
 
 def hidden_gem_queryset(queryset):
-    mention_count = (
-        AwesomeListItem.objects.filter(repository=models.OuterRef("pk"))
-        .values("repository")
-        .annotate(total=Count("id"))
-        .values("total")
-    )
     return (
         queryset.filter(
             stars__gte=HIDDEN_GEM_MIN_STARS,
@@ -254,7 +249,7 @@ def hidden_gem_queryset(queryset):
         )
         .exclude(description="")
         .annotate(
-            awesome_count=models.Subquery(mention_count, output_field=models.IntegerField()),
+            awesome_count=list_mention_count(),
         )
         .filter(awesome_count__gte=HIDDEN_GEM_MIN_LISTS)
     )
@@ -262,7 +257,7 @@ def hidden_gem_queryset(queryset):
 
 def random_repository_pool(queryset) -> list[int]:
     """Cache a pool of gem ids so 'Surprise me' never scans the catalog per click."""
-    key = "repos:random-pool:v2"
+    key = "repos:random-pool:v3"
     ids = cache.get(key)
     if ids is None:
         ids = list(

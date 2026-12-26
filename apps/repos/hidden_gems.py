@@ -7,7 +7,7 @@ from django.core.cache import cache
 from django.db.models import Count, Q
 
 from apps.repos.explore import HIDDEN_GEM_MIN_LISTS, hidden_gem_queryset
-from apps.repos.models import AwesomeListItem
+from apps.repos.list_mentions import counted_list_items
 from apps.repos.services import visible_repository_queryset
 
 HIDDEN_GEMS_PER_TOPIC = 8
@@ -15,18 +15,6 @@ HIDDEN_GEMS_MIN_PER_TOPIC = 3
 HIDDEN_GEMS_LISTS_SHOWN = 4
 HIDDEN_GEMS_CACHE_KEY = "repos:hidden-gems-page:v2"
 HIDDEN_GEMS_TIMEOUT_SECONDS = 6 * 60 * 60
-
-# Lists that must not count as a second opinion, by the GitHub URL they were added with.
-# The stored full name follows GitHub renames, so match both.
-# - Correia-jpv/fucking-awesome-mac republishes jaywcjlove/awesome-mac with star counts added.
-# - miantiao-me/awesome-homelab was renamed agili-app/Awesome.Metrix.Bar and now holds
-#   dashboards for a hardware display, so the repositories stored from its former README are
-#   no longer picks.
-UNCOUNTED_LIST_SOURCES = (
-    "Correia-jpv/fucking-awesome-mac",
-    "miantiao-me/awesome-homelab",
-    "agili-app/Awesome.Metrix.Bar",
-)
 
 
 @dataclass(frozen=True)
@@ -149,16 +137,10 @@ def gem_topic_key(list_slugs) -> str | None:
     return min(votes, key=lambda key: (-votes[key], _TOPIC_POSITION[key]))
 
 
-def _counted_items(prefix: str = "") -> Q:
-    counted = Q(
-        **{f"{prefix}awesome_list__is_active": True, f"{prefix}awesome_list__is_disabled": False}
+def _gem_list_items():
+    return counted_list_items().filter(
+        awesome_list__is_active=True, awesome_list__is_disabled=False
     )
-    for source in UNCOUNTED_LIST_SOURCES:
-        counted &= ~Q(**{f"{prefix}awesome_list__repo_full_name__iexact": source})
-        counted &= ~Q(
-            **{f"{prefix}awesome_list__source_url__iexact": f"https://github.com/{source}"}
-        )
-    return counted
 
 
 def _build_hidden_gem_page() -> dict:
@@ -167,7 +149,7 @@ def _build_hidden_gem_page() -> dict:
         for repository in hidden_gem_queryset(visible_repository_queryset())
         .annotate(
             counted_lists=Count(
-                "awesome_items", filter=_counted_items("awesome_items__"), distinct=True
+                "awesome_items", filter=Q(awesome_items__in=_gem_list_items()), distinct=True
             )
         )
         .filter(counted_lists__gte=HIDDEN_GEM_MIN_LISTS)
@@ -186,7 +168,8 @@ def _build_hidden_gem_page() -> dict:
     }
     memberships = defaultdict(list)
     for repository_id, slug, name in (
-        AwesomeListItem.objects.filter(_counted_items(), repository_id__in=list(repositories))
+        _gem_list_items()
+        .filter(repository_id__in=list(repositories))
         .order_by("awesome_list__name", "awesome_list__slug")
         .values_list("repository_id", "awesome_list__slug", "awesome_list__name")
     ):

@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-27
+- Stop two lists from raising list-mention counts across the site: `Correia-jpv/fucking-awesome-mac`, a copy of Awesome Mac, and the former `miantiao-me/awesome-homelab`, now a dashboard registry. Search, sorting, hidden gems, repository pages, comparisons, badges, social images, the API and MCP now use the rule `/hidden-gems/` already had. The lists shown for a repository match its count. Both lists keep their own pages and stay available in the list filter.
 - Homepage: "Recently indexed" now shows the newest described repository from up to six different awesome lists. It used to show the last six imported, so one large import could fill it (on December 26 all six came from Awesome Game Security).
 - `/repos/`: new title "Search GitHub Projects by Language, License and Activity", heading "Search GitHub projects", and a description that names the filters and gives the current repository and list counts.
 - The repository safety guide now covers npm 12's `.npm-extension` files. In our test npm 12.2 ran one on `npm install`, `npm ls`, `npm outdated` and an unrelated `npx` command, without asking; `--ignore-scripts` stopped it. The guide's two commands also find npm's `dependencies` script, `pdm_build.py` and Cargo's `build =` setting.

@@ -219,7 +219,9 @@ class Repository(BaseModel):
 
     @property
     def awesome_list_count(self):
-        return self.awesome_items.count()
+        from apps.repos.list_mentions import counted_list_items
+
+        return counted_list_items().filter(repository=self).count()
 
     def get_absolute_url(self):
         return reverse("repos:repo_detail", kwargs={"owner": self.owner, "name": self.name})

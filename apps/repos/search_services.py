@@ -5,6 +5,7 @@ from django.core.paginator import Paginator
 from django.db.models import Count, F, Max, Q, Sum
 from django.shortcuts import get_object_or_404
 
+from apps.repos.list_mentions import counted_list_items_prefetch
 from apps.repos.models import AwesomeList, Repository, RepositorySnapshot
 from apps.repos.services import (
     active_awesome_list_source_repository_names,
@@ -151,7 +152,7 @@ def serialize_awesome_list_summary(awesome_list: AwesomeList) -> dict:
 def serialize_repository_summary(repository: Repository) -> dict:
     awesome_count = getattr(repository, "awesome_count", None)
     if awesome_count is None:
-        awesome_count = repository.awesome_items.count()
+        awesome_count = repository.awesome_list_count
 
     return {
         "id": repository.id,
@@ -326,7 +327,7 @@ def search_repositories_payload(
         sort=sort,
         sort_direction=sort_direction,
     )
-    qs = repository_search_queryset(params).prefetch_related("awesome_items__awesome_list")
+    qs = repository_search_queryset(params).prefetch_related(counted_list_items_prefetch())
     return paginate_queryset(
         qs,
         page=page,
@@ -341,7 +342,7 @@ def get_repository_detail_payload(
     name: str,
 ) -> dict:
     repository = get_object_or_404(
-        Repository.objects.prefetch_related("awesome_items__awesome_list"),
+        Repository.objects.prefetch_related(counted_list_items_prefetch()),
         full_name=f"{owner}/{name}",
     )
     performance = repository_performance_summary(repository)
@@ -349,7 +350,7 @@ def get_repository_detail_payload(
     if performance["has_history"]:
         history = repository_history_chart_data(repository)
     similar_repositories = similar_repositories_for_repository(repository).prefetch_related(
-        "awesome_items__awesome_list"
+        counted_list_items_prefetch()
     )
     return serialize_repository_detail(
         repository,
@@ -458,7 +459,7 @@ def search_awesome_list_repositories_payload(
         sort_direction=sort_direction,
     )
     qs = awesome_list_repository_queryset(awesome_list, params).prefetch_related(
-        "awesome_items__awesome_list"
+        counted_list_items_prefetch()
     )
     return paginate_queryset(
         qs,
