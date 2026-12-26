@@ -184,13 +184,17 @@ function readYarnrcYml(text) {
   return findings;
 }
 
+const NPM_EXTENSION_NOTE = "npm 12 runs this file on npm install, npm ls and npx in this folder, without asking. Add --ignore-scripts to skip it.";
+
 function readNpmrc(text) {
   const git = settingLines(text, /^\s*["']?git["']?\s*=/);
   const hooks = settingLines(text, /^\s*(global-)?pnpmfile\s*=/);
+  const extension = settingLines(text, /^\s*["']?extension-file["']?\s*=/);
   const all = settingLines(text, /^\s*dangerously-allow-all-(scripts|builds)\s*(=\s*["']?true|$)/);
   return [
     ...(git.length ? [{ group: "bypass", note: "npm runs this program when a dependency comes from a Git address. npm 12 does so only if Git dependencies are allowed.", code: git }] : []),
     ...(hooks.length ? [{ group: "bypass", note: "Names a file that pnpm runs during install. Add --ignore-pnpmfile to skip it.", code: hooks }] : []),
+    ...(extension.length ? [{ group: "install", note: `Names a file. ${NPM_EXTENSION_NOTE}`, code: extension }] : []),
     ...(all.length ? [{ group: "approve", note: "Lets every dependency run its install scripts.", code: all }] : []),
   ];
 }
@@ -399,7 +403,7 @@ const RULES = [
   { test: /(^|\/)Cargo\.toml$/i, order: 3, read: readCargoToml },
   { test: /^(GNUmakefile|[Mm]akefile)$/i, order: 0, read: readMakefile },
   { test: /(^|\/)\.?pnpmfile\.[cm]?js$/i, find: found("bypass", "pnpm runs this file during install. Add --ignore-pnpmfile to skip it.") },
-  { test: /(^|\/)\.npm-extension\.[cm]?js$/i, find: found("install", "npm 12 runs this file when you install.") },
+  { test: /(^|\/)\.npm-extension\.[cm]js$/i, find: found("install", NPM_EXTENSION_NOTE) },
   { test: /(^|\/)pdm_build\.py$/i, find: found("install", "PDM's build backend runs this file when the project is installed.") },
   { test: /(^|\/)setup\.py$/i, find: found("install", "pip runs this file to install the project, even with --dry-run.") },
   { test: /(^|\/)build\.rs$/i, find: (path, paths) => (paths.has(`${folder(path)}Cargo.toml`)
