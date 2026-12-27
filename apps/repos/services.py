@@ -201,6 +201,10 @@ class GitHubAPIError(RuntimeError):
         self.rate_limit_reset = rate_limit_reset
 
 
+class RepositoryUnavailable(GitHubAPIError):
+    """The repository metadata endpoint itself returned 404."""
+
+
 class GitHubTokenUnavailable(RuntimeError):
     pass
 
@@ -1430,6 +1434,18 @@ def _upsert_repository_metadata(
     return repo
 
 
+def _repository_metadata(full_name, github_access_token):
+    try:
+        return fetch_json(
+            f"https://api.github.com/repos/{full_name}",
+            token=github_access_token,
+        )
+    except GitHubAPIError as exc:
+        if exc.status_code == 404:
+            raise RepositoryUnavailable(str(exc), status_code=404) from exc
+        raise
+
+
 def upsert_repository_from_github(
     full_name: str,
     *,
@@ -1437,10 +1453,7 @@ def upsert_repository_from_github(
     active_source_full_names: Collection[str] | None = None,
     github_access_token: str | None = None,
 ) -> Repository:
-    data = fetch_json(
-        f"https://api.github.com/repos/{full_name}",
-        token=github_access_token,
-    )
+    data = _repository_metadata(full_name, github_access_token)
     if active_source_full_names is None:
         active_source_full_names = active_awesome_list_source_repository_name_set()
     default_branch = data.get("default_branch") or ""

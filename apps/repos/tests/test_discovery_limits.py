@@ -83,3 +83,33 @@ def test_pause_resumes_same_item_without_counting_a_failure(monkeypatch):
     assert scheduled[0][0] == (tasks.DISCOVERY_STEP, 1, "current", 0)
     assert scheduled[0][1]["next_run"].timestamp() >= time.time() + 99
     assert cache.get("discovery:failure:a/b") is None
+
+
+def missing_metadata(url, **kwargs):
+    raise services.GitHubAPIError("not found", status_code=404)
+
+
+@pytest.mark.django_db
+def test_missing_metadata_backs_off_without_consuming_next_refresh_slot(monkeypatch):
+    gone = tasks.Repository.objects.create(full_name="a/gone", owner="a", name="gone")
+    tasks.Repository.objects.create(full_name="b/live", owner="b", name="live")
+    monkeypatch.setattr(services, "fetch_json", missing_metadata)
+    result = tasks.refresh_repository_task(gone.pk, gone.full_name)
+    assert result["unavailable"]
+    gone.refresh_from_db()
+    assert gone.last_synced_at is None
+    monkeypatch.setattr(tasks, "async_task", lambda *a, **k: "queued")
+    monkeypatch.setattr(tasks, "github_rate_limit_remaining", lambda: 100)
+    result = tasks.refresh_repositories_task(limit=1, min_rate_limit_remaining=0)
+    assert [row["full_name"] for row in result["repositories"]] == ["b/live"]
+
+
+@pytest.mark.django_db
+def test_dead_link_keeps_discovery_backoff_without_marking_list_broken(monkeypatch):
+    source = tasks.AwesomeList.objects.create(name="Example", slug="example")
+    monkeypatch.setattr(services, "fetch_json", missing_metadata)
+    cache.set(f"discovery:list:{source.pk}", ("current", ["a/gone"]))
+    tasks.run_discovery_step(source.pk, "current", 0)
+    assert cache.get("discovery:failure:a/gone")[0] == 1
+    source.refresh_from_db()
+    assert source.last_error == ""

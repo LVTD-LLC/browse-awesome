@@ -71,6 +71,8 @@ case "$process_type" in
         else
             uv run --no-sync python manage.py migrate --noinput
         fi
+        # Bound connections per ASGI process, not in migrations or forked Q workers.
+        export WEB_DB_POOL_SIZE="${WEB_DB_POOL_SIZE:-8}"
         exec uv run --no-sync gunicorn "${PROJECT_NAME}.asgi:application" \
             --worker-class uvicorn.workers.UvicornWorker \
             --bind "0.0.0.0:${APP_PORT}" \
