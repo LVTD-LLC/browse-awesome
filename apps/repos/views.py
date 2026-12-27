@@ -263,28 +263,6 @@ REPOSITORY_FILTER_PARAM_NAMES = (
     "ai_development",
     "sort_direction",
 )
-REPOSITORY_ADVANCED_FILTER_PARAM_NAMES = (
-    "list",
-    "sort_direction",
-    "also_in",
-    "topic",
-    "generated_tag",
-    "framework",
-    "stack",
-    "package_manager",
-    "license",
-    "has_file",
-    "min_stars",
-    "max_stars",
-    "created_days",
-    "unmaintained_days",
-    "min_age_years",
-    "min_velocity_percent",
-    "min_star_growth_percent",
-    "min_liability_percent",
-    "archived",
-    "ai_development",
-)
 REPOSITORY_SORT_LABELS = {
     "stars": "Stars",
     "forks": "Forks",
@@ -660,10 +638,6 @@ def active_filter_names(params) -> list[str]:
     return [name for name in REPOSITORY_FILTER_PARAM_NAMES if (params.get(name) or "").strip()]
 
 
-def repository_advanced_filters_applied(params) -> bool:
-    return any(params.get(name) for name in REPOSITORY_ADVANCED_FILTER_PARAM_NAMES)
-
-
 def _repository_params_urlencode(params) -> str:
     if hasattr(params, "urlencode"):
         return params.urlencode()
@@ -871,7 +845,6 @@ def repository_filter_context(
         "params": params,
         "querystring": params.urlencode(),
         "filters_applied": repository_filters_applied(params),
-        "advanced_repository_filters_applied": repository_advanced_filters_applied(params),
         "active_repository_filters": active_filters,
         "active_repository_filter_count": len(active_filters),
         "awesome_lists": awesome_lists,

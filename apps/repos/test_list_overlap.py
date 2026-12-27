@@ -48,7 +48,8 @@ def test_second_list_intersects_public_search_and_retains_other_requirements(cli
     html = response.content.decode()
     assert 'name="also_in"' in html and 'value="second"' in html
     assert "results must belong to both lists" in html
-    assert response.context["advanced_repository_filters_applied"]
+    # Active filters show as chips; the panel stays closed so results come first.
+    assert '<details class="ba-filters">' in html
     chip = next(
         c for c in response.context["active_repository_filters"] if c["label"] == "Also in list"
     )

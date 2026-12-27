@@ -138,8 +138,8 @@
                     </select>
                 </div>
 
-        <details class="ba-filters"
-                 {% if advanced_repository_filters_applied %}open{% endif %}>
+        {# Stays closed when its filters are active: chips above the results show and remove them. #}
+        <details class="ba-filters">
             <summary>
                 <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
                     <path stroke-linecap="round" d="M3 5.5h14M6 10h8M8.5 14.5h3" />
