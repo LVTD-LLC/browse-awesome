@@ -60,11 +60,7 @@
                            autocomplete="off"
                            class="{{ control_class }}" />
                     <datalist id="{{ filter_id_prefix }}-language-options">
-                        {% for language in languages %}
-                            <option value="{{ language }}">
-                                {{ language }}
-                            </option>
-                        {% endfor %}
+                        {% for language in languages %}<option value="{{ language }}"></option>{% endfor %}
                     </datalist>
                 </div>
                 <div>
@@ -169,12 +165,7 @@
                                autocomplete="off"
                                class="{{ control_class }}" />
                         <datalist id="{{ filter_id_prefix }}-list-options">
-                            {% for awesome_list in awesome_lists %}
-                                <option value="{{ awesome_list.name }}">
-                                    {{ awesome_list.name }}
-                                    {% if awesome_list.repo_count %}({{ awesome_list.repo_count }}){% endif %}
-                                </option>
-                            {% endfor %}
+                            {% for awesome_list in awesome_lists %}<option value="{{ awesome_list.name }}" label="{{ awesome_list.name }}{% if awesome_list.repo_count %} ({{ awesome_list.repo_count }}){% endif %}"></option>{% endfor %}
                         </datalist>
                         <p id="{{ filter_id_prefix }}-list-help" class="ba-field-help">
                             To find shared repositories, choose “Also in awesome list” under More filters.
@@ -195,11 +186,7 @@
                                            aria-describedby="{{ filter_id_prefix }}-overlap-help"
                                            class="{{ control_class }}" />
                                     <datalist id="{{ filter_id_prefix }}-overlap-options">
-                                        {% for awesome_list in awesome_lists %}
-                                            {% if not awesome_list.is_disabled and not awesome_list.is_archived %}
-                                                <option value="{{ awesome_list.slug }}" label="{{ awesome_list.name }} — {{ awesome_list.repo_full_name }}"></option>
-                                            {% endif %}
-                                        {% endfor %}
+                                        {% for awesome_list in awesome_lists %}{% if not awesome_list.is_disabled and not awesome_list.is_archived %}<option value="{{ awesome_list.slug }}" label="{{ awesome_list.name }} — {{ awesome_list.repo_full_name }}"></option>{% endif %}{% endfor %}
                                     </datalist>
                                     <p id="{{ filter_id_prefix }}-overlap-help"
                                        class="ba-field-help">
@@ -218,13 +205,7 @@
                                        autocomplete="off"
                                        class="{{ control_class }}" />
                                 <datalist id="{{ filter_id_prefix }}-topic-options">
-                                    {% for topic in topic_options %}
-                                        <option value="{{ topic.name }}"
-                                                label="{{ topic.name }}{% if topic.count %} ({{ topic.count }}){% endif %}">
-                                            {{ topic.name }}
-                                            {% if topic.count %}({{ topic.count }}){% endif %}
-                                        </option>
-                                    {% endfor %}
+                                    {% for topic in topic_options %}<option value="{{ topic.name }}" label="{{ topic.name }}{% if topic.count %} ({{ topic.count }}){% endif %}"></option>{% endfor %}
                                 </datalist>
                             </div>
                             <div>
@@ -238,13 +219,7 @@
                                        autocomplete="off"
                                        class="{{ control_class }}" />
                                 <datalist id="{{ filter_id_prefix }}-generated-tag-options">
-                                    {% for tag in generated_tag_options %}
-                                        <option value="{{ tag.name }}"
-                                                label="{{ tag.name }}{% if tag.count %} ({{ tag.count }}){% endif %}">
-                                            {{ tag.name }}
-                                            {% if tag.count %}({{ tag.count }}){% endif %}
-                                        </option>
-                                    {% endfor %}
+                                    {% for tag in generated_tag_options %}<option value="{{ tag.name }}" label="{{ tag.name }}{% if tag.count %} ({{ tag.count }}){% endif %}"></option>{% endfor %}
                                 </datalist>
                             </div>
                             <div>
@@ -258,13 +233,7 @@
                                        autocomplete="off"
                                        class="{{ control_class }}" />
                                 <datalist id="{{ filter_id_prefix }}-framework-options">
-                                    {% for stack in stack_options %}
-                                        <option value="{{ stack.label }}"
-                                                label="{{ stack.label }}{% if stack.count %} ({{ stack.count }}){% endif %}">
-                                            {{ stack.label }}
-                                            {% if stack.count %}({{ stack.count }}){% endif %}
-                                        </option>
-                                    {% endfor %}
+                                    {% for stack in stack_options %}<option value="{{ stack.label }}" label="{{ stack.label }}{% if stack.count %} ({{ stack.count }}){% endif %}"></option>{% endfor %}
                                 </datalist>
                             </div>
                             <div>
@@ -279,13 +248,7 @@
                                        autocomplete="off"
                                        class="{{ control_class }}" />
                                 <datalist id="{{ filter_id_prefix }}-package-manager-options">
-                                    {% for manager in package_manager_options %}
-                                        <option value="{{ manager.label }}"
-                                                label="{{ manager.label }}{% if manager.count %} ({{ manager.count }}){% endif %}">
-                                            {{ manager.label }}
-                                            {% if manager.count %}({{ manager.count }}){% endif %}
-                                        </option>
-                                    {% endfor %}
+                                    {% for manager in package_manager_options %}<option value="{{ manager.label }}" label="{{ manager.label }}{% if manager.count %} ({{ manager.count }}){% endif %}"></option>{% endfor %}
                                 </datalist>
                             </div>
                             <div>
@@ -347,9 +310,7 @@
                                        x-on:blur="addPending()"
                                        x-on:keydown.enter.prevent="addPending()" />
                                 <datalist id="{{ filter_id_prefix }}-has-file-options">
-                                    {% for file_path in has_file_filter_options %}
-                                        <option value="{{ file_path }}">{{ file_path }}</option>
-                                    {% endfor %}
+                                    {% for file_path in has_file_filter_options %}<option value="{{ file_path }}"></option>{% endfor %}
                                 </datalist>
                                 <div x-cloak class="mt-2 flex flex-wrap gap-2" x-show="selected.length">
                                     <template x-for="file in selected" :key="file">

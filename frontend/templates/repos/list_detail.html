@@ -2,7 +2,9 @@
 {% load humanize repo_stack_tags static catalog_tags %}
 {% block meta %}
     {% with meta_title=awesome_list.name|add:" · Browse Awesome" meta_description=awesome_list.description|default:"Activity, repository coverage, topics, and indexed GitHub projects for this awesome list." %}
-        {% if request.GET %}
+        {% if filter_heading %}
+            {% include "components/seo_meta.html" with title=filter_heading.title|add:" · Browse Awesome" description=filter_heading.description robots="noindex, follow" canonical_path=awesome_list.get_absolute_url og_type="article" %}
+        {% elif request.GET %}
             {% include "components/seo_meta.html" with title=meta_title description=meta_description robots="noindex, follow" canonical_path=awesome_list.get_absolute_url og_type="article" %}
         {% else %}
             {% include "components/seo_meta.html" with title=meta_title description=meta_description canonical_path=awesome_list.get_absolute_url og_type="article" %}
@@ -29,7 +31,8 @@
             <div class="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
                 <div class="min-w-0">
                     <p class="ba-eyebrow">Awesome list{% if awesome_list.repo_full_name %} · {{ awesome_list.repo_full_name }}{% endif %}</p>
-                    <h1 class="ba-h1 mt-2">{{ awesome_list.name }}</h1>
+                    <h1 class="ba-h1 mt-2">{% if filter_heading %}{{ filter_heading.title }}{% else %}{{ awesome_list.name }}{% endif %}</h1>
+                    {% if filter_heading %}<p class="ba-lede mt-3">{{ filter_heading.description }}</p>{% endif %}
                     <p class="ba-lede mt-3">{{ awesome_list.description|default:"No description captured yet." }}</p>
                     <div class="ba-chiprow mt-4">
                         {% for topic in awesome_list.topics|slice:":8" %}

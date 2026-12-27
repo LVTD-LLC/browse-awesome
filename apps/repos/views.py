@@ -55,6 +55,7 @@ from apps.repos.explore import (
     repository_language_counts,
     resolve_lens,
 )
+from apps.repos.filter_headings import filter_heading
 from apps.repos.forms import AwesomeListRequestForm, NewsletterSubscriptionForm
 from apps.repos.list_mentions import counted_list_items_prefetch, list_mention_count
 from apps.repos.models import (
@@ -655,6 +656,10 @@ def repository_filters_applied(params, *, include_sort: bool = False) -> bool:
     return any(params.get(name) for name in names)
 
 
+def active_filter_names(params) -> list[str]:
+    return [name for name in REPOSITORY_FILTER_PARAM_NAMES if (params.get(name) or "").strip()]
+
+
 def repository_advanced_filters_applied(params) -> bool:
     return any(params.get(name) for name in REPOSITORY_ADVANCED_FILTER_PARAM_NAMES)
 
@@ -1000,11 +1005,23 @@ class RepositorySearchView(ListView):
         context["search_eyebrow"] = "GitHub projects from awesome lists"
         context["search_title"] = "Search GitHub projects"
         context["show_catalog_comparison_handoff"] = True
+        context["search_seo_title"] = "Search GitHub Projects by Language, License and Activity"
         context["search_description"] = (
             f"Search {filter_options['total_repositories']:,} GitHub projects picked by the "
             f"curators of {filter_options['total_lists']:,} awesome lists. Filter by language, "
             "license, stars and last update, or sort by star growth."
         )
+        heading = filter_heading(
+            context["params"],
+            active_filter_names(context["params"]),
+            list(context["repositories"]),
+            context["page_obj"].paginator.count,
+        )
+        if heading:
+            context["search_title"] = heading["title"]
+            context["search_seo_title"] = f"{heading['title']} · Browse Awesome"
+            context["search_description"] = heading["description"]
+            context["filter_heading"] = heading
         context["total_repositories_label"] = "Repos indexed"
         context["total_lists_label"] = "Awesome lists tracked"
         context["facets"] = catalog_facets(filter_options)
@@ -1685,6 +1702,13 @@ class AwesomeListDetailView(DetailView):
         context["page_obj"] = Paginator(repos, 50).get_page(self.request.GET.get("page"))
         context["page_obj"].object_list = attach_repository_sparklines(
             context["page_obj"].object_list
+        )
+        context["filter_heading"] = filter_heading(
+            context["params"],
+            active_filter_names(context["params"]),
+            list(context["page_obj"].object_list),
+            context["page_obj"].paginator.count,
+            list_name=self.object.name,
         )
         if not context["page_obj"] and context["filters_applied"]:
             # These params already exclude pagination and both list selectors.
