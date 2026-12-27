@@ -172,7 +172,9 @@ def test_results_are_noindex_and_unknown_is_not_zero_or_maintenance(client, cata
 def test_detail_handoff_prepares_one_choice_without_claiming_a_comparison(client, catalog):
     detail = client.get(catalog[0].get_absolute_url())
     assert detail.status_code == 200
-    assert f'href="{reverse("compare_repositories")}?first=psf/requests"' in detail.content.decode()
+    detail_html = detail.content.decode()
+    assert f'href="{reverse("compare_repositories")}?' not in detail_html
+    assert '<input type="hidden" name="first" value="psf/requests" />' in detail_html
     response = client.get(reverse("compare_repositories"), {"first": "PSF/Requests"})
     html = response.content.decode()
     assert 'value="psf/requests"' in html and 'id="id_second"' in html
@@ -306,7 +308,9 @@ def test_public_result_handoff_retains_only_candidate_identity(client, catalog):
     assert response.status_code == 200
     assert html.count('data-discovery-action="catalog_repository_compare"') == 1
     destination = reverse("compare_repositories") + "?first=psf/requests"
-    assert f'href="{destination}"' in html
+    assert f'href="{reverse("compare_repositories")}?' not in html
+    assert f'action="{reverse("compare_repositories")}"' in html
+    assert '<input type="hidden" name="first" value="psf/requests" />' in html
     assert 'aria-label="Compare psf/requests with another repository"' in html
     prepared = client.get(destination)
     assert 'data-comparison-state="prepared"' in prepared.content.decode()

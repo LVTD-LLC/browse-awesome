@@ -89,10 +89,7 @@
                                     {% if similar_repo.language %}<span class="ba-pill">{{ similar_repo.language }}</span>{% endif %}
                                     <span class="ba-pill">{{ similar_repo.awesome_count }} awesome list{{ similar_repo.awesome_count|pluralize }}</span>
                                     {% if similar_repo.is_archived %}<span class="ba-pill">Archived</span>{% endif %}
-                                    <a href="{% url 'compare_repositories' %}?first={{ repository.full_name|urlencode }}&amp;second={{ similar_repo.full_name|urlencode }}"
-                                       data-discovery-action="similar_tool_compare"
-                                       aria-label="Compare {{ repository.full_name }} with {{ similar_repo.full_name }}"
-                                       class="ba-link ml-auto inline-flex min-h-11 items-center text-sm">Compare side by side</a>
+                                    {% include "components/tool_button.html" with action="compare_repositories" first=repository.full_name second=similar_repo.full_name discovery_action="similar_tool_compare" label="Compare side by side" aria_label="Compare "|add:repository.full_name|add:" with "|add:similar_repo.full_name form_class="ml-auto" button_class="ba-link inline-flex min-h-11 items-center text-sm" %}
                                 </div>
                             </li>
                         {% endfor %}

@@ -261,9 +261,7 @@
                                 <h2 id="repository-similar-heading" class="ba-h2">Similar repositories</h2>
                                 <p class="mt-1 text-sm ba-muted">Nearest indexed repositories by embedding similarity.</p>
                             </div>
-                            <a href="{% url 'similar_repositories' %}?repo={{ repository.full_name|urlencode }}"
-                               data-discovery-action="repository_similar_tool"
-                               class="ba-link text-sm">See more similar repositories</a>
+                            {% include "components/tool_button.html" with action="similar_repositories" repo_name=repository.full_name discovery_action="repository_similar_tool" label="See more similar repositories" button_class="ba-link text-sm" %}
                         </div>
                         <div class="grid gap-3 sm:grid-cols-2">
                             {% for similar_repo in similar_repositories %}
@@ -305,9 +303,7 @@
                     {% else %}
                         <p class="mt-2 text-sm ba-muted">0 awesome lists</p>
                     {% endif %}
-                    <a href="{% url 'compare_repositories' %}?first={{ repository.full_name|urlencode }}"
-                       data-discovery-action="repository_compare"
-                       class="ba-btn ba-btn-secondary ba-btn-sm mt-4 w-full">Compare this repository</a>
+                    {% include "components/tool_button.html" with action="compare_repositories" first=repository.full_name discovery_action="repository_compare" label="Compare this repository" form_class="mt-4" button_class="ba-btn ba-btn-secondary ba-btn-sm w-full" %}
                 </section>
 
                 {% if repository.topics or repository.generated_tags or repository.stack_signals %}

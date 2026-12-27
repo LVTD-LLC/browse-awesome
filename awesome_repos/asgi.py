@@ -16,6 +16,7 @@ os.environ.setdefault("DJANGO_SETTINGS_MODULE", "awesome_repos.settings")
 django_application = get_asgi_application()
 
 from apps.mcp_server.server import MCP_MOUNT_PATH, mcp_asgi_app  # noqa: E402
+from awesome_repos.crawl_limit import CrawlLimiter  # noqa: E402
 
 
 class AwesomeASGIApplication:
@@ -61,7 +62,7 @@ class AwesomeASGIApplication:
 
 
 application = AwesomeASGIApplication(
-    django_app=django_application,
+    django_app=CrawlLimiter(django_application),
     mcp_app=mcp_asgi_app,
     mcp_mount_path=MCP_MOUNT_PATH,
 )

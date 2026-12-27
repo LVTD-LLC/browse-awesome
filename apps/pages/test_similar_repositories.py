@@ -126,8 +126,11 @@ def test_lookup_by_url_lists_neighbours_with_compare_handoff(client, catalog):
     assert _state(html) == "found"
     assert "Repositories similar to psf/requests" in html
     assert html.count('data-discovery-action="similar_tool_result"') == 2
-    compare = reverse("compare_repositories") + "?first=psf/requests&amp;second=urllib3/urllib3"
-    assert f'href="{compare}"' in html
+    # A form button, so crawlers cannot follow links into every repository pair.
+    assert f'href="{reverse("compare_repositories")}?' not in html
+    assert '<input type="hidden" name="first" value="psf/requests" />' in html
+    assert '<input type="hidden" name="second" value="urllib3/urllib3" />' in html
+    assert 'data-discovery-action="similar_tool_compare"' in html
     assert "owner/no-vector" not in html
 
 
@@ -205,7 +208,9 @@ def test_tool_is_linked_from_hub_search_and_repository_pages(client, catalog):
         reverse("repos:repo_detail", kwargs={"owner": "psf", "name": "requests"})
     ).content.decode()
     assert 'data-discovery-action="repository_similar_tool"' in detail
-    assert f'href="{reverse("similar_repositories")}?repo=psf/requests"' in detail
+    assert f'href="{reverse("similar_repositories")}?' not in detail
+    assert f'<form method="get" action="{reverse("similar_repositories")}">' in detail
+    assert '<input type="hidden" name="repo" value="psf/requests" />' in detail
 
 
 def test_tool_is_in_static_sitemap_with_edit_date():

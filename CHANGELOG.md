@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-28
+- Keep the site up when it is crawled hard. On December 27 thousands of addresses requested filter, compare and similar-repository pages at once, and for about 35 minutes almost nothing answered. Each web process now renders at most five of those pages at a time; others wait up to three seconds, then get a 503 with `Retry-After`. The homepage, lists, guides and plain `/repos/` are not limited.
+- "Find similar", "Compare with another" and "Compare side by side" are now buttons instead of links, so crawlers cannot follow them into millions of repository pairs. They open the same pages, and clicks are still counted.
+- Deploy Prod now also fails when old and new workers keep running side by side, as happened on December 26.
+
 ## 2026-12-27
 - Bound web database connections per process during traffic bursts. Back off unavailable GitHub repositories for seven days without marking them synced, and keep dead links from marking a whole list broken.
 - Stop two lists from raising list-mention counts across the site: `Correia-jpv/fucking-awesome-mac`, a copy of Awesome Mac, and the former `miantiao-me/awesome-homelab`, now a dashboard registry. Search, sorting, hidden gems, repository pages, comparisons, badges, social images, the API and MCP now use the rule `/hidden-gems/` already had. The lists shown for a repository match its count. Both lists keep their own pages and stay available in the list filter.

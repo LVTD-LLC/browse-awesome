@@ -210,13 +210,15 @@
     if (ph.get_session_id()) event.detail.headers["X-POSTHOG-SESSION-ID"] = ph.get_session_id();
   });
   document.addEventListener("click", (event) => {
-    const link = event.target.closest("a[href]");
+    const link = event.target.closest("a[href], button[data-discovery-action]");
     if (!link) return;
-    const url = new URL(link.href, window.location.origin);
     const action = discoveryActions.get(link.dataset?.discoveryAction);
-    if (action && url.origin === window.location.origin) {
+    // Tool buttons submit a form to our own pages; they have no link to read.
+    const url = link.href ? new URL(link.href, window.location.origin) : null;
+    if (action && (!url || url.origin === window.location.origin)) {
       ph.capture("discovery_action_clicked", { action });
     }
+    if (!url) return;
     if (url.hostname === "github.com") {
       ph.capture("github_link_clicked", { destination: safeUrl(url.href) });
     } else if (url.origin !== window.location.origin && /^https?:$/.test(url.protocol)) {
