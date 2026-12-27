@@ -5,9 +5,9 @@
         {% include "components/seo_meta.html" with title="Search your starred repositories · Browse Awesome" description=search_description robots="noindex, nofollow" canonical_path=request.path %}
     {% else %}
         {% if request.GET %}
-            {% include "components/seo_meta.html" with title="Search GitHub Projects by Language, License and Activity" description=search_description robots="noindex, follow" canonical_path=request.path %}
+            {% include "components/seo_meta.html" with title=search_seo_title description=search_description robots="noindex, follow" canonical_path=request.path %}
         {% else %}
-            {% include "components/seo_meta.html" with title="Search GitHub Projects by Language, License and Activity" description=search_description canonical_path=request.path %}
+            {% include "components/seo_meta.html" with title=search_seo_title description=search_description canonical_path=request.path %}
         {% endif %}
     {% endif %}
 {% endblock meta %}
@@ -23,7 +23,7 @@
                     <p class="ba-eyebrow">{{ search_eyebrow }}</p>
                     <h1 class="ba-h1 mt-2">{{ search_title }}</h1>
                     <p class="ba-lede mt-3">
-                        {% if is_personal_starred_search %}
+                        {% if is_personal_starred_search or filter_heading %}
                             {{ search_description }}
                         {% else %}
                             <span class="ba-num text-white">{{ total_repositories|intcomma }}</span> repositories hand-picked by the curators of
