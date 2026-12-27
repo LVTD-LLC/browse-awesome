@@ -1,8 +1,8 @@
 # Changelog
 
 ## 2026-12-28
-- Keep the site up when it is crawled hard. On December 27 thousands of addresses requested filter, compare and similar-repository pages at once, and for about 35 minutes almost nothing answered. Each web process now renders at most five of those pages at a time; others wait up to three seconds, then get a 503 with `Retry-After`. The homepage, lists, guides and plain `/repos/` are not limited.
-- "Find similar", "Compare with another" and "Compare side by side" are now buttons instead of links, so crawlers cannot follow them into millions of repository pairs. They open the same pages, and clicks are still counted.
+- Keep the site up when it is crawled hard. On December 27 thousands of addresses requested filter, compare and similar-repository pages at once, and for about 35 minutes almost nothing answered. Each web process now renders at most five filter, compare, similar-repository or repository pages at a time; others wait up to three seconds, then get a 503 with `Retry-After`. The homepage, guides, the lists directory, and `/repos/` and list pages without filters are not limited.
+- "Find similar", "Compare with another" and "Compare side by side" are now buttons instead of links, so crawlers that follow links no longer find millions of repository pairs. They open the same pages, and clicks that were counted before still are.
 - Deploy Prod now also fails when old and new workers keep running side by side, as happened on December 26.
 
 ## 2026-12-27

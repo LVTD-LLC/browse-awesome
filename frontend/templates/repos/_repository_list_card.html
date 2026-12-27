@@ -215,7 +215,7 @@
                     </div>
                 </dl>
                 <div class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-                    {% include "components/tool_button.html" with action="similar_repositories" repo_name=repo.full_name label="Find similar" aria_label="Find repositories similar to "|add:repo.full_name button_class="ba-link" %}
+                    {% include "components/tool_button.html" with action="similar_repositories" repo_name=repo.full_name label="Find similar" aria_label="Find similar repositories to "|add:repo.full_name button_class="ba-link" %}
                     {% if show_catalog_comparison_handoff and not is_personal_starred_search %}
                         {% include "components/tool_button.html" with action="compare_repositories" first=repo.full_name discovery_action="catalog_repository_compare" label="Compare with another" aria_label="Compare "|add:repo.full_name|add:" with another repository" button_class="ba-link" %}
                     {% endif %}

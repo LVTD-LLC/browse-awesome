@@ -85,8 +85,11 @@ case "$process_type" in
         # Workers serve no HTTP; they count as ready once the database answers.
         touch "$READY_FILE"
         # For the deploy check only; workers must start even if this fails.
-        uv run --no-sync python manage.py record_worker_revision ||
+        for _attempt in 1 2 3; do
+            uv run --no-sync python manage.py record_worker_revision && break
             echo "Could not record the worker revision." >&2
+            sleep 5
+        done
         exec uv run --no-sync python manage.py qcluster
         ;;
     *)

@@ -6,5 +6,5 @@
     <button type="submit"
             {% if discovery_action %}data-discovery-action="{{ discovery_action }}"{% endif %}
             {% if aria_label %}aria-label="{{ aria_label }}"{% endif %}
-            class="{{ button_class }}">{{ label }}</button>
+            class="cursor-pointer {{ button_class }}">{{ label }}</button>
 </form>
