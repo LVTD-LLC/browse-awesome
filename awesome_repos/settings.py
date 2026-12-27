@@ -222,6 +222,19 @@ else:
         }
     }
 
+# Three Gunicorn workers share the database with Q and rolling deployments.
+# Django returns connections at request end; pool exhaustion waits rather than
+# opening another backend. Set WEB_DB_POOL_SIZE=0 to disable.
+WEB_DB_POOL_SIZE = env.int("WEB_DB_POOL_SIZE", default=0)
+if WEB_DB_POOL_SIZE > 0 and DATABASES["default"]["ENGINE"] == "django.db.backends.postgresql":
+    DATABASES["default"]["CONN_MAX_AGE"] = 0
+    DATABASES["default"]["CONN_HEALTH_CHECKS"] = True
+    DATABASES["default"].setdefault("OPTIONS", {})["pool"] = {
+        "min_size": 1,
+        "max_size": WEB_DB_POOL_SIZE,
+        "timeout": 5,
+    }
+
 # Password validation
 # https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators
 

@@ -1,4 +1,5 @@
 from datetime import UTC, datetime
+from itertools import batched, islice
 from math import ceil
 from uuid import uuid4
 
@@ -22,6 +23,7 @@ from apps.repos.newsletters import (
 )
 from apps.repos.services import (
     GitHubTokenUnavailable,
+    RepositoryUnavailable,
     add_repository_to_awesome_list,
     catalog_pause_until,
     github_rate_limit_remaining,
@@ -269,6 +271,10 @@ def add_missing_repository_to_awesome_list_task(
             result=result,
         )
         return result
+    except RepositoryUnavailable:
+        # The discovery loop already backs off individual broken links.
+        logger.info("discovery_repository_unavailable", repo_full_name=repo_full_name)
+        raise
     except Exception as exc:
         if is_github_rate_limit_error(exc):
             raise
@@ -407,6 +413,20 @@ def enqueue_starred_repository_imports_task(
     }
 
 
+def _refresh_key(repository_id):
+    return f"refresh:unavailable:{repository_id}"
+
+
+def _eligible_refreshes(queryset):
+    # Avoid a cache round trip per repository and fill skipped slots from
+    # later rows without changing the last successful sync timestamp.
+    for batch in batched(queryset.iterator(chunk_size=500), 500, strict=False):
+        skipped = cache.get_many([_refresh_key(pk) for pk, _ in batch])
+        for pk, name in batch:
+            if _refresh_key(pk) not in skipped:
+                yield pk, name
+
+
 def refresh_repository_task(
     repository_id: int,
     full_name: str,
@@ -438,6 +458,13 @@ def refresh_repository_task(
             "repository_id": refreshed.id,
             "full_name": refreshed.full_name,
         }
+    except RepositoryUnavailable:
+        # A private or renamed repo can become accessible again.
+        cache.set(_refresh_key(repository_id), True, timeout=7 * 86400)
+        logger.info(
+            "repository_refresh_unavailable", repository_id=repository_id, full_name=full_name
+        )
+        return {"repository_id": repository_id, "full_name": full_name, "unavailable": True}
     except Exception as exc:
         if is_github_rate_limit_error(exc):
             logger.warning(
@@ -490,11 +517,11 @@ def refresh_repositories_task(
         min_remaining,
         pool_size=sync_token_pool_size,
     )
-    queryset = queryset[:refresh_limit]
+    candidates = islice(_eligible_refreshes(queryset), max(0, refresh_limit))
 
     queued = []
     has_sync_tokens = bool(sync_token_pool)
-    for repository_id, full_name in queryset.iterator():
+    for repository_id, full_name in candidates:
         if _github_refresh_budget_exhausted(min_remaining, pool_size=sync_token_pool_size):
             logger.warning(
                 "repository_refresh_stopped_for_rate_limit_budget",
