@@ -91,8 +91,12 @@ def missing_metadata(url, **kwargs):
 
 @pytest.mark.django_db
 def test_missing_metadata_backs_off_without_consuming_next_refresh_slot(monkeypatch):
-    gone = tasks.Repository.objects.create(full_name="a/gone", owner="a", name="gone")
-    tasks.Repository.objects.create(full_name="b/live", owner="b", name="live")
+    gone = tasks.Repository.objects.create(
+        full_name="a/gone", owner="a", name="gone", url="https://github.com/a/gone"
+    )
+    tasks.Repository.objects.create(
+        full_name="b/live", owner="b", name="live", url="https://github.com/b/live"
+    )
     monkeypatch.setattr(services, "fetch_json", missing_metadata)
     result = tasks.refresh_repository_task(gone.pk, gone.full_name)
     assert result["unavailable"]
