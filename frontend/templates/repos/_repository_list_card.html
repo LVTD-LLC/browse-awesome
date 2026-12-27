@@ -215,12 +215,9 @@
                     </div>
                 </dl>
                 <div class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-                    <a href="{% url 'similar_repositories' %}?repo={{ repo.full_name|urlencode }}" class="ba-link">Find similar</a>
+                    {% include "components/tool_button.html" with action="similar_repositories" repo_name=repo.full_name label="Find similar" aria_label="Find similar repositories to "|add:repo.full_name button_class="ba-link" %}
                     {% if show_catalog_comparison_handoff and not is_personal_starred_search %}
-                        <a href="{% url 'compare_repositories' %}?first={{ repo.full_name|urlencode }}"
-                           data-discovery-action="catalog_repository_compare"
-                           aria-label="Compare {{ repo.full_name }} with another repository"
-                           class="ba-link">Compare with another</a>
+                        {% include "components/tool_button.html" with action="compare_repositories" first=repo.full_name discovery_action="catalog_repository_compare" label="Compare with another" aria_label="Compare "|add:repo.full_name|add:" with another repository" button_class="ba-link" %}
                     {% endif %}
                     {% if repo.homepage_url and repo.homepage_url != repo.url %}
                         <a href="{{ repo.homepage_url }}" target="_blank" rel="noopener" class="ba-link">Website</a>

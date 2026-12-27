@@ -84,3 +84,9 @@ jobs:
         run: >-
           python deployment/wait_for_rollout.py
           https://browseawesome.com/indexnow-key.txt "$GITHUB_SHA"
+
+      - name: Check that only new workers are running
+        run: >-
+          python deployment/wait_for_rollout.py
+          "https://browseawesome.com/indexnow-key.txt?workers=1" "$GITHUB_SHA"
+          X-Worker-Revisions

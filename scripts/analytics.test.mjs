@@ -217,6 +217,15 @@ test("similar-repository events describe rendered states, never the looked-up re
   assert.equal(other.events.filter((e) => e.event === "similar_repositories_viewed").length, 0);
 });
 
+test("tool buttons without a link count as task events", () => {
+  const { events, handlers } = setup();
+  for (const discoveryAction of ["repository_compare", "unlisted"]) {
+    handlers.click({ target: { closest: () => ({ dataset: { discoveryAction } }) } });
+  }
+  const clicks = events.filter((e) => e.event === "discovery_action_clicked");
+  assert.deepEqual(clicks.map((e) => e.properties.action), ["repository_compare"]);
+});
+
 test("unknown, inherited, unmarked and external actions are not task events", () => {
   const { events, handlers } = setup();
   for (const action of [undefined, "secret@example.com", "__proto__", "toString"]) {

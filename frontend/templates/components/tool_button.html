@@ -1,0 +1,10 @@
+{% comment %}A button, not a link: crawlers follow links into millions of repository pairs.{% endcomment %}
+<form method="get" action="{% url action %}"{% if form_class %} class="{{ form_class }}"{% endif %}>
+    {% if repo_name %}<input type="hidden" name="repo" value="{{ repo_name }}" />{% endif %}
+    {% if first %}<input type="hidden" name="first" value="{{ first }}" />{% endif %}
+    {% if second %}<input type="hidden" name="second" value="{{ second }}" />{% endif %}
+    <button type="submit"
+            {% if discovery_action %}data-discovery-action="{{ discovery_action }}"{% endif %}
+            {% if aria_label %}aria-label="{{ aria_label }}"{% endif %}
+            class="cursor-pointer {{ button_class }}">{{ label }}</button>
+</form>
