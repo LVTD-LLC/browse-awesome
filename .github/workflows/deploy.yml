@@ -57,7 +57,7 @@ jobs:
         with:
           version: "0.12.5"
 
-      - name: Deploy server and workers to CapRover
+      - name: Deploy server and workers, and retry a stalled rollout
         shell: bash
         env:
           CAPROVER_SERVER: ${{ secrets.CAPROVER_SERVER }}
@@ -69,24 +69,4 @@ jobs:
             echo "::error::Set the WORKERS_APP_PROCESS_TYPE repository variable to 'worker' after setting APP_PROCESS_TYPE=worker on the $CAPROVER_APP_NAME-workers CapRover app."
             exit 1
           fi
-          uv run --with caprover-api python - <<'PY'
-          import os
-          from caprover_api.caprover_api import CaproverAPI
-
-          cap = CaproverAPI(os.environ["CAPROVER_SERVER"], os.environ["CAPROVER_PASSWORD"])
-          image = os.environ["IMAGE_NAME"]
-          app = os.environ["CAPROVER_APP_NAME"]
-          cap.deploy_app(app, image_name=image)
-          cap.deploy_app(f"{app}-workers", image_name=image)
-          PY
-
-      - name: Check that the new revision answers every request
-        run: >-
-          python deployment/wait_for_rollout.py
-          https://browseawesome.com/indexnow-key.txt "$GITHUB_SHA"
-
-      - name: Check that only new workers are running
-        run: >-
-          python deployment/wait_for_rollout.py
-          "https://browseawesome.com/indexnow-key.txt?workers=1" "$GITHUB_SHA"
-          X-Worker-Revisions
+          uv run --no-project --with caprover-api python deployment/deploy.py "$IMAGE_NAME" "$GITHUB_SHA"

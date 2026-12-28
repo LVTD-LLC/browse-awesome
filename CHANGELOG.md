@@ -6,7 +6,7 @@
 - Topic and language pages on `/repos/` and inside a list now say what they show, for example "GitHub projects tagged video-editing", with the number of repositories and the first three. Before, every one of them was titled "Search GitHub projects" or just the list name.
 - "More filters" no longer opens by itself when a topic, license or other filter from it is active. On a phone the open panel put the first result of a topic page about 3,150 px down. Chips above the results still show each filter and remove it. The panel's help bubbles also no longer make desktop pages scroll sideways.
 - Filter suggestions no longer repeat each option as hidden page text. They were most of the roughly 15,000 characters that came before the first result on `/repos/` for anything reading the page as text. The suggestions look the same.
-- Deploy Prod now also fails when old and new workers keep running side by side, as happened on December 26.
+- Deploy Prod now also checks that no old workers keep running, as happened on December 26. If the web or workers rollout has not finished after six minutes, it deploys that part again, up to three attempts, and then fails. Docker paused two of the three rollouts on December 28.
 
 ## 2026-12-27
 - Bound web database connections per process during traffic bursts. Back off unavailable GitHub repositories for seven days without marking them synced, and keep dead links from marking a whole list broken.

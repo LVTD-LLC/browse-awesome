@@ -14,7 +14,7 @@ import urllib.request
 
 REVISION_HEADER = "X-Deployment-Revision"
 CONSECUTIVE = 30
-TIMEOUT_SECONDS = 15 * 60
+TIMEOUT_SECONDS = 6 * 60  # A normal rollout takes about two minutes.
 
 
 def live_revision(url, header=REVISION_HEADER):
@@ -50,12 +50,10 @@ def main(url, expected, header=REVISION_HEADER):
     if others is None:
         print(f"{CONSECUTIVE} answers in a row had {header}: {expected}.")
         return 0
-    print(f"::error::{header} did not settle on {expected} within {TIMEOUT_SECONDS // 60} minutes.")
+    print(f"{header} did not settle on {expected} within {TIMEOUT_SECONDS // 60} minutes.")
     for revision, count in others.items():
         print(f"  {count} other answers: {revision}")
-    print(
-        "The rollout may be paused. Re-run this job to restart it, unless a newer deploy is live."
-    )
+    print("The rollout may be paused.")
     return 1
 
 
