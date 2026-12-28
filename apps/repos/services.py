@@ -42,6 +42,7 @@ from apps.repos.models import (
     RepositorySnapshot,
     UserStarredRepository,
 )
+from apps.repos.search_terms import every_term_filter, github_query
 from apps.repos.stack_detection import (
     MAX_STACK_FILE_BYTES,
     PACKAGE_MANAGER_LABELS,
@@ -66,6 +67,16 @@ GITHUB_API_VERSION = "2026-03-10"
 GITHUB_DEFAULT_ACCEPT = "application/vnd.github+json"
 GITHUB_STARRED_ACCEPT = "application/vnd.github.star+json"
 
+REPOSITORY_KEYWORD_FIELDS = (
+    "full_name",
+    "description",
+    "language",
+    "license_name",
+    "topics",
+    "generated_tags",
+    "package_managers",
+    "detected_stacks",
+)
 GITHUB_REPO_RE = re.compile(
     r"https?://github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)(?:[/#?][^\s)\]>'\"]*)?",
     re.IGNORECASE,
@@ -2415,16 +2426,7 @@ def _apply_repository_semantic_search(qs, q: str):
 
 
 def _apply_repository_keyword_search(qs, q: str):
-    return qs.filter(
-        models.Q(full_name__icontains=q)
-        | models.Q(description__icontains=q)
-        | models.Q(language__icontains=q)
-        | models.Q(license_name__icontains=q)
-        | models.Q(topics__icontains=q)
-        | models.Q(generated_tags__icontains=q)
-        | models.Q(package_managers__icontains=q)
-        | models.Q(detected_stacks__icontains=q)
-    )
+    return qs.filter(every_term_filter(q, REPOSITORY_KEYWORD_FIELDS))
 
 
 def _apply_repository_overlap_filter(qs, params):
@@ -2805,10 +2807,18 @@ def repository_search_queryset(
         qs = _annotate_repository_snapshot_metrics(qs)
     q = (params.get("q") or "").strip()
     semantic_search = False
-    if q and (params.get("mode") or "").strip() == "semantic":
+    github_address = github_query(q)
+    if github_address:
+        owner, name = github_address
+        qs = (
+            qs.filter(full_name__iexact=f"{owner}/{name}")
+            if name
+            else qs.filter(owner__iexact=owner)
+        )
+    elif q and (params.get("mode") or "").strip() == "semantic":
         qs, semantic_search = _apply_repository_semantic_search(qs, q)
 
-    if q and not semantic_search:
+    if q and not github_address and not semantic_search:
         qs = _apply_repository_keyword_search(qs, q)
     qs = _apply_repository_filters(qs, params, allow_list_filter=allow_list_filter)
 

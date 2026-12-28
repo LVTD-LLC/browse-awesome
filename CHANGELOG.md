@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-29
+- Searching with several words now finds repositories that contain every word, in any order and in any searched field. Before, the words had to appear next to each other exactly as typed, so "self hosted photo" found nothing although Immich, PhotoPrism and LibrePhotos are in the catalog; it now finds 22 repositories. Double quotes still ask for an exact phrase. Next to other words, a word of up to three letters has to match a whole word, so the "go" in "go web framework" does not match "mongodb". This applies to `/repos/`, list pages, the lists directory, starred and liked repositories, the API and the MCP server.
+- Pasting a GitHub address such as `https://github.com/immich-app/immich` into search finds that repository. If it is not in the catalog, the page says so and links to the file safety check and GitHub. The address of a tracked awesome list links to that list's page.
+- An empty search now suggests a corrected spelling when that would find something ("comression" → "compression"), and `/repos/` offers a "Search by meaning" button with the same words.
+- Removed the "Try … with the … filter" button for a language typed next to a keyword on list pages, because that search now works directly.
+
 ## 2026-12-28
 - Keep the site up when it is crawled hard. On December 27 thousands of addresses requested filter, compare and similar-repository pages at once, and for about 35 minutes almost nothing answered. Each web process now renders at most five filter, compare, similar-repository or repository pages at a time; others wait up to three seconds, then get a 503 with `Retry-After`. The homepage, guides, the lists directory, and `/repos/` and list pages without filters are not limited.
 - "Find similar", "Compare with another" and "Compare side by side" are now buttons instead of links, so crawlers that follow links no longer find millions of repository pairs. They open the same pages, and clicks that were counted before still are.

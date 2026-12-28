@@ -82,6 +82,7 @@ from apps.repos.search_services import (
     awesome_list_search_queryset,
     visible_awesome_list_item_count,
 )
+from apps.repos.search_terms import github_query, spelling_suggestion
 from apps.repos.services import (
     RECENT_REPOSITORY_GROWTH_DAYS,
     REPOSITORY_HAS_FILE_FILTER_OPTIONS,
@@ -634,6 +635,36 @@ def repository_filters_applied(params, *, include_sort: bool = False) -> bool:
     return any(params.get(name) for name in names)
 
 
+def empty_search_recovery(params, search_url: str, search) -> dict:
+    """Explain an empty search when the query itself was the problem."""
+    q = (params.get("q") or "").strip()
+    if not q:
+        return {}
+    address = github_query(q)
+    if address:
+        full_name = "/".join(address)
+        in_catalog = visible_repository_queryset().filter(full_name__iexact=full_name)
+        if not address[1] or in_catalog.exists():
+            return {}
+        return {
+            "missing_repository": full_name,
+            "missing_repository_list": AwesomeList.objects.filter(
+                is_active=True, repo_full_name__iexact=full_name
+            ).first(),
+        }
+    suggestion = spelling_suggestion(q)
+    if not suggestion:
+        return {}
+    retry = params.copy()
+    retry.pop("page", None)
+    retry["q"] = suggestion
+    if not search(retry).exists():
+        return {}
+    return {
+        "spelling_retry": {"query": suggestion, "url": f"{search_url}?{retry.urlencode()}"},
+    }
+
+
 def active_filter_names(params) -> list[str]:
     return [name for name in REPOSITORY_FILTER_PARAM_NAMES if (params.get(name) or "").strip()]
 
@@ -995,6 +1026,23 @@ class RepositorySearchView(ListView):
             context["search_seo_title"] = f"{heading['title']} · Browse Awesome"
             context["search_description"] = heading["description"]
             context["filter_heading"] = heading
+        if not context["repositories"]:
+            context.update(
+                empty_search_recovery(
+                    context["params"],
+                    search_url,
+                    lambda params: repository_search_queryset(
+                        params, include_snapshot_metrics=False
+                    ),
+                )
+            )
+            # Matching by meaning always finds something, unless a pasted address was the query.
+            context["search_by_meaning_query"] = (
+                context["params"].get("q", "").strip()
+                if context["params"].get("mode") != "semantic"
+                and not github_query(context["params"].get("q", ""))
+                else ""
+            )
         context["total_repositories_label"] = "Repos indexed"
         context["total_lists_label"] = "Awesome lists tracked"
         context["facets"] = catalog_facets(filter_options)
@@ -1693,26 +1741,13 @@ class AwesomeListDetailView(DetailView):
                     for value in values
                 ]
             )
-            params = context["params"]
-            words = params.get("q", "").split()
-            if len(words) > 1 and not params.get("language") and params.get("mode") != "semantic":
-                language = next(
-                    (
-                        item
-                        for item in context["languages"]
-                        if item.casefold() == words[-1].casefold()
-                    ),
-                    None,
+            context.update(
+                empty_search_recovery(
+                    context["params"],
+                    self.object.get_absolute_url(),
+                    lambda params: awesome_list_repository_queryset(self.object, params),
                 )
-                if language:
-                    retry = params.copy()
-                    retry["q"] = " ".join(words[:-1])
-                    retry["language"] = language
-                    context["language_retry"] = {
-                        "language": language,
-                        "query": retry["q"],
-                        "url": f"{self.object.get_absolute_url()}?{retry.urlencode()}",
-                    }
+            )
             context["search_across_catalog_url"] = f"{reverse('repos:search')}?{refinements}"
         # Editorial intros describe the whole list, so only the canonical, unrefined
         # first page shows them; any query string (filters, sort, page) hides them.

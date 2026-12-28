@@ -164,12 +164,9 @@ def test_empty_list_repository_search_can_expand_scope(client, user):
     assert action not in client.get(other_list.get_absolute_url(), query).content
     assert action not in client.get(reverse("repos:search"), {"q": "no-match"}).content
 
-    split = client.get(other_list.get_absolute_url(), {"q": "httpx python", "page": "2"})
-    retry = split.context["language_retry"]["url"]
-    assert f'href="{escape(retry)}"'.encode() in split.content
-    assert parse_qs(urlsplit(retry).query) == {"q": ["httpx"], "language": ["Python"]}
-    assert list(client.get(retry).context["page_obj"]) == [repo]
-    assert "language_retry" not in empty.context
+    # A language typed next to a keyword is matched like any other word.
+    split = client.get(other_list.get_absolute_url(), {"q": "httpx python"})
+    assert list(split.context["page_obj"]) == [repo]
 
     repeated = client.get(
         curated_list.get_absolute_url(),

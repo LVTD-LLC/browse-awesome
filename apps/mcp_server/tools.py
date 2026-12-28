@@ -56,7 +56,13 @@ def register_tools(server: FastMCP) -> None:  # noqa: C901
     def search_repositories(
         q: Annotated[
             str,
-            Field(description="Search query for names, descriptions, topics, tags, and stacks."),
+            Field(
+                description=(
+                    "Search query for names, descriptions, topics, tags, and stacks. Every word "
+                    "must match, in any order; put an exact phrase in double quotes. A GitHub "
+                    "URL finds that repository."
+                )
+            ),
         ] = "",
         mode: Annotated[
             str,
@@ -269,7 +275,13 @@ def register_tools(server: FastMCP) -> None:  # noqa: C901
         slug: Annotated[str, Field(description="Awesome-list slug.")],
         q: Annotated[
             str,
-            Field(description="Search query for names, descriptions, topics, tags, and stacks."),
+            Field(
+                description=(
+                    "Search query for names, descriptions, topics, tags, and stacks. Every word "
+                    "must match, in any order; put an exact phrase in double quotes. A GitHub "
+                    "URL finds that repository."
+                )
+            ),
         ] = "",
         language: Annotated[str, Field(description="Exact repository language filter.")] = "",
         topic: Annotated[str, Field(description="GitHub topic filter.")] = "",
