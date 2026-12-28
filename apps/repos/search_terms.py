@@ -21,11 +21,18 @@ GITHUB_QUERY = re.compile(
     re.IGNORECASE | re.ASCII,
 )
 
+# First path segments of github.com pages that are not accounts.
+GITHUB_SITE_SECTIONS = frozenset(
+    "about apps collections customer-stories enterprise events explore features issues login "
+    "marketplace new notifications orgs pricing pulls search security settings signup sponsors "
+    "stars topics trending users".split()
+)
+
 
 def github_query(q: str) -> tuple[str, str] | None:
     """Return (owner, repository) for a pasted GitHub address; repository can be empty."""
     match = GITHUB_QUERY.match(q.strip())
-    if match is None:
+    if match is None or match[1].lower() in GITHUB_SITE_SECTIONS:
         return None
     return match[1], (match[2] or "").removesuffix(".git")
 
@@ -41,16 +48,25 @@ def every_term_filter(q: str, fields: tuple[str, ...]) -> Q:
     """Match rows where each term appears in at least one of the fields."""
     terms = search_terms(q)
     combined = Q()
+    whole_words = False
     for term in terms:
-        lookup, value = "icontains", term
-        if len(terms) > 1 and len(term) <= 3 and term.isalnum():
+        if len(terms) > 1 and len(term) <= 3 and term.isascii() and term.isalnum():
             # Next to other words, "go" should not match "mongodb".
-            lookup, value = "iregex", rf"\m{term}\M"
-        matches = Q()
-        for field in fields:
-            matches |= Q(**{f"{field}__{lookup}": value})
-        combined &= matches
+            whole_words = True
+            combined &= _any_field(fields, "iregex", rf"\m{term}s?\M")
+        else:
+            combined &= _any_field(fields, "icontains", term)
+    if whole_words and '"' not in q:
+        # Text that contains the query exactly as typed always matches.
+        combined |= _any_field(fields, "icontains", q)
     return combined
+
+
+def _any_field(fields: tuple[str, ...], lookup: str, value: str) -> Q:
+    matches = Q()
+    for field in fields:
+        matches |= Q(**{f"{field}__{lookup}": value})
+    return matches
 
 
 def search_vocabulary() -> dict[str, int]:

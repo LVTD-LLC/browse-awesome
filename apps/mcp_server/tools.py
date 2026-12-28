@@ -59,8 +59,9 @@ def register_tools(server: FastMCP) -> None:  # noqa: C901
             Field(
                 description=(
                     "Search query for names, descriptions, topics, tags, and stacks. Every word "
-                    "must match, in any order; put an exact phrase in double quotes. A GitHub "
-                    "URL finds that repository."
+                    "(up to 12) must match, in any order; words of up to 3 letters match whole "
+                    "words. Put an exact phrase in double quotes. A GitHub URL finds that "
+                    "repository."
                 )
             ),
         ] = "",
@@ -278,8 +279,9 @@ def register_tools(server: FastMCP) -> None:  # noqa: C901
             Field(
                 description=(
                     "Search query for names, descriptions, topics, tags, and stacks. Every word "
-                    "must match, in any order; put an exact phrase in double quotes. A GitHub "
-                    "URL finds that repository."
+                    "(up to 12) must match, in any order; words of up to 3 letters match whole "
+                    "words. Put an exact phrase in double quotes. A GitHub URL finds that "
+                    "repository."
                 )
             ),
         ] = "",

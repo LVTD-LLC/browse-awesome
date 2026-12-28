@@ -72,6 +72,8 @@ def _names(q, **params):
         ("immich-app/immich", None),
         ("https://gitlab.com/a/b", None),
         ("https://github.com/a/b photos", None),
+        ("https://github.com/topics/python", None),
+        ("https://github.com/orgs/python", None),
         ("", None),
     ],
 )
@@ -95,6 +97,20 @@ def test_words_match_in_any_order_and_field(catalog):
 def test_short_words_match_whole_words_next_to_other_words(catalog):
     assert _names("go web framework") == ["gin-gonic/gin"]
     assert "mongo/mongodb" in _names("go")
+
+
+def test_short_words_keep_plurals_and_text_exactly_as_typed(catalog):
+    repository = Repository.objects.get(full_name="gin-gonic/gin")
+    for description, q in [
+        ("Build REST APIs", "rest api"),
+        ("Build REST APIs", "api build"),
+        ("Static site gen_x", "static site gen"),
+        ("图像处理工具 数据库", "处理工具 数据库"),
+        ("Un été sur le web", "web été"),
+    ]:
+        repository.description = description
+        repository.save(update_fields=["description"])
+        assert _names(q) == ["gin-gonic/gin"], q
 
 
 def test_github_addresses_find_the_repository_in_either_mode(catalog):
@@ -121,9 +137,12 @@ def test_misspelled_word_offers_a_search_that_finds_something(client, catalog):
         section = _empty_section(client.get(url, {"q": "comression", "language": "Rust"}))
         assert "Search for “compression”" in section
         assert f'href="{url}?q=compression&language=Rust"' in section
-    # The corrected search would be empty too, so it is not offered.
-    response = client.get(reverse("repos:search"), {"q": "comression", "language": "Go"})
-    assert "Search for “" not in _empty_section(response)
+    # The corrected search would be empty too, so it is not offered. No sample repository
+    # has a recent push, so the hidden gems view is empty.
+    for url in (reverse("repos:search"), catalog.get_absolute_url()):
+        for params in ({"language": "Go"}, {"view": "gems"}):
+            response = client.get(url, {"q": "comression", **params})
+            assert "Search for “" not in _empty_section(response)
 
 
 def test_missing_repository_is_named_and_linked(client, catalog):
@@ -143,6 +162,12 @@ def test_filtered_out_repository_is_not_called_missing(client, catalog):
     section = _empty_section(response)
     assert "is not in this catalog" not in section
     assert "Remove filters, keep search" in section
+
+
+def test_repository_hidden_from_search_is_not_called_missing(client, catalog):
+    Repository.objects.filter(full_name="a/squeeze").update(is_awesome_list_candidate=True)
+    response = client.get(reverse("repos:search"), {"q": "https://github.com/a/squeeze"})
+    assert "is not in this catalog" not in _empty_section(response)
 
 
 def test_pasted_awesome_list_links_to_its_page(client, catalog):

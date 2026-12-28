@@ -643,22 +643,23 @@ def empty_search_recovery(params, search_url: str, search) -> dict:
     address = github_query(q)
     if address:
         full_name = "/".join(address)
-        in_catalog = visible_repository_queryset().filter(full_name__iexact=full_name)
-        if not address[1] or in_catalog.exists():
+        tracked_list = AwesomeList.objects.filter(
+            is_active=True, repo_full_name__iexact=full_name
+        ).first()
+        # Known repositories can still be filtered out or hidden from search.
+        known = Repository.objects.filter(full_name__iexact=full_name)
+        if not address[1] or (tracked_list is None and known.exists()):
             return {}
-        return {
-            "missing_repository": full_name,
-            "missing_repository_list": AwesomeList.objects.filter(
-                is_active=True, repo_full_name__iexact=full_name
-            ).first(),
-        }
+        return {"missing_repository": full_name, "missing_repository_list": tracked_list}
+    if params.get("mode") == "semantic":
+        return {}
     suggestion = spelling_suggestion(q)
     if not suggestion:
         return {}
     retry = params.copy()
     retry.pop("page", None)
     retry["q"] = suggestion
-    if not search(retry).exists():
+    if not search(lens_params(retry)).exists():
         return {}
     return {
         "spelling_retry": {"query": suggestion, "url": f"{search_url}?{retry.urlencode()}"},
