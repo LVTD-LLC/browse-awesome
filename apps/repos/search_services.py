@@ -7,6 +7,7 @@ from django.shortcuts import get_object_or_404
 
 from apps.repos.list_mentions import counted_list_items_prefetch
 from apps.repos.models import AwesomeList, Repository, RepositorySnapshot
+from apps.repos.search_terms import every_term_filter, github_query
 from apps.repos.services import (
     active_awesome_list_source_repository_names,
     awesome_list_directory_totals,
@@ -78,12 +79,13 @@ def awesome_list_search_queryset(params):
     )
     q = (params.get("q") or "").strip()
     if q:
-        qs = qs.filter(
-            Q(name__icontains=q)
-            | Q(description__icontains=q)
-            | Q(repo_full_name__icontains=q)
-            | Q(topics__icontains=q)
-        )
+        github_address = github_query(q)
+        if github_address and github_address[1]:
+            qs = qs.filter(repo_full_name__iexact="/".join(github_address))
+        else:
+            qs = qs.filter(
+                every_term_filter(q, ("name", "description", "repo_full_name", "topics"))
+            )
 
     age_cutoff = minimum_age_cutoff(params)
     if age_cutoff:

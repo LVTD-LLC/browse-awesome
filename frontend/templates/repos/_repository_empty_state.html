@@ -2,7 +2,9 @@
          class="ba-empty !text-left">
     <h2 id="empty-results-heading"
         class="ba-h2">
-        {% if filters_applied %}
+        {% if missing_repository %}
+            {{ missing_repository }} {% if missing_repository_list %}is an awesome list{% else %}is not in this catalog{% endif %}
+        {% elif filters_applied %}
             No repositories match these filters
         {% elif is_personal_starred_search %}
             No imported stars to show yet
@@ -13,7 +15,11 @@
         {% endif %}
     </h2>
     <p class="mt-2 max-w-2xl text-sm leading-6 text-gray-600 dark:text-gray-300">
-        {% if search_across_catalog_url %}
+        {% if missing_repository_list %}
+            Its own page lists the projects it links to.
+        {% elif missing_repository %}
+            Browse Awesome only covers projects listed in the awesome lists it tracks, so this says nothing about the project itself. You can still check which of its files run code before you install it.
+        {% elif search_across_catalog_url %}
             Search the full repository catalog without changing your search or filters.
         {% elif filters_applied %}
             Try a broader term or remove a requirement. A missing match here does not mean the project does not exist on GitHub.
@@ -36,12 +42,43 @@
         </p>
     {% endif %}
     <div class="mt-5 flex flex-wrap gap-3">
-        {% if language_retry %}
-            <a href="{{ language_retry.url }}"
-               data-discovery-action="empty_split_language"
-               class="ba-btn ba-btn-secondary">
-                Try “{{ language_retry.query }}” in this list with the {{ language_retry.language }} filter
+        {% if spelling_retry %}
+            <a href="{{ spelling_retry.url }}"
+               rel="nofollow"
+               data-discovery-action="empty_spelling"
+               class="ba-btn ba-btn-primary">
+                Search for “{{ spelling_retry.query }}”
             </a>
+        {% endif %}
+        {% if missing_repository_list %}
+            <a href="{{ missing_repository_list.get_absolute_url }}"
+               data-discovery-action="empty_open_list"
+               class="ba-btn ba-btn-primary">
+                Open {{ missing_repository_list.name }}
+            </a>
+        {% elif missing_repository %}
+            <a href="{% url 'repo_check' %}#repo={{ missing_repository }}"
+               data-discovery-action="empty_check_repository"
+               class="ph-no-capture ba-btn ba-btn-primary">
+                Check its files
+            </a>
+            <a href="https://github.com/{{ missing_repository }}"
+               target="_blank"
+               rel="noopener nofollow"
+               data-discovery-action="empty_open_github"
+               class="ph-no-capture ba-btn ba-btn-secondary">
+                Open on GitHub <span aria-hidden="true">&nearr;</span>
+            </a>
+        {% endif %}
+        {% if search_by_meaning_query %}
+            {% comment %}A button, not a link: each of these searches costs an embedding, and crawlers follow links.{% endcomment %}
+            <form method="get" action="{% url 'repos:search' %}">
+                <input type="hidden" name="q" value="{{ search_by_meaning_query }}" />
+                <input type="hidden" name="mode" value="semantic" />
+                <button type="submit"
+                        data-discovery-action="empty_search_by_meaning"
+                        class="ba-btn ba-btn-secondary">Search by meaning</button>
+            </form>
         {% endif %}
         {% if search_across_catalog_url %}
             <a href="{{ search_across_catalog_url }}"
