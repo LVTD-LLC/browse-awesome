@@ -6,9 +6,12 @@ from django.core.cache import cache
 from django.urls import reverse
 
 from apps.repos.models import AwesomeList, AwesomeListItem, Repository
-from apps.repos.search_services import awesome_list_search_queryset
+from apps.repos.search_services import (
+    awesome_list_search_queryset,
+    search_repositories_payload,
+)
 from apps.repos.search_terms import github_query, search_terms
-from apps.repos.services import repository_search_queryset
+from apps.repos.services import repository_search_queryset, sorts_by_relevance
 
 pytestmark = pytest.mark.django_db
 
@@ -187,3 +190,106 @@ def test_search_by_meaning_is_a_button_with_only_the_query(client, catalog):
     assert 'name="mode" value="semantic"' in form
     assert "language" not in form
     assert "<b>" not in response.content.decode().split("empty-results-heading")[1]
+
+
+def _repository(full_name, stars, description="", topics=()):
+    owner, name = full_name.split("/")
+    return Repository.objects.create(
+        full_name=full_name,
+        owner=owner,
+        name=name,
+        url=f"https://github.com/{full_name}",
+        description=description,
+        topics=list(topics),
+        stars=stars,
+    )
+
+
+@pytest.fixture
+def ranked_catalog(catalog):
+    _repository("big/platform", 90_000, "Postgres platform with a database and vector search")
+    _repository("milvus/milvus", 45_000, "A cloud-native vector database", ["vector-database"])
+    _repository("tiny/store", 12, "Vector database", ["vector-database"])
+    _repository("big/tracker", 100_000, "Presence sensing for the home, with an assistant")
+    _repository("home-assistant/core", 90_000, "Home automation", ["home-automation"])
+
+
+BY_RELEVANCE = ["milvus/milvus", "big/platform", "tiny/store"]
+BY_STARS = ["big/platform", "milvus/milvus", "tiny/store"]
+
+
+def test_best_match_comes_first_and_stars_still_count(ranked_catalog):
+    assert _names("vector database") == BY_RELEVANCE
+    assert _names("database vector", sort="relevance") == BY_RELEVANCE
+    assert _names("home assistant") == ["home-assistant/core", "big/tracker"]
+
+
+def test_a_chosen_order_wins_over_relevance(ranked_catalog):
+    assert _names("vector database", sort="stars") == BY_STARS
+    assert _names("vector database", sort_direction="asc") == BY_STARS[::-1]
+    assert _names("vector database", view="popular", sort="unknown") == BY_STARS
+
+
+def test_relevance_needs_a_keyword_query():
+    assert sorts_by_relevance({"q": "photo"})
+    assert sorts_by_relevance({"q": "photo", "sort": "relevance"})
+    for params in (
+        {},
+        {"q": " "},
+        {"sort": "relevance"},
+        {"q": "photo", "sort": "recent"},
+        {"q": "photo", "sort_direction": "asc"},
+        {"q": "photo", "mode": "semantic"},
+        # Only the owner and name are searched, so a long address must not become a pattern.
+        {"q": "https://github.com/a/b?" + "x" * 100},
+    ):
+        assert not sorts_by_relevance(params), params
+
+
+def test_relevance_works_inside_a_list_and_with_symbols(catalog, ranked_catalog):
+    for full_name in BY_STARS:
+        AwesomeListItem.objects.create(
+            awesome_list=catalog, repository=Repository.objects.get(full_name=full_name)
+        )
+    assert _names("vector database", list=catalog.slug) == BY_RELEVANCE
+    _repository("nl/json", 10, "JSON for C++ (and .NET)", ["c++"])
+    for q in ("c++ json", ".net", '"c++ (and"', "json (", '"', "++", "[", "\\", "图像 数据"):
+        list(repository_search_queryset({"q": q}))
+    assert _names("c++ json") == ["nl/json"]
+
+
+def _sort_options(response):
+    html = response.content.decode()
+    select = html.split('name="sort"')[1].split("</select>")[0]
+    options = re.findall(r'<option value="([^"]*)"([^>]*)>([^<]*)', select)
+    return [
+        (value, "selected" in attrs, " ".join(label.split())) for value, attrs, label in options
+    ]
+
+
+@pytest.mark.parametrize("on_list_page", [False, True])
+def test_search_form_defaults_to_best_match(client, catalog, on_list_page):
+    url = catalog.get_absolute_url() if on_list_page else reverse("repos:search")
+    # Submitting the form without choosing an order must not pin the star order.
+    assert _sort_options(client.get(url))[0] == ("", True, "Stars")
+    assert "stars" not in [value for value, _, _ in _sort_options(client.get(url))]
+
+    response = client.get(url, {"q": "photo"})
+    assert _sort_options(response)[:2] == [("", True, "Best match"), ("stars", False, "Stars")]
+    assert response.context["lens_tabs"][0]["lens"].label == "Best match"
+    assert response.context["lens_tabs"][0]["active"]
+
+    options = _sort_options(client.get(url, {"q": "photo", "sort": "stars"}))
+    assert options[:2] == [("", False, "Best match"), ("stars", True, "Stars")]
+    response = client.get(url, {"q": "photo", "sort_direction": "asc"})
+    assert _sort_options(response)[0] == ("", True, "Stars")
+    assert response.context["lens"].label == "Popular"
+    options = _sort_options(client.get(url, {"q": "photo", "view": "gems"}))
+    assert options[0] == ("", True, "Hidden gems (default)")
+
+
+def test_api_and_mcp_default_to_best_match(ranked_catalog):
+    payload = search_repositories_payload(q="vector database")
+    assert [row["full_name"] for row in payload["results"]] == BY_RELEVANCE
+    payload = search_repositories_payload(q="vector database", sort="stars")
+    assert [row["full_name"] for row in payload["results"]] == BY_STARS

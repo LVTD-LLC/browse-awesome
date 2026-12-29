@@ -119,7 +119,7 @@
     "min_liability_percent", "archived", "ai_development", "sort_direction", "sort", "page",
   ]);
   const catalogSorts = new Set([
-    "stars", "forks", "recent", "created", "oldest", "commits", "velocity",
+    "relevance", "stars", "forks", "recent", "created", "oldest", "commits", "velocity",
     "commits_growth_7d", "star_growth", "stars_growth_7d", "liability", "awesome",
     "least_awesome", "name", "repos", "indexed", "scanned",
   ]);

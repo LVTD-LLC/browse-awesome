@@ -42,7 +42,7 @@ from apps.repos.models import (
     RepositorySnapshot,
     UserStarredRepository,
 )
-from apps.repos.search_terms import every_term_filter, github_query
+from apps.repos.search_terms import every_term_filter, github_query, search_relevance
 from apps.repos.stack_detection import (
     MAX_STACK_FILE_BYTES,
     PACKAGE_MANAGER_LABELS,
@@ -2559,12 +2559,27 @@ def _sort_expression(field_name: str, direction: str):
     return field.desc(nulls_last=True)
 
 
+def sorts_by_relevance(params) -> bool:
+    """Keyword searches put the best match first unless another order was asked for.
+
+    A direction without a sort keeps meaning "by stars", as in existing links.
+    """
+    q = (params.get("q") or "").strip()
+    if not q or github_query(q) or (params.get("mode") or "").strip() == "semantic":
+        return False
+    sort = (params.get("sort") or "").strip()
+    return sort == "relevance" or not (sort or (params.get("sort_direction") or "").strip())
+
+
 def _order_repositories(
     qs,
     params,
     *,
     extra_sort_map: RepositorySortMap | None = None,
 ):
+    if sorts_by_relevance(params):
+        relevance = search_relevance(params["q"].strip())
+        return qs.order_by(relevance.desc(), "-stars", "full_name")
     sort = params.get("sort") or "stars"
     sort_map = {
         "stars": ("stars", "desc"),

@@ -126,12 +126,14 @@ def register_tools(server: FastMCP) -> None:  # noqa: C901
             str,
             Field(
                 description=(
-                    "Sort by stars, recent, created, oldest, commits, velocity, "
-                    "star_growth, awesome, or name. The legacy liability sort key "
-                    "also maps to tracked star growth."
+                    "Sort by relevance, stars, recent, created, oldest, commits, velocity, "
+                    "star_growth, awesome, or name. Blank sorts keyword searches by "
+                    "relevance, unless sort_direction is set, and everything else by stars. "
+                    "Relevance ignores sort_direction. The legacy liability sort key also "
+                    "maps to tracked star growth."
                 ),
             ),
-        ] = "stars",
+        ] = "",
         sort_direction: Annotated[
             str,
             Field(description="'asc', 'desc', or blank for the default direction per sort."),
@@ -341,12 +343,14 @@ def register_tools(server: FastMCP) -> None:  # noqa: C901
             str,
             Field(
                 description=(
-                    "Sort by stars, recent, created, oldest, commits, velocity, "
-                    "star_growth, awesome, or name. The legacy liability sort key "
-                    "also maps to tracked star growth."
+                    "Sort by relevance, stars, recent, created, oldest, commits, velocity, "
+                    "star_growth, awesome, or name. Blank sorts keyword searches by "
+                    "relevance, unless sort_direction is set, and everything else by stars. "
+                    "Relevance ignores sort_direction. The legacy liability sort key also "
+                    "maps to tracked star growth."
                 ),
             ),
-        ] = "stars",
+        ] = "",
         sort_direction: Annotated[
             str,
             Field(description="'asc', 'desc', or blank for the default direction per sort."),

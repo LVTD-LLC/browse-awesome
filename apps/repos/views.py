@@ -37,6 +37,8 @@ from apps.repos.discovery import (
 )
 from apps.repos.editorial import get_list_intro
 from apps.repos.explore import (
+    BEST_MATCH_LENS,
+    DEFAULT_LENS,
     LENSES,
     attach_issue_excerpts,
     attach_list_previews,
@@ -97,6 +99,7 @@ from apps.repos.services import (
     repository_performance_summary,
     repository_search_queryset,
     similar_repositories_for_repository,
+    sorts_by_relevance,
     visible_repository_queryset,
     with_repository_like_state,
 )
@@ -771,6 +774,13 @@ def active_repository_filter_chips(
 def lens_context(params, base_url: str) -> dict:
     """Tabs keep the visitor's search and filters but drop the sort the old lens implied."""
     lens = resolve_lens(params)
+    # Without a chosen order, a keyword search on the first tab is sorted by relevance.
+    without_sort = {"q": params.get("q"), "mode": params.get("mode")}
+    if not (params.get("sort") or "").strip():
+        without_sort["sort_direction"] = params.get("sort_direction")
+    best_match_lens = BEST_MATCH_LENS if sorts_by_relevance(without_sort) else DEFAULT_LENS
+    if lens is DEFAULT_LENS:
+        lens = best_match_lens
     tabs = []
     for item in LENSES:
         tab_params = params.copy()
@@ -781,7 +791,7 @@ def lens_context(params, base_url: str) -> dict:
         query = _repository_params_urlencode(tab_params)
         tabs.append(
             {
-                "lens": item,
+                "lens": best_match_lens if item is DEFAULT_LENS else item,
                 "url": f"{base_url}?{query}" if query else base_url,
                 "active": item.key == lens.key,
             }
