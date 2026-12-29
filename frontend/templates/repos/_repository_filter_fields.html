@@ -92,13 +92,14 @@
                             {% if show_search_mode %}x-bind:disabled="searchMode === 'semantic'"{% endif %}
                             class="{{ control_class }}"
                             {% if show_search_mode and request.GET.mode == "semantic" %}disabled{% endif %}>
-                        {% if lens and lens.key != "popular" %}
-                            <option value="" {% if not request.GET.sort %}selected{% endif %}>{{ lens.label }} (default)</option>
+                        {# The default is sent empty, so typing a query later still puts the best match first. #}
+                        {% if lens.label|default:"Popular" == "Popular" %}
+                            <option value=""
+                                    {% if not request.GET.sort or request.GET.sort == "stars" %}selected{% endif %}>Stars</option>
+                        {% else %}
+                            <option value="" {% if not request.GET.sort or request.GET.sort == "relevance" and lens.key == "popular" %}selected{% endif %}>{{ lens.label }}{% if lens.key != "popular" %} (default){% endif %}</option>
+                            <option value="stars" {% if request.GET.sort == "stars" %}selected{% endif %}>Stars</option>
                         {% endif %}
-                        <option value="stars"
-                                {% if request.GET.sort == "stars" %}selected{% elif not request.GET.sort and lens.key|default:"popular" == "popular" %}selected{% endif %}>
-                            Stars
-                        </option>
                         {% if is_personal_starred_search %}
                             <option value="starred"
                                     {% if request.GET.sort == "starred" %}selected{% endif %}>Recently starred</option>

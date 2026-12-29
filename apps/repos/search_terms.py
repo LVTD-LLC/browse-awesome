@@ -5,7 +5,8 @@ from collections import Counter
 from difflib import SequenceMatcher, get_close_matches
 
 from django.core.cache import cache
-from django.db.models import Q
+from django.db.models import Case, F, FloatField, Q, Value, When
+from django.db.models.functions import Ln
 
 MAX_TERMS = 12
 VOCABULARY_CACHE_KEY = "repos:search-vocabulary:v1"
@@ -60,6 +61,42 @@ def every_term_filter(q: str, fields: tuple[str, ...]) -> Q:
         # Text that contains the query exactly as typed always matches.
         combined |= _any_field(fields, "icontains", q)
     return combined
+
+
+def _word_pattern(text: str, pattern: str) -> str:
+    """Match a regular expression for text as whole words, allowing a plural."""
+    start = r"\m" if text[0].isalnum() else ""
+    end = r"s?\M" if text[-1].isalnum() else ""
+    return f"{start}{pattern}{end}"
+
+
+def search_relevance(q: str):
+    """Score a repository for a query: where the words appear, plus its popularity.
+
+    Ln(stars) runs from 0 to about 13, so ten times the stars is worth about as much as
+    the whole query appearing together in the description.
+    """
+    terms = search_terms(q)
+    words = " ".join(terms).split()
+    phrase = "[-_. ]?".join(re.escape(word) for word in words)
+    signals = [
+        (2.5, Q(owner__iregex=f"^{phrase}$")),
+        (1.5, Q(name__iregex=f"^{phrase}$")),
+        (1.5, Q(topics__contains=["-".join(words).lower()])),
+    ]
+    if len(words) > 1:
+        whole_phrase = _word_pattern(words[0] + words[-1], phrase)
+        signals.append((2.0, Q(description__iregex=whole_phrase)))
+    for term in terms:
+        pattern = _word_pattern(term, re.escape(term))
+        for weight, field in ((2.0, "full_name"), (1.5, "topics"), (1.5, "description")):
+            signals.append((weight / len(terms), Q(**{f"{field}__iregex": pattern})))
+    score = Ln(F("stars") + 1.0)
+    for weight, condition in signals:
+        score += Case(
+            When(condition, then=Value(weight)), default=Value(0.0), output_field=FloatField()
+        )
+    return score
 
 
 def _any_field(fields: tuple[str, ...], lookup: str, value: str) -> Q:

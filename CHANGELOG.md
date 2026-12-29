@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-30
+- Keyword searches now show the best match first instead of the most stars. A repository ranks higher when your words are its owner or name, one of its topics, or appear together in its description; stars still count. Before, "vector database" started with Supabase and Redis, and "home assistant" with RuView. Now Milvus, Qdrant and Home Assistant's own repositories are near the top. This applies to `/repos/`, list pages and starred repositories, and to the API and MCP server when no sort is sent.
+- With a search, the first tab and the default sort are called "Best match", and "Stars" stays available. The search form no longer adds `sort=stars` on its own. Links and API calls that contain `sort=stars` work as before.
+
 ## 2026-12-29
 - Searching with several words now finds repositories that contain every word (up to 12), in any order and in any searched field. Before, the words had to appear next to each other exactly as typed, so "self hosted photo" found nothing although Immich, PhotoPrism and LibrePhotos are in the catalog; it now finds 22 repositories. Double quotes still ask for an exact phrase. Next to other words, a word of up to three letters has to match a whole word or its plural, so the "go" in "go web framework" does not match "mongodb". This applies to `/repos/`, list pages, the lists directory, starred and liked repositories, the API and the MCP server.
 - Pasting a GitHub address such as `https://github.com/immich-app/immich` into search finds that repository. If it is not in the catalog, the page says so and links to the file safety check and GitHub. The address of a tracked awesome list links to that list's page.

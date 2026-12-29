@@ -2,7 +2,7 @@
 
 import re
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import timedelta
 from html import unescape
 from urllib.parse import quote
@@ -102,6 +102,12 @@ LENSES = (
 )
 LENSES_BY_KEY = {lens.key: lens for lens in LENSES}
 DEFAULT_LENS = LENSES[0]
+# Shown in place of the default lens while a keyword search is active.
+BEST_MATCH_LENS = replace(
+    DEFAULT_LENS,
+    label="Best match",
+    description="Best matches for your words first; stars count too.",
+)
 SORT_HEADLINES = {
     "stars_growth_7d": "stars_growth_7d",
     "commits_growth_7d": "commits_growth_7d",
