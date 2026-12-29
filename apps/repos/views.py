@@ -268,7 +268,6 @@ REPOSITORY_FILTER_PARAM_NAMES = (
     "sort_direction",
 )
 REPOSITORY_SORT_LABELS = {
-    "relevance": "Best match",
     "stars": "Stars",
     "forks": "Forks",
     "recent": "Recently updated",
@@ -777,6 +776,8 @@ def lens_context(params, base_url: str) -> dict:
     lens = resolve_lens(params)
     # Without a chosen order, a keyword search on the first tab is sorted by relevance.
     without_sort = {"q": params.get("q"), "mode": params.get("mode")}
+    if not (params.get("sort") or "").strip():
+        without_sort["sort_direction"] = params.get("sort_direction")
     best_match_lens = BEST_MATCH_LENS if sorts_by_relevance(without_sort) else DEFAULT_LENS
     if lens is DEFAULT_LENS:
         lens = best_match_lens

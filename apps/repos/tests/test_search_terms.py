@@ -238,7 +238,10 @@ def test_relevance_needs_a_keyword_query():
         {"q": " "},
         {"sort": "relevance"},
         {"q": "photo", "sort": "recent"},
+        {"q": "photo", "sort_direction": "asc"},
         {"q": "photo", "mode": "semantic"},
+        # Only the owner and name are searched, so a long address must not become a pattern.
+        {"q": "https://github.com/a/b?" + "x" * 100},
     ):
         assert not sorts_by_relevance(params), params
 
@@ -278,6 +281,9 @@ def test_search_form_defaults_to_best_match(client, catalog, on_list_page):
 
     options = _sort_options(client.get(url, {"q": "photo", "sort": "stars"}))
     assert options[:2] == [("", False, "Best match"), ("stars", True, "Stars")]
+    response = client.get(url, {"q": "photo", "sort_direction": "asc"})
+    assert _sort_options(response)[0] == ("", True, "Stars")
+    assert response.context["lens"].label == "Popular"
     options = _sort_options(client.get(url, {"q": "photo", "view": "gems"}))
     assert options[0] == ("", True, "Hidden gems (default)")
 

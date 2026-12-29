@@ -132,8 +132,8 @@ search accepts filters such as `q`, `language`, `list`, `topic`,
 `min_star_growth_percent`, `min_age_years`, `archived`, `ai_development`,
 `sort`, and `sort_direction`. The legacy `min_liability_percent` filter and
 `liability` sort key are accepted as aliases for recent observed star growth.
-Without `sort`, searches with `q` start with the best match (`sort=relevance`)
-and other requests with the most starred repositories.
+Without `sort` and `sort_direction`, keyword searches start with the best match
+(`sort=relevance`) and other requests with the most starred repositories.
 
 Repository detail responses include dependency-file stack detection, list
 membership, growth history, README content, and similar repositories.

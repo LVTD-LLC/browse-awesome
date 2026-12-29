@@ -127,9 +127,10 @@ def register_tools(server: FastMCP) -> None:  # noqa: C901
             Field(
                 description=(
                     "Sort by relevance, stars, recent, created, oldest, commits, velocity, "
-                    "star_growth, awesome, or name. Blank sorts by relevance when q is set, "
-                    "otherwise by stars. The legacy liability sort key also maps to tracked "
-                    "star growth."
+                    "star_growth, awesome, or name. Blank sorts keyword searches by "
+                    "relevance, unless sort_direction is set, and everything else by stars. "
+                    "Relevance ignores sort_direction. The legacy liability sort key also "
+                    "maps to tracked star growth."
                 ),
             ),
         ] = "",
@@ -343,9 +344,10 @@ def register_tools(server: FastMCP) -> None:  # noqa: C901
             Field(
                 description=(
                     "Sort by relevance, stars, recent, created, oldest, commits, velocity, "
-                    "star_growth, awesome, or name. Blank sorts by relevance when q is set, "
-                    "otherwise by stars. The legacy liability sort key also maps to tracked "
-                    "star growth."
+                    "star_growth, awesome, or name. Blank sorts keyword searches by "
+                    "relevance, unless sort_direction is set, and everything else by stars. "
+                    "Relevance ignores sort_direction. The legacy liability sort key also "
+                    "maps to tracked star growth."
                 ),
             ),
         ] = "",
