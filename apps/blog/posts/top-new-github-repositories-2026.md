@@ -48,28 +48,28 @@ If you've had enough of agent tools, skip to [the 25 biggest projects that aren'
 
 ## The 20 most-starred repositories created in 2026
 
-| Rank | Repository | What it is | Stars | Created | License |
-| ---: | --- | --- | ---: | --- | --- |
-| 1 | [morluto/rea](https://github.com/morluto/rea) | Lets a coding agent inspect how an app, game or website works | 517,126 | Apr | MIT |
-| 2 | [mattpocock/skills](https://github.com/mattpocock/skills) | Matt Pocock’s own agent skills | 362,296 | Feb | MIT |
-| 3 | [affaan-m/ECC](https://github.com/affaan-m/ECC) | Skills, memory and security setup for coding agents | 332,223 | Jan | MIT |
-| 4 | [deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness) | DeepSeek’s plugin-based agent harness | 302,972 | Aug | MIT |
-| 5 | [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills) | One `CLAUDE.md` file of coding rules | 244,126 | Jan | No license file |
-| 6 | [stablyai/orca](https://github.com/stablyai/orca) | Runs several coding agents side by side | 225,774 | Mar | MIT |
-| 7 | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | Instructions that push agents to write less code | 222,639 | Jun | MIT |
-| 8 | [ultraworkers/claw-code](https://github.com/ultraworkers/claw-code) | Agent-run Rust project; calls itself “a museum exhibit” | 194,026 | Mar | MIT |
-| 9 | [Graphify-Labs/graphify](https://github.com/Graphify-Labs/graphify) | Turns a codebase and its docs into a knowledge graph | 167,148 | Apr | Apache-2.0 |
-| 10 | [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) | `DESIGN.md` files modeled on well-known brands | 149,341 | Mar | MIT |
-| 11 | [garrytan/gstack](https://github.com/garrytan/gstack) | Garry Tan’s review, QA and safety setup for agents | 146,576 | Mar | MIT |
-| 12 | [debpalash/VoiceStudio](https://github.com/debpalash/VoiceStudio) | Local voice cloning and dubbing | 138,348 | Apr | AGPL-3.0 |
-| 13 | [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) | Design skills for coding agents | 135,454 | Feb | MIT |
-| 14 | [Panniantong/Agent-Reach](https://github.com/Panniantong/Agent-Reach) | Lets agents search social and video sites | 131,220 | Feb | MIT |
-| 15 | [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) | Makes agents answer in fewer tokens | 129,606 | Apr | Apache-2.0 |
-| 16 | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | Engineering skills for coding agents | 127,580 | Feb | MIT |
-| 17 | [paperclipai/paperclip](https://github.com/paperclipai/paperclip) | App for managing agents at work | 125,703 | Mar | MIT |
-| 18 | [pingdotgg/t3code](https://github.com/pingdotgg/t3code) | Controls coding agents from a computer or phone | 118,371 | Feb | MIT |
-| 19 | [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | Makes and edits video with coding agents | 117,025 | Mar | Apache-2.0 |
-| 20 | [tt-a1i/archify](https://github.com/tt-a1i/archify) | Draws interactive diagrams from code or plans | 115,893 | Apr | Apache-2.0 |
+| Rank | Repository and what it is | Stars | Created | License |
+| ---: | --- | ---: | --- | --- |
+| 1 | [morluto/rea](https://github.com/morluto/rea): lets a coding agent inspect how an app, game or website works | 517,126 | Apr | MIT |
+| 2 | [mattpocock/skills](https://github.com/mattpocock/skills): Matt Pocock’s own agent skills | 362,296 | Feb | MIT |
+| 3 | [affaan-m/ECC](https://github.com/affaan-m/ECC): skills, memory and security setup for coding agents | 332,223 | Jan | MIT |
+| 4 | [deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness): DeepSeek’s plugin-based agent harness | 302,972 | Aug | MIT |
+| 5 | [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills): one `CLAUDE.md` file of coding rules | 244,126 | Jan | No license file |
+| 6 | [stablyai/orca](https://github.com/stablyai/orca): runs several coding agents side by side | 225,774 | Mar | MIT |
+| 7 | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail): instructions that push agents to write less code | 222,639 | Jun | MIT |
+| 8 | [ultraworkers/claw-code](https://github.com/ultraworkers/claw-code): agent-run Rust project; calls itself “a museum exhibit” | 194,026 | Mar | MIT |
+| 9 | [Graphify-Labs/graphify](https://github.com/Graphify-Labs/graphify): turns a codebase and its docs into a knowledge graph | 167,148 | Apr | Apache-2.0 |
+| 10 | [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md): `DESIGN.md` files modeled on well-known brands | 149,341 | Mar | MIT |
+| 11 | [garrytan/gstack](https://github.com/garrytan/gstack): Garry Tan’s review, QA and safety setup for agents | 146,576 | Mar | MIT |
+| 12 | [debpalash/VoiceStudio](https://github.com/debpalash/VoiceStudio): local voice cloning and dubbing | 138,348 | Apr | AGPL-3.0 |
+| 13 | [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill): design skills for coding agents | 135,454 | Feb | MIT |
+| 14 | [Panniantong/Agent-Reach](https://github.com/Panniantong/Agent-Reach): lets agents search social and video sites | 131,220 | Feb | MIT |
+| 15 | [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman): makes agents answer in fewer tokens | 129,606 | Apr | Apache-2.0 |
+| 16 | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills): engineering skills for coding agents | 127,580 | Feb | MIT |
+| 17 | [paperclipai/paperclip](https://github.com/paperclipai/paperclip): app for managing agents at work | 125,703 | Mar | MIT |
+| 18 | [pingdotgg/t3code](https://github.com/pingdotgg/t3code): controls coding agents from a computer or phone | 118,371 | Feb | MIT |
+| 19 | [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes): makes and edits video with coding agents | 117,025 | Mar | Apache-2.0 |
+| 20 | [tt-a1i/archify](https://github.com/tt-a1i/archify): draws interactive diagrams from code or plans | 115,893 | Apr | Apache-2.0 |
 
 "No license file" means GitHub found none. The README of that repository says MIT.
 
@@ -83,33 +83,33 @@ rea is now the third most-starred repository on GitHub, behind build-your-own-x 
 
 These are the highest-ranked repositories whose main job doesn't need an AI model or a coding agent. Some have optional AI features. The rank is their place among all repositories created in 2026.
 
-| Rank | Repository | What it is | Stars | Created | License |
-| ---: | --- | --- | ---: | --- | --- |
-| 27 | [koala73/worldmonitor](https://github.com/koala73/worldmonitor) | Live world map of conflicts, shipping, flights and markets, with AI news summaries | 96,570 | Jan | AGPL-3.0 |
-| 33 | [storytold/photocraft](https://github.com/storytold/photocraft) | Photo editor modeled on Photoshop, reads PSD files | 86,963 | Sep | Apache-2.0 |
-| 41 | [eternity4719/HowToLiveBetter](https://github.com/eternity4719/HowToLiveBetter) | Chinese-language life guide with a source for each tip | 80,495 | Sep | CC-BY-4.0 |
-| 48 | [bilawalsidhu/gods-eye-view](https://github.com/bilawalsidhu/gods-eye-view) | Live 3D globe of satellites, planes and ships | 70,776 | Jun | Other |
-| 52 | [Gathin23/cleanyourtv](https://github.com/Gathin23/cleanyourtv) | Turns off ad and tracking services on Android and Google TVs | 67,743 | Oct | Other |
-| 54 | [boykopovar/AnyPS5](https://github.com/boykopovar/AnyPS5) | Converts PS5 executables to run on Linux and Windows | 64,127 | Aug | GPL-2.0 |
-| 69 | [chenglou/pretext](https://github.com/chenglou/pretext) | Measures and lays out text in the browser without the DOM | 51,255 | Mar | Other |
-| 79 | [Ray-lea/Argus](https://github.com/Ray-lea/Argus) | Task manager for Windows | 45,281 | Oct | AGPL-3.0 |
-| 93 | [KnifeLemon/Filee](https://github.com/KnifeLemon/Filee) | Offline file converter you use by dragging | 41,176 | Sep | MIT |
-| 94 | [vorssaint/vorssaint-utils](https://github.com/vorssaint/vorssaint-utils) | Menu bar toolkit for macOS | 40,583 | Jun | GPL-3.0 |
-| 95 | [webadderallorg/Recordly](https://github.com/webadderallorg/Recordly) | Screen recorder with automatic zooms for demos | 39,067 | Mar | AGPL-3.0 |
-| 100 | [meta/astryx](https://github.com/meta/astryx) | Meta’s React design system, in beta | 38,349 | Jan | MIT |
-| 106 | [CloakHQ/CloakBrowser](https://github.com/CloakHQ/CloakBrowser) | Chromium build made to pass bot detection | 36,484 | Feb | MIT (wrapper only) |
-| 111 | [t8y2/dbx](https://github.com/t8y2/dbx) | Database client for 100+ databases | 35,286 | Apr | Apache-2.0 |
-| 116 | [anthropics/rattle](https://github.com/anthropics/rattle) | Rust-like language for verified programs; “not maintained” | 34,567 | Dec | Apache-2.0 |
-| 133 | [floci-io/floci](https://github.com/floci-io/floci) | Local AWS emulator for development and CI | 32,769 | Feb | MIT |
-| 134 | [Koimsurai/Arke](https://github.com/Koimsurai/Arke) | File explorer for Windows | 32,713 | Nov | AGPL-3.0 |
-| 138 | [every-app/open-seo](https://github.com/every-app/open-seo) | SEO tool, an alternative to Semrush and Ahrefs | 31,800 | Feb | MIT |
-| 145 | [jub0t/Concat](https://github.com/jub0t/Concat) | Video editor for desktop and Android | 30,788 | Aug | AGPL-3.0 |
-| 159 | [anomalyco/blood](https://github.com/anomalyco/blood) | Programming language, “early pre-alpha” | 28,529 | Dec | MIT |
-| 161 | [anefzaoui/misterdownloadmanager](https://github.com/anefzaoui/misterdownloadmanager) | Download manager with torrent support | 28,334 | Oct | GPL-3.0 |
-| 163 | [DuarteSantos8/openGym](https://github.com/DuarteSantos8/openGym) | Self-hosted workout tracker | 28,241 | Jul | AGPL-3.0 |
-| 164 | [AprilNEA/OpenLogi](https://github.com/AprilNEA/OpenLogi) | Replacement for Logitech Options+ | 28,110 | May | Apache-2.0 |
-| 167 | [NawfalMotii79/PLFM_RADAR](https://github.com/NawfalMotii79/PLFM_RADAR) | Phased array radar: schematics, boards and firmware | 27,773 | Mar | Other |
-| 169 | [dnshe/DNSHE-FreeDomains](https://github.com/dnshe/DNSHE-FreeDomains) | Info and API docs for a free subdomain service | 27,655 | Apr | MIT |
+| Rank | Repository and what it is | Stars | Created | License |
+| ---: | --- | ---: | --- | --- |
+| 27 | [koala73/worldmonitor](https://github.com/koala73/worldmonitor): live world map of conflicts, shipping, flights and markets, with AI news summaries | 96,570 | Jan | AGPL-3.0 |
+| 33 | [storytold/photocraft](https://github.com/storytold/photocraft): photo editor modeled on Photoshop, reads PSD files | 86,963 | Sep | Apache-2.0 |
+| 41 | [eternity4719/HowToLiveBetter](https://github.com/eternity4719/HowToLiveBetter): Chinese-language life guide with a source for each tip | 80,495 | Sep | CC-BY-4.0 |
+| 48 | [bilawalsidhu/gods-eye-view](https://github.com/bilawalsidhu/gods-eye-view): live 3D globe of satellites, planes and ships | 70,776 | Jun | Other |
+| 52 | [Gathin23/cleanyourtv](https://github.com/Gathin23/cleanyourtv): turns off ad and tracking services on Android and Google TVs | 67,743 | Oct | Other |
+| 54 | [boykopovar/AnyPS5](https://github.com/boykopovar/AnyPS5): converts PS5 executables to run on Linux and Windows | 64,127 | Aug | GPL-2.0 |
+| 69 | [chenglou/pretext](https://github.com/chenglou/pretext): measures and lays out text in the browser without the DOM | 51,255 | Mar | Other |
+| 79 | [Ray-lea/Argus](https://github.com/Ray-lea/Argus): task manager for Windows | 45,281 | Oct | AGPL-3.0 |
+| 93 | [KnifeLemon/Filee](https://github.com/KnifeLemon/Filee): offline file converter you use by dragging | 41,176 | Sep | MIT |
+| 94 | [vorssaint/vorssaint-utils](https://github.com/vorssaint/vorssaint-utils): menu bar toolkit for macOS | 40,583 | Jun | GPL-3.0 |
+| 95 | [webadderallorg/Recordly](https://github.com/webadderallorg/Recordly): screen recorder with automatic zooms for demos | 39,067 | Mar | AGPL-3.0 |
+| 100 | [meta/astryx](https://github.com/meta/astryx): Meta’s React design system, in beta | 38,349 | Jan | MIT |
+| 106 | [CloakHQ/CloakBrowser](https://github.com/CloakHQ/CloakBrowser): Chromium build made to pass bot detection | 36,484 | Feb | MIT (wrapper only) |
+| 111 | [t8y2/dbx](https://github.com/t8y2/dbx): database client for 100+ databases | 35,286 | Apr | Apache-2.0 |
+| 116 | [anthropics/rattle](https://github.com/anthropics/rattle): Rust-like language for verified programs; “not maintained” | 34,567 | Dec | Apache-2.0 |
+| 133 | [floci-io/floci](https://github.com/floci-io/floci): local AWS emulator for development and CI | 32,769 | Feb | MIT |
+| 134 | [Koimsurai/Arke](https://github.com/Koimsurai/Arke): file explorer for Windows | 32,713 | Nov | AGPL-3.0 |
+| 138 | [every-app/open-seo](https://github.com/every-app/open-seo): SEO tool, an alternative to Semrush and Ahrefs | 31,800 | Feb | MIT |
+| 145 | [jub0t/Concat](https://github.com/jub0t/Concat): video editor for desktop and Android | 30,788 | Aug | AGPL-3.0 |
+| 159 | [anomalyco/blood](https://github.com/anomalyco/blood): programming language, “early pre-alpha” | 28,529 | Dec | MIT |
+| 161 | [anefzaoui/misterdownloadmanager](https://github.com/anefzaoui/misterdownloadmanager): download manager with torrent support | 28,334 | Oct | GPL-3.0 |
+| 163 | [DuarteSantos8/openGym](https://github.com/DuarteSantos8/openGym): self-hosted workout tracker | 28,241 | Jul | AGPL-3.0 |
+| 164 | [AprilNEA/OpenLogi](https://github.com/AprilNEA/OpenLogi): replacement for Logitech Options+ | 28,110 | May | Apache-2.0 |
+| 167 | [NawfalMotii79/PLFM_RADAR](https://github.com/NawfalMotii79/PLFM_RADAR): phased array radar: schematics, boards and firmware | 27,773 | Mar | Other |
+| 169 | [dnshe/DNSHE-FreeDomains](https://github.com/dnshe/DNSHE-FreeDomains): info and API docs for a free subdomain service | 27,655 | Apr | MIT |
 
 "Other" means GitHub couldn't match the license to a standard one, so read the file. Three of the four files start with the MIT text, but God's Eye View also bundles data that is limited to non-commercial use. The radar project uses separate licenses for hardware and software.
 
@@ -164,4 +164,4 @@ For smaller projects that several curators already recommend, see [hidden gems](
 
 We didn't install or test these projects. Stars show attention, and we didn't check whether any were bought.
 
-To cite this: Browse Awesome, *The most-starred new GitHub repositories of 2026*, December 31, 2026, `https://browseawesome.com/blog/top-new-github-repositories-2026/`.
+To cite this: Browse Awesome, *The most-starred new GitHub repositories of 2026*, December 30, 2026, `https://browseawesome.com/blog/top-new-github-repositories-2026/`.
