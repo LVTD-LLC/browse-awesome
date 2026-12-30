@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-31
+- Publish `/blog/top-new-github-repositories-2026/`, a study of the 1,020 public GitHub repositories created in 2026 that had at least 5,000 stars on December 30. It lists the top 20, the 25 biggest that are not AI tools, and how many have no license file, no release or no recent commits. The homepage, `/llms.txt` and the new AI tools guide link to it; homepage clicks are recorded as `new_repos_2026`.
+
 ## 2026-12-30
 - Repository refreshes now index packages by ecosystem and repository, distinguishing manifest declarations from lockfile-only references for adoption counts. No bulk backfill.
 - Repositories with a UTF-16 `requirements.txt`, README or other dependency file, which Windows tools often write, can now be added and show their dependencies. Before, the null characters in the misread text made the database reject the whole repository, and its list showed "unsupported Unicode escape sequence".

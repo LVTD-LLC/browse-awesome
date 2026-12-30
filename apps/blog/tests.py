@@ -463,6 +463,7 @@ def test_published_repository_shortlist_guide_renders_body_and_structured_data(c
         "awesome-lists-audit",
         "python-cli-library-comparison",
         "how-to-check-if-a-github-repo-is-safe",
+        "top-new-github-repositories-2026",
     ],
 )
 def test_published_guides_are_in_blog_sitemap(client, slug):
@@ -502,6 +503,23 @@ def test_python_cli_comparison_publishes_results_faq_and_inbound_links(client):
     assert f'href="{path}"' in response_text(client.get(reverse("guides:index")))
     cli_guide = client.get(reverse("best:page_detail", kwargs={"slug": "modern-cli-tools"}))
     assert f'href="{path}"' in response_text(cli_guide)
+
+
+def test_new_repositories_study_publishes_tables_faq_and_inbound_links(client):
+    slug = "top-new-github-repositories-2026"
+    path = reverse("blog:post_detail", kwargs={"slug": slug})
+    post = get_blog_post(slug)
+    content = response_text(client.get(path))
+
+    assert 'href="https://github.com/morluto/rea"' in content
+    assert 'href="https://github.com/storytold/photocraft"' in content
+    assert 'id="the-25-biggest-new-projects-that-arent-ai-tools"' in content
+    graph = next(block for block in _schema_blocks(content) if "@graph" in block)["@graph"]
+    faq = next(node for node in graph if node["@type"] == "FAQPage")
+    assert [entry["name"] for entry in faq["mainEntity"]] == [question for question, _ in post.faq]
+    ai_tools = reverse("best:page_detail", kwargs={"slug": "new-open-source-ai-tools"})
+    for inbound in (reverse("landing"), reverse("guides:index"), ai_tools):
+        assert f'href="{path}"' in response_text(client.get(inbound))
 
 
 def test_repository_safety_guide_publishes_commands_faq_and_inbound_links(client):
