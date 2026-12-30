@@ -65,7 +65,7 @@ faq:
 
 **Short answer:** in the latest edition (November 2026 data), the new open-source AI tools of 2026 that kept growing are led by **morluto/rea**, a reverse-engineering toolkit for coding agents, **VoiceStudio**, a local ElevenLabs alternative, **HyperFrames**, which turns HTML into video, and **FreeLLMAPI**, a router over free LLM tiers. Behind them are smaller tools for model routing, local inference, fine-tuning, agent workspaces and everyday AI apps.
 
-New AI tools appear on GitHub every day, and most stop growing within weeks. This list keeps only the ones that didn't. To qualify, a repository had to be **created on GitHub in 2026** and still be gaining **at least 150 stars or adding at least 30 commits per 30 days in the measured month**. Fourteen made it in the latest edition. We read every README, license and release page, and each entry lists what to check before you install it. This is part of our [best open-source AI tools](/best/open-source-ai-tools/) guides.
+New AI tools appear on GitHub every day, and most stop growing within weeks. This list keeps only the ones that didn't. To qualify, a repository had to be **created on GitHub in 2026** and still be gaining **at least 150 stars or adding at least 30 commits per 30 days in the measured month**. Fourteen made it in the latest edition. We read every README, license and release page, and each entry lists what to check before you install it. This is part of our [best open-source AI tools](/best/open-source-ai-tools/) guides. For the year as a whole, including projects that have nothing to do with AI, see the [most-starred new repositories of 2026](/blog/top-new-github-repositories-2026/).
 
 ## What changed in this edition
 
