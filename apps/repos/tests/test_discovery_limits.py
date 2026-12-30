@@ -117,3 +117,89 @@ def test_dead_link_keeps_discovery_backoff_without_marking_list_broken(monkeypat
     assert cache.get("discovery:failure:a/gone")[0] == 1
     source.refresh_from_db()
     assert source.last_error == ""
+
+
+def limited_request(*args, **kwargs):
+    services.observe_catalog_headers({"Retry-After": "100"}, limited=True)
+    raise services.GitHubAPIError("slow down", status_code=429)
+
+
+@pytest.fixture
+def scheduled(monkeypatch):
+    calls = []
+    monkeypatch.setattr(tasks, "schedule", lambda *a, **kw: calls.append((a, kw)))
+    return calls
+
+
+SCAN = "apps.repos.tasks.sync_awesome_list_task"
+DISCOVERY = "apps.repos.tasks.enqueue_missing_repositories_for_awesome_list_task"
+
+
+@pytest.mark.django_db
+def test_first_scan_waits_out_an_active_pause(monkeypatch, scheduled):
+    source = tasks.AwesomeList.objects.create(name="Example", slug="example")
+    services.observe_catalog_headers({"Retry-After": "100"}, limited=True)
+    monkeypatch.setattr(services, "sync_awesome_list", lambda *a, **k: pytest.fail("scanned"))
+    assert tasks.sync_awesome_list_task(source.pk) == {"stopped_for_rate_limit": True}
+    assert scheduled[0][0] == (SCAN, source.pk, None)
+    assert scheduled[0][1]["next_run"].timestamp() >= time.time() + 99
+    source.refresh_from_db()
+    assert source.last_error == ""
+
+
+@pytest.mark.django_db
+def test_first_scan_retries_when_the_pause_starts_on_the_readme(monkeypatch, scheduled):
+    source = tasks.AwesomeList.objects.create(
+        name="Example", slug="example", repo_full_name="a/list"
+    )
+    monkeypatch.setattr(services, "fetch_awesome_readme", limited_request)
+    assert tasks.sync_awesome_list_task(source.pk) == {"stopped_for_rate_limit": True}
+    assert [call[0] for call in scheduled] == [(SCAN, source.pk, None)]
+    source.refresh_from_db()
+    assert source.last_error == ""
+
+
+@pytest.mark.django_db
+def test_scan_paused_midway_continues_with_missing_repositories(monkeypatch, scheduled):
+    source = tasks.AwesomeList.objects.create(
+        name="Example", slug="example", repo_full_name="a/list"
+    )
+    readme = "\n".join(f"- [x](https://github.com/owner/project-{i})" for i in range(4))
+    attempted = []
+
+    def upsert(name, **kwargs):
+        attempted.append(name)
+        if len(attempted) == 2:
+            limited_request()
+        return tasks.Repository.objects.create(
+            full_name=name, owner="owner", name=name, url=f"https://github.com/{name}"
+        )
+
+    monkeypatch.setattr(
+        services, "fetch_awesome_readme", lambda *a, **k: (readme, {"full_name": "a/list"})
+    )
+    monkeypatch.setattr(services, "attach_awesome_list_commit_count", lambda *a, **k: None)
+    monkeypatch.setattr(services, "upsert_repository_from_github", upsert)
+    result = tasks.sync_awesome_list_task(source.pk)
+    assert result["stopped_for_rate_limit"]
+    assert (result["synced"], result["failure_count"], len(attempted)) == (1, 0, 2)
+    assert [call[0] for call in scheduled] == [(DISCOVERY, source.pk, None)]
+    source.refresh_from_db()
+    assert source.last_error == ""
+
+
+@pytest.mark.django_db
+def test_scan_still_reports_errors_that_are_not_rate_limits(monkeypatch, scheduled):
+    source = tasks.AwesomeList.objects.create(
+        name="Example", slug="example", repo_full_name="a/list"
+    )
+
+    def broken(*args, **kwargs):
+        raise services.GitHubAPIError("boom", status_code=500)
+
+    monkeypatch.setattr(services, "fetch_awesome_readme", broken)
+    with pytest.raises(services.GitHubAPIError):
+        tasks.sync_awesome_list_task(source.pk)
+    assert scheduled == []
+    source.refresh_from_db()
+    assert source.last_error == "boom"

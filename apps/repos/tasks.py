@@ -87,6 +87,9 @@ def _github_refresh_budget_exhausted(
 
 
 def sync_awesome_list_task(awesome_list_id: int, limit: int | None = None):
+    func = "apps.repos.tasks.sync_awesome_list_task"
+    if _defer_discovery(func, awesome_list_id, limit):
+        return {"stopped_for_rate_limit": True}
     awesome_list = AwesomeList.objects.get(id=awesome_list_id)
     try:
         logger.info(
@@ -102,8 +105,14 @@ def sync_awesome_list_task(awesome_list_id: int, limit: int | None = None):
             awesome_list_slug=awesome_list.slug,
             result=result,
         )
+        if result.get("stopped_for_rate_limit"):
+            # Continue with the repositories still missing instead of repeating the
+            # whole scan, which could use up the quota again before it finishes.
+            enqueue_missing_repositories_for_awesome_list_task(awesome_list_id, limit)
         return result
     except Exception as exc:
+        if is_github_rate_limit_error(exc) and _defer_discovery(func, awesome_list_id, limit):
+            return {"stopped_for_rate_limit": True}
         awesome_list.last_error = str(exc)
         awesome_list.save(update_fields=["last_error", "updated_at"])
         logger.error(
