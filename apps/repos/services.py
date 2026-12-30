@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import base64
 import binascii
+import codecs
 import json
 import os
 import re
@@ -409,9 +410,18 @@ def fetch_json_page(
         return json.loads(response.read().decode("utf-8")), response.headers.get("Link", "")
 
 
+def decode_github_text(content: bytes) -> str:
+    """Decode a repository file, including the UTF-16 files Windows tools often write."""
+    encoding = "utf-8-sig"
+    if content.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
+        encoding = "utf-16"
+    # PostgreSQL cannot store NUL in text or JSON.
+    return content.decode(encoding, errors="replace").replace("\x00", "")
+
+
 def fetch_text(url: str, *, token: str | None = None, accept: str = GITHUB_DEFAULT_ACCEPT) -> str:
     with _github_response(url, token=token, accept=accept) as response:
-        return response.read().decode("utf-8", errors="replace")
+        return decode_github_text(response.read())
 
 
 def is_github_rate_limit_error(exc: Exception) -> bool:
@@ -1014,7 +1024,7 @@ def fetch_repository_readme_data(
     content = data.get("content") or ""
     if data.get("encoding") == "base64" and content:
         try:
-            readme = base64.b64decode(content).decode("utf-8", errors="replace")
+            readme = decode_github_text(base64.b64decode(content))
         except (binascii.Error, ValueError) as exc:
             logger.warning(
                 "repository_readme_decode_failed",
@@ -1170,7 +1180,7 @@ def fetch_repository_blob_text(
     content = data.get("content") or ""
     if data.get("encoding") == "base64" and content:
         try:
-            return base64.b64decode(content).decode("utf-8", errors="replace")
+            return decode_github_text(base64.b64decode(content))
         except (binascii.Error, ValueError) as exc:
             raise ValueError("Could not decode repository dependency file content.") from exc
     return content
@@ -1926,6 +1936,7 @@ def sync_awesome_list(awesome_list: AwesomeList, limit: int | None = None) -> di
     created_links = 0
     synced = 0
     failures = []
+    stopped_for_rate_limit = False
     active_source_full_names = active_awesome_list_source_repository_name_set()
     for index, repo_name in enumerate(repo_names, start=1):
         try:
@@ -1949,6 +1960,10 @@ def sync_awesome_list(awesome_list: AwesomeList, limit: int | None = None) -> di
             synced += 1
             created_links += int(created)
         except Exception as exc:  # noqa: BLE001 - keep one bad repo from killing a scan
+            if is_github_rate_limit_error(exc) and catalog_pause_until() > time.time():
+                # Every remaining repo would fail the same way. The task resumes later.
+                stopped_for_rate_limit = True
+                break
             failures.append({"repo": repo_name, "error": str(exc)})
 
     if failures:
@@ -1963,6 +1978,7 @@ def sync_awesome_list(awesome_list: AwesomeList, limit: int | None = None) -> di
         synced=synced,
         created_links=created_links,
         failure_count=len(failures),
+        stopped_for_rate_limit=stopped_for_rate_limit,
     )
 
     return {
@@ -1972,6 +1988,7 @@ def sync_awesome_list(awesome_list: AwesomeList, limit: int | None = None) -> di
         "created_links": created_links,
         "failures": failures[:25],
         "failure_count": len(failures),
+        "stopped_for_rate_limit": stopped_for_rate_limit,
     }
 
 
