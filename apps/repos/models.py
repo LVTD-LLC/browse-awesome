@@ -238,6 +238,30 @@ class Repository(BaseModel):
         return upsert_repository_from_github(full_name, github_access_token=github_access_token)
 
 
+class RepositoryDependency(models.Model):
+    """One current package per repo. Declared means seen in a non-lock manifest."""
+
+    repository = models.ForeignKey(
+        Repository, on_delete=models.CASCADE, related_name="dependencies"
+    )
+    ecosystem = models.CharField(max_length=64)
+    name = models.CharField(max_length=512)
+    declared = models.BooleanField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["repository", "ecosystem", "name"], name="repo_dependency_unique"
+            ),
+        ]
+        indexes = [
+            models.Index(fields=["ecosystem", "name", "declared"], name="dependency_reverse_idx"),
+        ]
+
+    def __str__(self):
+        return f"{self.ecosystem}:{self.name} ({self.repository_id})"
+
+
 class RepositorySnapshot(BaseModel):
     repository = models.ForeignKey(Repository, on_delete=models.CASCADE, related_name="snapshots")
     captured_at = models.DateTimeField(default=timezone.now)

@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-30
+- Repository refreshes now index packages by ecosystem and repository, distinguishing manifest declarations from lockfile-only references for adoption counts. No bulk backfill.
 - Repositories with a UTF-16 `requirements.txt`, README or other dependency file, which Windows tools often write, can now be added and show their dependencies. Before, the null characters in the misread text made the database reject the whole repository, and its list showed "unsupported Unicode escape sequence".
 - A new list's first scan, or a rescan, no longer fails for good when the shared GitHub quota runs out. It waits for the quota to reset. If it stops partway, it continues with the repositories the list is still missing.
 - Keyword searches now show the best match first instead of the most stars. A repository ranks higher when your words are its owner or name, one of its topics, or appear together in its description; stars still count. Before, "vector database" started with Supabase and Redis, and "home assistant" with RuView. Now Milvus, Qdrant and Home Assistant's own repositories are near the top. This applies to `/repos/`, list pages and starred repositories, and to the API and MCP server when no sort is sent.

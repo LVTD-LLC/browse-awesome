@@ -160,7 +160,27 @@ schema and validation workflow.
 Repository stack detection runs during normal repository refreshes by scanning
 GitHub tree metadata for dependency manifests, fetching bounded manifest
 contents, and storing parsed package managers, dependency ecosystems, and
-inferred stack signals. Operators can backfill existing rows with:
+inferred stack signals. The same scans populate `RepositoryDependency` without
+additional requests. To rank packages by repositories declaring them:
+
+```sql
+SELECT ecosystem, name, COUNT(*) AS repositories
+FROM repos_repositorydependency
+WHERE declared
+GROUP BY ecosystem, name
+ORDER BY repositories DESC, ecosystem, name LIMIT 50;
+```
+
+This counts each package once per repository, including development, optional
+and build declarations. It measures manifest mentions, not runtime imports.
+Lockfile-only observations have `declared=false`. Coverage grows as repositories
+refresh; unscanned projects are not evidence of non-use. Scans use the existing
+80-file and 384,000-byte per-file limits, not the 300-name display cap.
+A failed tree fetch preserves the index; file errors retain previous entries
+in the affected ecosystem until a clean scan. Over 10,000 unique packages,
+the previous index is retained and a warning logged.
+
+Operators can backfill existing rows with:
 
 ```bash
 uv run python manage.py detect_repository_stacks --limit 100
