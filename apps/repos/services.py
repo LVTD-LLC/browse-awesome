@@ -38,6 +38,7 @@ from apps.repos.models import (
     AwesomeListItem,
     AwesomeListSnapshot,
     Repository,
+    RepositoryDependency,
     RepositoryEmbedding,
     RepositoryLike,
     RepositorySnapshot,
@@ -1350,6 +1351,36 @@ def record_repository_snapshot(
     )
 
 
+def _sync_dependency_index(repository, result):
+    """Diff under the parent row lock held by both repository writers."""
+    if not result or not result.get("ok") or "index_packages" not in result:
+        return
+    packages = result["index_packages"]
+    if len(packages) > 10000:
+        # Bound writes from untrusted manifests rather than publishing a partial snapshot.
+        logger.warning("dependency_index_too_large", repo_full_name=repository.full_name)
+        return
+    incomplete = {file["ecosystem"] for file in result["dependency_files"] if "error" in file}
+    existing = {(row.ecosystem, row.name): row for row in repository.dependencies.all()}
+    added, changed = [], []
+    for ecosystem, name, declared in packages:
+        row = existing.pop((ecosystem, name), None)
+        if row is None:
+            added.append(
+                RepositoryDependency(
+                    repository=repository, ecosystem=ecosystem, name=name, declared=declared
+                )
+            )
+        elif row.declared != declared and (declared or ecosystem not in incomplete):
+            row.declared = declared
+            changed.append(row)
+    stale = [row.pk for row in existing.values() if row.ecosystem not in incomplete]
+    if stale:
+        repository.dependencies.filter(pk__in=stale).delete()
+    RepositoryDependency.objects.bulk_create(added, batch_size=500)
+    RepositoryDependency.objects.bulk_update(changed, ["declared"], batch_size=500)
+
+
 @transaction.atomic
 def _upsert_repository_metadata(
     data: dict,
@@ -1451,6 +1482,7 @@ def _upsert_repository_metadata(
         full_name=full_name,
         defaults=defaults,
     )
+    _sync_dependency_index(repo, stack_detection)
     record_repository_snapshot(repo, captured_at=synced_at)
     return repo
 
@@ -1606,18 +1638,20 @@ def sync_repository_stack_detection(
         repository.stack_signals = result.get("stack_signals") or []
         repository.stack_detected_at = detected_at
         repository.stack_detection_last_error = ""
-        repository.save(
-            update_fields=[
-                "dependency_files",
-                "dependency_ecosystems",
-                "package_managers",
-                "detected_stacks",
-                "stack_signals",
-                "stack_detected_at",
-                "stack_detection_last_error",
-                "updated_at",
-            ]
-        )
+        with transaction.atomic():
+            repository.save(
+                update_fields=[
+                    "dependency_files",
+                    "dependency_ecosystems",
+                    "package_managers",
+                    "detected_stacks",
+                    "stack_signals",
+                    "stack_detected_at",
+                    "stack_detection_last_error",
+                    "updated_at",
+                ]
+            )
+            _sync_dependency_index(repository, result)
     else:
         repository.stack_detection_last_error = str(result.get("error") or "")[:1000]
         repository.save(update_fields=["stack_detection_last_error", "updated_at"])

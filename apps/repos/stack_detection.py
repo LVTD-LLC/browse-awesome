@@ -736,7 +736,7 @@ def parse_pyproject(content: str) -> dict[str, list[str]]:
     tool = data.get("tool") or {}
     poetry = tool.get("poetry") or {}
     if poetry:
-        dependencies.extend((poetry.get("dependencies") or {}).keys())
+        dependencies.extend(key for key in poetry.get("dependencies") or {} if key != "python")
         dependencies.extend((poetry.get("dev-dependencies") or {}).keys())
         for group in (poetry.get("group") or {}).values():
             dependencies.extend(((group or {}).get("dependencies") or {}).keys())
@@ -867,7 +867,10 @@ def parse_python_setup(content: str) -> dict[str, list[str]]:
 
 def _toml_dependency_keys(section: Any) -> list[str]:
     if isinstance(section, dict):
-        return list(section.keys())
+        return [
+            spec.get("package") or key if isinstance(spec, dict) else key
+            for key, spec in section.items()
+        ]
     return []
 
 
@@ -1208,6 +1211,23 @@ def _detect_stack_signals(dependencies: list[dict]) -> list[dict]:
     return sorted(signals_by_slug.values(), key=lambda signal: signal["label"].lower())
 
 
+def _index_packages(entries):
+    # Index before truncating per-file previews. Prefer declarations over lock evidence.
+    packages = {}
+    for entry in entries:
+        name = entry["name"]
+        ecosystem = entry["ecosystem"]
+        if ecosystem == "python":
+            name = re.sub(r"[-_.]+", "-", name)
+            if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name):
+                continue
+        if not name or len(name) > 512 or not name.isprintable():
+            continue
+        key = (ecosystem, name)
+        packages[key] = entry["kind"] == "manifest" or packages.get(key, False)
+    return [(eco, name, declared) for (eco, name), declared in packages.items()]
+
+
 def detect_repository_stack(
     tree_items: list[dict],
     *,
@@ -1282,6 +1302,7 @@ def detect_repository_stack(
     return {
         "ok": True,
         "dependency_files": dependency_files,
+        "index_packages": _index_packages(dependency_entries),
         "dependency_ecosystems": _unique_sorted(ecosystems),
         "package_managers": _unique_sorted(package_managers),
         "detected_stacks": [signal["slug"] for signal in stack_signals],
