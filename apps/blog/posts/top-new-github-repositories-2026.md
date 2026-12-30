@@ -31,18 +31,18 @@ faq:
       most-starred repository on GitHub.
   - question: What is the biggest new open-source project of 2026 that isn't an AI tool?
     answer: >-
-      By stars, PhotoCraft (storytold/photocraft), a photo editor written in Rust. It was created on
-      September 30, 2026 and had 86,963 stars on December 30, 33rd among all repositories created
-      in 2026.
+      By stars, World Monitor (koala73/worldmonitor), a live world map with news and market data and
+      optional AI features. It had 96,570 stars on December 30, 27th among all repositories created
+      in 2026. PhotoCraft (storytold/photocraft), a photo editor written in Rust, is next with 86,963.
   - question: How many GitHub repositories created in 2026 have more than 100,000 stars?
     answer: >-
       23 on December 30, 2026. Another 48 had between 50,000 and 100,000. In total, 1,020
       repositories created in 2026 had at least 5,000 stars.
 ---
 
-On December 30, 2026, we looked up every public GitHub repository created this year that has at least 5,000 stars. There were 1,020.
+On December 30, 2026, we looked up every public GitHub repository created this year, forks excluded, that has at least 5,000 stars. There were 1,020.
 
-**The most-starred new repository of 2026 is morluto/rea, with 517,126 stars. Of the 100 most-starred, 89 are AI tools or made for AI coding agents. The biggest one that isn't is PhotoCraft, a photo editor written in Rust, in 33rd place.**
+**The most-starred new repository of 2026 is morluto/rea, with 517,126 stars. Of the 100 most-starred, 88 are AI tools or made for AI agents. The biggest ones that aren't are World Monitor, a live world map, in 27th place and PhotoCraft, a photo editor, in 33rd.**
 
 If you've had enough of agent tools, skip to [the 25 biggest projects that aren't about AI](#the-25-biggest-new-projects-that-arent-ai-tools).
 
@@ -73,11 +73,11 @@ If you've had enough of agent tools, skip to [the 25 biggest projects that aren'
 
 "No license file" means GitHub found none. The README of that repository says MIT.
 
-All 20 are AI projects, and many aren't programs in the usual sense. By our count, about 30 of the top 100 are skills, plugins or instruction files that you add to a coding agent. The fifth-placed repository is one file of coding rules plus examples. It has had no commit since April 20.
+All 20 are AI projects, and many aren't programs in the usual sense. By our count, about a third of the top 100 are skills, plugins or instruction files that you add to a coding agent. The fifth-placed repository is one file of coding rules plus examples. It has had no commit since April 20.
 
 ### How rea got to third place on GitHub
 
-rea is now the third most-starred repository on GitHub, behind build-your-own-x and the original Awesome list. Both are more than eight years old. Most of its stars came quickly: our snapshots show 84,660 on October 11 and 309,537 on October 18. That is about 225,000 stars in a week. We don't know what caused it, and a star count can't tell you how many people use a project.
+rea is now the third most-starred repository on GitHub, behind build-your-own-x and the original Awesome list. Both are more than eight years old. Many of its stars came in one burst: our snapshots show 84,660 on October 11 and 309,537 on October 18. That is about 225,000 stars in just under a week, or 43% of its total. We don't know what caused it, and a star count can't tell you how many people use a project.
 
 ## The 25 biggest new projects that aren't AI tools
 
@@ -85,10 +85,11 @@ These are the highest-ranked repositories whose main job doesn't need an AI mode
 
 | Rank | Repository | What it is | Stars | Created | License |
 | ---: | --- | --- | ---: | --- | --- |
+| 27 | [koala73/worldmonitor](https://github.com/koala73/worldmonitor) | Live world map of conflicts, shipping, flights and markets, with AI news summaries | 96,570 | Jan | AGPL-3.0 |
 | 33 | [storytold/photocraft](https://github.com/storytold/photocraft) | Photo editor modeled on Photoshop, reads PSD files | 86,963 | Sep | Apache-2.0 |
 | 41 | [eternity4719/HowToLiveBetter](https://github.com/eternity4719/HowToLiveBetter) | Chinese-language life guide with a source for each tip | 80,495 | Sep | CC-BY-4.0 |
 | 48 | [bilawalsidhu/gods-eye-view](https://github.com/bilawalsidhu/gods-eye-view) | Live 3D globe of satellites, planes and ships | 70,776 | Jun | Other |
-| 52 | [Gathin23/cleanyourtv](https://github.com/Gathin23/cleanyourtv) | Removes ads and tracking from Android and Google TVs | 67,743 | Oct | Other |
+| 52 | [Gathin23/cleanyourtv](https://github.com/Gathin23/cleanyourtv) | Turns off ad and tracking services on Android and Google TVs | 67,743 | Oct | Other |
 | 54 | [boykopovar/AnyPS5](https://github.com/boykopovar/AnyPS5) | Converts PS5 executables to run on Linux and Windows | 64,127 | Aug | GPL-2.0 |
 | 69 | [chenglou/pretext](https://github.com/chenglou/pretext) | Measures and lays out text in the browser without the DOM | 51,255 | Mar | Other |
 | 79 | [Ray-lea/Argus](https://github.com/Ray-lea/Argus) | Task manager for Windows | 45,281 | Oct | AGPL-3.0 |
@@ -96,7 +97,7 @@ These are the highest-ranked repositories whose main job doesn't need an AI mode
 | 94 | [vorssaint/vorssaint-utils](https://github.com/vorssaint/vorssaint-utils) | Menu bar toolkit for macOS | 40,583 | Jun | GPL-3.0 |
 | 95 | [webadderallorg/Recordly](https://github.com/webadderallorg/Recordly) | Screen recorder with automatic zooms for demos | 39,067 | Mar | AGPL-3.0 |
 | 100 | [meta/astryx](https://github.com/meta/astryx) | Meta’s React design system, in beta | 38,349 | Jan | MIT |
-| 106 | [CloakHQ/CloakBrowser](https://github.com/CloakHQ/CloakBrowser) | Chromium build made to pass bot detection | 36,484 | Feb | MIT |
+| 106 | [CloakHQ/CloakBrowser](https://github.com/CloakHQ/CloakBrowser) | Chromium build made to pass bot detection | 36,484 | Feb | MIT (wrapper only) |
 | 111 | [t8y2/dbx](https://github.com/t8y2/dbx) | Database client for 100+ databases | 35,286 | Apr | Apache-2.0 |
 | 116 | [anthropics/rattle](https://github.com/anthropics/rattle) | Rust-like language for verified programs; “not maintained” | 34,567 | Dec | Apache-2.0 |
 | 133 | [floci-io/floci](https://github.com/floci-io/floci) | Local AWS emulator for development and CI | 32,769 | Feb | MIT |
@@ -109,18 +110,18 @@ These are the highest-ranked repositories whose main job doesn't need an AI mode
 | 164 | [AprilNEA/OpenLogi](https://github.com/AprilNEA/OpenLogi) | Replacement for Logitech Options+ | 28,110 | May | Apache-2.0 |
 | 167 | [NawfalMotii79/PLFM_RADAR](https://github.com/NawfalMotii79/PLFM_RADAR) | Phased array radar: schematics, boards and firmware | 27,773 | Mar | Other |
 | 169 | [dnshe/DNSHE-FreeDomains](https://github.com/dnshe/DNSHE-FreeDomains) | Info and API docs for a free subdomain service | 27,655 | Apr | MIT |
-| 171 | [gelenmedya/rustyfiles](https://github.com/gelenmedya/rustyfiles) | File manager for Windows and macOS | 27,510 | Nov | MIT |
 
-"Other" means GitHub couldn't match the license to a standard one, so read the file. For three of the four, it starts with the MIT text. The radar project uses separate licenses for hardware and software.
+"Other" means GitHub couldn't match the license to a standard one, so read the file. Three of the four files start with the MIT text, but God's Eye View also bundles data that is limited to non-commercial use. The radar project uses separate licenses for hardware and software.
 
 A few things to know before you try one:
 
-- **Rebuilding familiar desktop apps in Rust was a theme.** PhotoCraft's owner has 14 repositories among the 1,020, including a [video editor](https://github.com/storytold/filmcraft), a [PDF editor](https://github.com/storytold/pdfcraft) and a [word processor](https://github.com/storytold/wordcraft). Argus, Arke and rustyfiles replace the Windows task manager and file manager.
-- **Popular projects attract fake download sites.** Arke's README names a lookalike site that serves malware. rustyfiles says a copy of its app on another site hides a cryptocurrency miner. CleanYourTV lists two domains that aren't its own. Start from the GitHub repository, not from a search result.
+- **Rebuilding familiar desktop apps in Rust was a theme.** PhotoCraft's owner has 14 repositories among the 1,020, including a [video editor](https://github.com/storytold/filmcraft), a [PDF editor](https://github.com/storytold/pdfcraft) and a [word processor](https://github.com/storytold/wordcraft). Argus is an alternative to the Windows task manager. Arke and [rustyfiles](https://github.com/gelenmedya/rustyfiles) (171st, just outside the table) are file managers.
+- **Popular projects attract fake download sites.** Arke's README names a lookalike site and a lookalike GitHub account that it says serve malware. The one for rustyfiles says a copy of its app on another site hides a cryptocurrency miner. CleanYourTV lists two domains that aren't its own. Check the owner's name in the GitHub address, then use the download links in that README.
 - **Some are early or unsupported.** Rattle's README says it is not maintained. Blood calls itself early pre-alpha, and Astryx is in beta.
-- **CloakBrowser is built to get past bot detection.** Many websites forbid that in their terms.
+- **CloakBrowser is only partly open source.** The MIT license covers the wrapper. The browser itself is proprietary, and its newest major version needs a paid subscription. It is built to get past bot detection, so check a site's terms before you use it there.
+- **AnyPS5 converts games.** We didn't look into whether that is legal where you live.
 
-We left out two borderline cases: [googleworkspace/cli](https://github.com/googleworkspace/cli) (130th), which is built for people and AI agents alike, and [xai-org/x-algorithm](https://github.com/xai-org/x-algorithm) (112th), the code that ranks posts on X with a transformer model.
+**Some calls were close.** World Monitor and God's Eye View have AI features, but their maps work without them. CleanYourTV's quick start uses a coding assistant, and there are steps to do it by hand. Astryx and OpenSEO are also built to work with AI agents. We left out [block/buzz](https://github.com/block/buzz) (101st), a workspace for people and agents, [xai-org/x-algorithm](https://github.com/xai-org/x-algorithm) (112th), which ranks posts on X with a transformer model, and [googleworkspace/cli](https://github.com/googleworkspace/cli) (130th), which ships with more than 40 agent skills.
 
 ## What the 1,020 repositories have in common
 
@@ -132,19 +133,19 @@ We left out two borderline cases: [googleworkspace/cli](https://github.com/googl
 | No license file, or one GitHub couldn't identify | 160 | 15.7% |
 | Archived by the owner | 6 | 0.6% |
 
-**One in seven of the older ones has gone quiet.** 650 of the repositories are at least 180 days old. Of those, 98 (15%) had no commit on their default branch in the last 90 days. The biggest are [andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills), [autoresearch](https://github.com/karpathy/autoresearch) and [CLI-Anything](https://github.com/HKUDS/CLI-Anything). A file of instructions may simply be finished. For an app you plan to rely on, it matters more.
+**One in seven of the older ones has gone quiet.** 650 of the repositories are at least 180 days old. Of those, 98 (15%) had no commit on their default branch in the last 90 days. The biggest are [andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills), [autoresearch](https://github.com/karpathy/autoresearch) and [CLI-Anything](https://github.com/HKUDS/CLI-Anything). A file of instructions may simply be finished. For an app you plan to rely on, a long silence matters more.
 
 **Stars are concentrated at the top.** The first 100 repositories hold 45% of all the stars in this group. The first 10 hold 14%.
 
-**Python and TypeScript lead, and Rust is growing.** Python is the main language of 272 repositories, TypeScript of 254 and Rust of 133. Rust's share was 11% among repositories created from January to March and 22% among those created from October to December. The newer group had less time to collect stars, so this compares early successes with slower ones too.
+**Python and TypeScript lead, and Rust did best late in the year.** Python is the main language of 272 repositories, TypeScript of 254 and Rust of 133. Rust's share was 11% among repositories created from January to March and 22% among those created from October to December. Nine of the 39 Rust projects in that last group belong to PhotoCraft's owner; without them the share is 18%. Newer repositories also had less time to reach 5,000 stars, so the two groups aren't directly comparable.
 
-**Commit counts have stopped meaning much.** PhotoCraft's default branch received 27,516 commits in 30 days, and AnyPS5's received 16,038. That is far more than people type by hand. Look at releases, open issues and who reviews changes instead.
+**A high commit count isn't proof of quality.** PhotoCraft's default branch received 27,516 commits in 30 days and AnyPS5's received 16,038. The median for all 1,020 is about 42. Merges, bots and many contributors can all push the number up. Look at releases, open issues and who reviews changes too.
 
-**Curators haven't caught up.** More than half of these repositories aren't on any of the 254 awesome lists we track. In the top 100, 79 are.
+**More than half aren't on an awesome list we track.** We matched the 1,020 against 254 lists. In the top 100, 79 are.
 
 ## Before you install one
 
-Every project here is less than a year old, so there is little history to judge it by. Three checks take a few minutes:
+Every repository here is less than a year old, so there is usually little history to judge it by. Three checks take a few minutes:
 
 1. **See what runs on install.** Paste the address into our [repo safety check](/tools/github-repo-safety-check/), which lists the files that can run code. It gives no verdict. The [guide](/blog/how-to-check-if-a-github-repo-is-safe/) explains what each one does.
 2. **Read the license file.** A badge or a line in the README isn't always backed by one. [GitHub's label can also miss](/blog/filter-github-repositories-by-license/).
@@ -154,13 +155,13 @@ For smaller projects that several curators already recommend, see [hidden gems](
 
 ## How we counted
 
-- **Source:** GitHub's search and GraphQL APIs, December 30, 2026, finished at 22:38 UTC. We searched month by month, and GitHub reported complete results for each month.
+- **Source:** GitHub's search and GraphQL APIs, December 30, 2026, around 22:40 UTC. We searched month by month, and GitHub reported complete results for each month.
 - **"Created in 2026"** is the date the repository was created on GitHub. Some projects existed privately or elsewhere before. Meta says it built Astryx's design system over eight years.
 - **Not included:** forks, private repositories, and any that were deleted, made private or fell below 5,000 stars before December 30.
-- **AI or not:** we sorted the top 100 by hand from their descriptions and, for unclear ones, their READMEs. A project counts as AI if its main job needs an AI model, or if it is made for AI agents. We didn't sort all 1,020.
+- **AI or not:** we sorted the top 100 one by one, twice, from their descriptions and, for unclear ones, their READMEs. A project counts as AI if its main job needs an AI model, or if it is made for AI agents. The two passes differed on one project, World Monitor. We didn't sort all 1,020.
 - **Commits** are counted on the default branch only.
-- **Awesome lists:** the 254 lists active in Browse Awesome. They are not a random sample of GitHub.
+- **Awesome lists:** the 254 lists active in Browse Awesome. They are not a random sample of GitHub. We matched current names, so a renamed repository may be missed.
 
-We didn't install or test these projects. Their stars show attention, and we didn't check whether any of it was bought.
+We didn't install or test these projects. Stars show attention, and we didn't check whether any were bought.
 
 To cite this: Browse Awesome, *The most-starred new GitHub repositories of 2026*, December 31, 2026, `https://browseawesome.com/blog/top-new-github-repositories-2026/`.
