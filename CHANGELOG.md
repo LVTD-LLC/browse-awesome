@@ -3,6 +3,7 @@
 ## 2026-12-31
 - Publish `/blog/top-new-github-repositories-2026/`, a study of the 1,020 public GitHub repositories created in 2026 that had at least 5,000 stars on December 30. It lists the top 20, the 25 biggest that are not AI tools, and how many have no license file, no release or no recent commits. The homepage, `/llms.txt` and the new AI tools guide link to it; homepage clicks are recorded as `new_repos_2026`.
 - Fit the two ranking tables in that study on desktop, so the created and license columns are no longer cut off.
+- Projects that call themselves a "curated list" or "curated collection" but link to fewer than 50 GitHub repositories, such as `dofu-lab/simui`, are no longer mistaken for awesome lists and hidden from list pages and search. Each one appears after its next refresh.
 
 ## 2026-12-30
 - Repository refreshes now index packages by ecosystem and repository, distinguishing manifest declarations from lockfile-only references for adoption counts. No bulk backfill.

@@ -295,6 +295,37 @@ def test_detect_awesome_list_candidate_needs_long_list_for_awesome_topic(link_co
     assert result["reasons"] == (["github_topic_awesome"] if expected else [])
 
 
+@pytest.mark.parametrize(
+    ("description", "link_count", "expected"),
+    [
+        ("A curated collection of ready-to-use components.", 4, False),
+        ("A curated list of plugins to get started with ZSH.", 49, False),
+        ("A curated list of ZSH plugins.", 50, True),
+        ("An awesome list of ZSH plugins.", 3, True),
+        ("A collection of resources for ZSH.", 3, True),
+    ],
+)
+def test_detect_awesome_list_candidate_needs_long_list_for_curated_description(
+    description, link_count, expected
+):
+    readme = "# Components\n" + "\n".join(
+        f"- [Repo {i}](https://github.com/owner/repo-{i})" for i in range(link_count)
+    )
+
+    result = detect_awesome_list_candidate(
+        {
+            "full_name": "owner/components",
+            "name": "components",
+            "description": description,
+            "topics": [],
+        },
+        readme,
+    )
+
+    assert result["is_candidate"] is expected
+    assert result["reasons"] == (["awesome_description"] if expected else [])
+
+
 @pytest.mark.django_db
 def test_detect_awesome_list_candidate_marks_tracked_source_repo():
     AwesomeList.objects.create(
