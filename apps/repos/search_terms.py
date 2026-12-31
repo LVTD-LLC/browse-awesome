@@ -22,6 +22,17 @@ GITHUB_QUERY = re.compile(
     re.IGNORECASE | re.ASCII,
 )
 
+# Words people add to a list search that say nothing about the list's subject.
+LIST_FILLER_WORDS = frozenset(
+    "a an and awesome best curated for github in list lists of the top with".split()
+)
+FEW_LISTS = 3
+# Words that say what kind of thing is wanted, not what it is about.
+GENERIC_WORDS = frozenset(
+    "app apps application applications library libraries package packages plugin plugins "
+    "program programs project projects resource resources software tool tools".split()
+)
+
 # First path segments of github.com pages that are not accounts.
 GITHUB_SITE_SECTIONS = frozenset(
     "about apps collections customer-stories enterprise events explore features issues login "
@@ -43,6 +54,40 @@ def search_terms(q: str) -> list[str]:
     terms = [(quoted or word).strip('" ') for quoted, word in QUERY_TERM.findall(q)]
     # Only punctuation left: search for it as typed instead of matching everything.
     return list(dict.fromkeys(term for term in terms if term))[:MAX_TERMS] or [q]
+
+
+def subject_words(q: str) -> list[str]:
+    """Drop generic words such as "apps" unless nothing else is left."""
+    words = search_terms(q)
+    return [word for word in words if word.lower() not in GENERIC_WORDS] or words
+
+
+def _singular(word: str) -> str:
+    lowered = word.lower()
+    if len(word) <= 3 or not lowered.endswith("s") or lowered.endswith("ss"):
+        return word
+    return f"{word[:-3]}y" if len(word) > 4 and lowered.endswith("ies") else word[:-1]
+
+
+def only_filler(q: str) -> bool:
+    """Whether a list search names no subject, like "awesome" or "the best list"."""
+    return all(term.lower() in LIST_FILLER_WORDS for term in search_terms(q))
+
+
+def list_query(q: str) -> str:
+    """Drop filler from a list search: "awesome linux apps" becomes "linux app".
+
+    Matching allows a plural, so the singular finds both. Quoted text and searches made
+    only of filler stay as typed.
+    """
+    if '"' in q:
+        return q
+    words = []
+    for term in search_terms(q):
+        word = re.sub(r"^awesome-(?=.)", "", term, flags=re.IGNORECASE)
+        if word.lower() not in LIST_FILLER_WORDS:
+            words.append(_singular(word))
+    return " ".join(words) or q
 
 
 def every_term_filter(q: str, fields: tuple[str, ...]) -> Q:
@@ -91,12 +136,62 @@ def search_relevance(q: str):
         pattern = _word_pattern(term, re.escape(term))
         for weight, field in ((2.0, "full_name"), (1.5, "topics"), (1.5, "description")):
             signals.append((weight / len(terms), Q(**{f"{field}__iregex": pattern})))
+    return _score(signals)
+
+
+def _score(signals: list[tuple[float, Q]]):
+    """Add the weight of every matching condition to the logarithm of the stars."""
     score = Ln(F("stars") + 1.0)
     for weight, condition in signals:
         score += Case(
             When(condition, then=Value(weight)), default=Value(0.0), output_field=FloatField()
         )
     return score
+
+
+def list_search(q: str, awesome_lists) -> tuple[Q, object]:
+    """Return a filter and a score for finding awesome lists.
+
+    Generic words only affect the score, so "design tools" finds Awesome Design. Matches
+    inside words come last, and only when few lists have the whole word. Words of up to three
+    letters are inside too many others, so for them that happens only when nothing else matches.
+    """
+    fields = ("name", "description", "repo_full_name", "topics")
+    words = list_query(q)
+    subject = words if '"' in words else " ".join(subject_words(words))
+    whole_words = Q()
+    for term in search_terms(subject):
+        whole_words &= _any_field(fields, "iregex", _list_word_pattern(term))
+    matches = whole_words
+    found = awesome_lists.filter(whole_words)[:FEW_LISTS].count()
+    if not found or (found < FEW_LISTS and all(len(t) > 3 for t in search_terms(subject))):
+        matches = whole_words | every_term_filter(subject, fields)
+    score = _list_relevance(words, subject)
+    return matches, score + Case(
+        When(whole_words, then=Value(100.0)), default=Value(0.0), output_field=FloatField()
+    )
+
+
+def _list_word_pattern(term: str) -> str:
+    """Match a whole word; "test" also finds "testing" and "hack" finds "hackers"."""
+    if len(term) > 3 and term.isalpha() and term.lower().endswith("y"):
+        return rf"\m{re.escape(term[:-1])}(y|ies)\M"
+    if len(term) > 3 and term.isalpha():
+        return rf"\m{re.escape(term)}(s|es|ing|ers?)?\M"
+    return _word_pattern(term, re.escape(term))
+
+
+def _list_relevance(words: str, subject: str):
+    signals = []
+    for text in {words, subject}:
+        phrase = "[-_. ]?".join(re.escape(word) for word in " ".join(search_terms(text)).split())
+        signals.append((3.0, Q(name__iregex=rf"^(awesome )?{phrase}s?$")))
+    terms = search_terms(words)
+    for term in terms:
+        pattern = _list_word_pattern(term)
+        for weight, field in ((3.0, "name"), (1.5, "topics"), (1.5, "description")):
+            signals.append((weight / len(terms), Q(**{f"{field}__iregex": pattern})))
+    return _score(signals)
 
 
 def _any_field(fields: tuple[str, ...], lookup: str, value: str) -> Q:

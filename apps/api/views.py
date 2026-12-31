@@ -211,7 +211,7 @@ def search_awesome_lists(
     request: HttpRequest,
     q: str = "",
     min_age_years: int | None = None,
-    sort: str = "stars",
+    sort: str = "",
     page: int = 1,
     page_size: int = AWESOME_LIST_SEARCH_PAGE_SIZE,
 ):

@@ -230,10 +230,12 @@ def register_tools(server: FastMCP) -> None:  # noqa: C901
             str,
             Field(
                 description=(
-                    "Sort by stars, repos, indexed, commits, recent, oldest, scanned, or name."
+                    "Sort by relevance, stars, repos, indexed, commits, recent, oldest, "
+                    "scanned, or name. Blank sorts searches by relevance and everything "
+                    "else by stars."
                 ),
             ),
-        ] = "stars",
+        ] = "",
         page: Annotated[int, Field(ge=1)] = 1,
         page_size: Annotated[int, Field(ge=1, le=100)] = 30,
     ) -> dict:

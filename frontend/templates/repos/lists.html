@@ -175,9 +175,37 @@
                     </article>
                 {% endfor %}
             </div>
-        {% else %}
+        {% endif %}
+        {% if topic_lists %}
+            <section class="ba-card ba-section mt-6 mb-6" aria-labelledby="topic-lists-heading">
+                <div class="ba-section-head">
+                    <div class="min-w-0">
+                        <h2 id="topic-lists-heading" class="ba-h2">{% if awesome_lists %}More lists{% else %}Lists{% endif %} with projects tagged “{{ topic_lists.topic }}”</h2>
+                        <p class="mt-1 text-sm ba-text-2">Found through the GitHub topics of their projects, not the list’s name or description.</p>
+                    </div>
+                </div>
+                <ul class="grid gap-x-6 gap-y-1 px-5 pb-4 sm:grid-cols-2">
+                    {% for item in topic_lists.lists %}
+                        <li class="flex items-baseline justify-between gap-3 py-2">
+                            <a href="{{ item.awesome_list.get_absolute_url }}?topic={{ topic_lists.topic|urlencode }}"
+                               class="ba-repo-name min-w-0"
+                               rel="nofollow"
+                               data-discovery-action="directory_topic_list">{{ item.awesome_list.name }}</a>
+                            <span class="ba-num shrink-0 text-xs ba-muted">{{ item.tagged|intcomma }} of {{ item.total|intcomma }} projects</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+                <div class="ba-section-foot">
+                    <a href="{% url 'repos:search' %}?topic={{ topic_lists.topic|urlencode }}"
+                       class="ba-link text-sm"
+                       rel="nofollow"
+                       data-discovery-action="directory_topic_repositories">All projects tagged “{{ topic_lists.topic }}”</a>
+                </div>
+            </section>
+        {% endif %}
+        {% if not awesome_lists %}
             <div class="ba-empty">
-                <h2 class="ba-h2">No lists made the cut.</h2>
+                <h2 class="ba-h2">{% if topic_lists %}No list itself matches “{{ request.GET.q|truncatechars:60 }}”.{% else %}No lists made the cut.{% endif %}</h2>
                 <p class="mx-auto mt-2 max-w-md text-sm leading-6 ba-text-2">
                     {% if empty_list_repository_search_url %}
                         This search checks lists, not the projects inside them. Try the same term in repository search.

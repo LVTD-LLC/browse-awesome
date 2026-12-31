@@ -60,6 +60,7 @@ from apps.repos.explore import (
 from apps.repos.filter_headings import filter_heading
 from apps.repos.forms import AwesomeListRequestForm, NewsletterSubscriptionForm
 from apps.repos.list_mentions import counted_list_items_prefetch, list_mention_count
+from apps.repos.list_topics import lists_with_topic
 from apps.repos.models import (
     AwesomeList,
     NewsletterCadence,
@@ -82,6 +83,8 @@ from apps.repos.og_images import (
 )
 from apps.repos.search_services import (
     awesome_list_search_queryset,
+    list_search_text,
+    sorts_lists_by_relevance,
     visible_awesome_list_item_count,
 )
 from apps.repos.search_terms import github_query, spelling_suggestion
@@ -1254,6 +1257,7 @@ class AwesomeListListView(ListView):
         params.pop("page", None)
         totals = awesome_list_directory_totals()
         sort_labels = {
+            "relevance": "Best match",
             "stars": "Most starred",
             "repos": "README repo count",
             "indexed": "Indexed repos",
@@ -1264,13 +1268,18 @@ class AwesomeListListView(ListView):
             "name": "Name",
         }
         requested_sort = params.get("sort")
-        selected_sort = requested_sort if requested_sort in sort_labels else "stars"
-        selected_sort_label = sort_labels.get(selected_sort, sort_labels["stars"])
+        search_query = list_search_text(params)
+        best_match_first = sorts_lists_by_relevance({"q": search_query})
+        default_sort = "relevance" if best_match_first else "stars"
+        if requested_sort in (None, "", "relevance"):
+            selected_sort = default_sort
+        else:
+            selected_sort = requested_sort if requested_sort in sort_labels else "stars"
+        selected_sort_label = sort_labels[selected_sort]
         active_filters = []
-        search_query = (params.get("q") or "").strip()
         if search_query:
             active_filters.append({"label": "Search", "value": search_query})
-        if requested_sort and selected_sort != "stars":
+        if requested_sort and selected_sort != default_sort:
             active_filters.append({"label": "Sort", "value": selected_sort_label})
         min_age_years = params.get("min_age_years")
         if min_age_years and minimum_age_cutoff(params):
@@ -1281,10 +1290,13 @@ class AwesomeListListView(ListView):
         )
         context["page_obj"].object_list = context["awesome_lists"]
         sort_tabs = []
-        for key, label in self.sort_tabs.items():
+        tab_labels = self.sort_tabs
+        if best_match_first:
+            tab_labels = {"relevance": sort_labels["relevance"], **tab_labels}
+        for key, label in tab_labels.items():
             tab_params = params.copy()
             tab_params.pop("sort", None)
-            if key != "stars":
+            if key != default_sort:
                 tab_params["sort"] = key
             query = tab_params.urlencode()
             sort_tabs.append(
@@ -1302,6 +1314,14 @@ class AwesomeListListView(ListView):
         # List age and sorting describe curators, not the repositories they link to.
         context["empty_list_repository_search_url"] = (
             f"{reverse('repos:search')}?{urlencode({'q': search_query})}" if search_query else None
+        )
+        context["topic_lists"] = (
+            lists_with_topic(
+                search_query,
+                exclude=context["paginator"].object_list.order_by().values_list("pk", flat=True),
+            )
+            if search_query and context["page_obj"].number == 1 and not minimum_age_cutoff(params)
+            else None
         )
         context["selected_list_sort_label"] = selected_sort_label
         is_unfiltered_first_page = not active_filters and context["page_obj"].number == 1
