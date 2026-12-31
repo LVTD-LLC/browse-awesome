@@ -94,7 +94,14 @@ SCHEMELESS_URL_RE = re.compile(
 DESCRIPTION_URL_TRAILING_PUNCTUATION = ".,;:!?)"
 REPOSITORY_HOMEPAGE_URL_MAX_LENGTH = Repository._meta.get_field("homepage_url").max_length
 SKIP_REPO_NAMES = {"stargazers", "network", "issues", "pulls", "pull", "wiki", "releases"}
-README_CANDIDATES = ("README.md", "readme.md", "README.markdown", "README.rst")
+README_CANDIDATES = (
+    "README.md",
+    "readme.md",
+    "README.markdown",
+    "README.rst",
+    ".github/README.md",
+    "docs/README.md",
+)
 AWESOME_LIST_MIN_REPOSITORY_LINKS = 3
 # Ordinary projects also use the "awesome" topic or describe themselves as a curated
 # collection, so those signals need a longer link list.

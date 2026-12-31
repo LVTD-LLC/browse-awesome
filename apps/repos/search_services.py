@@ -7,7 +7,7 @@ from django.shortcuts import get_object_or_404
 
 from apps.repos.list_mentions import counted_list_items_prefetch
 from apps.repos.models import AwesomeList, Repository, RepositorySnapshot
-from apps.repos.search_terms import every_term_filter, github_query
+from apps.repos.search_terms import github_query, list_search, only_filler
 from apps.repos.services import (
     active_awesome_list_source_repository_names,
     awesome_list_directory_totals,
@@ -73,23 +73,37 @@ def paginate_queryset(
     }
 
 
+def list_search_text(params) -> str:
+    # PostgreSQL rejects null characters.
+    return (params.get("q") or "").replace("\x00", "").strip()
+
+
+def sorts_lists_by_relevance(params) -> bool:
+    """List searches put the best match first unless another order was asked for."""
+    q = list_search_text(params)
+    if not q or github_query(q) or only_filler(q):
+        return False
+    return (params.get("sort") or "") in ("", "relevance")
+
+
 def awesome_list_search_queryset(params):
     qs = AwesomeList.objects.filter(is_active=True).annotate(
         indexed_repo_count=visible_awesome_list_item_count()
     )
-    q = (params.get("q") or "").strip()
-    if q:
-        github_address = github_query(q)
-        if github_address and github_address[1]:
-            qs = qs.filter(repo_full_name__iexact="/".join(github_address))
-        else:
-            qs = qs.filter(
-                every_term_filter(q, ("name", "description", "repo_full_name", "topics"))
-            )
+    q = list_search_text(params)
+    github_address = github_query(q)
+    if github_address and github_address[1]:
+        qs = qs.filter(repo_full_name__iexact="/".join(github_address))
+    elif q:
+        matches, relevance = list_search(q, AwesomeList.objects.filter(is_active=True))
+        qs = qs.filter(matches)
 
     age_cutoff = minimum_age_cutoff(params)
     if age_cutoff:
         qs = qs.filter(first_commit_at__lte=age_cutoff)
+
+    if sorts_lists_by_relevance(params):
+        return qs.order_by(relevance.desc(), "-stars", "name")
 
     sort = params.get("sort") or "stars"
     sort_map = {
@@ -366,7 +380,7 @@ def search_awesome_lists_payload(
     *,
     q: str = "",
     min_age_years: int | None = None,
-    sort: str = "stars",
+    sort: str = "",
     page: int = 1,
     page_size: int = DEFAULT_API_PAGE_SIZE,
 ) -> dict:

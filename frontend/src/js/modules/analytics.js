@@ -23,6 +23,8 @@
     ["public-apis/public-apis", "directory_apis"],
     ["directory_checklist", "directory_checklist"],
     ["directory_empty_repositories", "directory_empty_repositories"],
+    ["directory_topic_list", "directory_topic_list"],
+    ["directory_topic_repositories", "directory_topic_repositories"],
     ["selfhosted_bookmarks", "selfhosted_bookmarks"],
     ["selfhosted_checklist", "selfhosted_checklist"],
     ["selfhosted_offline_test", "selfhosted_offline_test"],

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2027-01-01
+- `/lists/` search now also names the lists that hold the most projects with the searched GitHub topic, for example "183 of 1,722 projects" tagged `linux` in Open Source Mac OS Apps. No tracked list is about Linux apps, so "awesome linux app" used to end at one loosely related list. Each entry opens that list filtered to the topic. Clicks are recorded as `directory_topic_list` and `directory_topic_repositories`, without the search words.
+- `/lists/` search ignores words such as "awesome", "best" and "list for", and words such as "apps", "tools" and "projects" only affect the order. "best rust projects" found nothing before; it now starts with Awesome Rust.
+- `/lists/` search matches whole words first, plus endings such as "testing" for "test". "go" no longer returns lists that contain "category" or "algorithms". Matches inside longer words are added at the end when fewer than three lists have the whole word; for words of up to three letters, only when none has.
+- A null character in a list search no longer causes a server error.
+- List searches show the best match first instead of the most stars, with "Most starred" as a separate tab. The API and MCP server do the same when no sort is sent; `sort=stars` still works.
+- Lists whose README is in the `.github` or `docs` folder can be scanned. Awesome Privacy has been an empty page since June because of this; it fills after its next scan.
+
 ## 2026-12-31
 - Publish `/blog/top-new-github-repositories-2026/`, a study of the 1,020 public GitHub repositories created in 2026 that had at least 5,000 stars on December 30. It lists the top 20, the 25 biggest that are not AI tools, and how many have no license file, no release or no recent commits. The homepage, `/llms.txt` and the new AI tools guide link to it; homepage clicks are recorded as `new_repos_2026`.
 - Fit the two ranking tables in that study on desktop, so the created and license columns are no longer cut off.
