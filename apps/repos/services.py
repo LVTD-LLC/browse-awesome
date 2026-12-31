@@ -96,16 +96,21 @@ REPOSITORY_HOMEPAGE_URL_MAX_LENGTH = Repository._meta.get_field("homepage_url").
 SKIP_REPO_NAMES = {"stargazers", "network", "issues", "pulls", "pull", "wiki", "releases"}
 README_CANDIDATES = ("README.md", "readme.md", "README.markdown", "README.rst")
 AWESOME_LIST_MIN_REPOSITORY_LINKS = 3
-# Ordinary projects also use the "awesome" topic, so it needs a longer link list.
-AWESOME_LIST_TOPIC_MIN_REPOSITORY_LINKS = 50
+# Ordinary projects also use the "awesome" topic or describe themselves as a curated
+# collection, so those signals need a longer link list.
+AWESOME_LIST_WEAK_SIGNAL_MIN_REPOSITORY_LINKS = 50
 AWESOME_LIST_TOPIC_MARKERS = {"awesome-list", "awesome-lists"}
 AWESOME_LIST_TITLE_RE = re.compile(
     r"^\s{0,3}#{1,2}\s+awesome(?:[\s:,-]|$)",
     re.IGNORECASE | re.MULTILINE,
 )
 AWESOME_LIST_DESCRIPTION_RE = re.compile(
-    r"\b(awesome[-\s]+list|curated\s+(?:list|collection)|"
+    r"\b(awesome[-\s]+list|"
     r"collection\s+of\s+(?:awesome\s+)?(?:projects|resources|repositories))\b",
+    re.IGNORECASE,
+)
+AWESOME_LIST_CURATED_DESCRIPTION_RE = re.compile(
+    r"\bcurated\s+(?:list|collection)\b",
     re.IGNORECASE,
 )
 AI_DEVELOPMENT_ANYWHERE_FILE_SIGNALS = {
@@ -911,22 +916,26 @@ def detect_awesome_list_candidate(
     detected_repos = extract_github_repos(readme_text or "")
     detected_repo_count = len(detected_repos)
     has_link_list = detected_repo_count >= AWESOME_LIST_MIN_REPOSITORY_LINKS
+    has_long_link_list = detected_repo_count >= AWESOME_LIST_WEAK_SIGNAL_MIN_REPOSITORY_LINKS
     has_awesome_title = bool(AWESOME_LIST_TITLE_RE.search(readme_text or ""))
     has_awesome_name = repo_name == "awesome" or repo_name.startswith(("awesome-", "awesome_"))
     has_awesome_description = bool(AWESOME_LIST_DESCRIPTION_RE.search(description))
+    has_curated_description = bool(AWESOME_LIST_CURATED_DESCRIPTION_RE.search(description))
 
     reasons = []
     if normalized_full_name and normalized_full_name in active_source_full_names:
         reasons.append("tracked_awesome_list_source")
     if topics & AWESOME_LIST_TOPIC_MARKERS:
         reasons.append("github_topic_awesome_list")
-    if "awesome" in topics and detected_repo_count >= AWESOME_LIST_TOPIC_MIN_REPOSITORY_LINKS:
+    if "awesome" in topics and has_long_link_list:
         reasons.append("github_topic_awesome")
     if has_awesome_title and has_link_list:
         reasons.append("awesome_readme_title")
     if has_awesome_name and (has_awesome_title or has_link_list):
         reasons.append("awesome_repo_name")
-    if has_awesome_description and has_link_list:
+    if (has_awesome_description and has_link_list) or (
+        has_curated_description and has_long_link_list
+    ):
         reasons.append("awesome_description")
 
     return {
