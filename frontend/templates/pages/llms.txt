@@ -34,6 +34,7 @@ These public pages need no account:
 - [Compare two GitHub repositories](https://browseawesome.com/tools/compare-github-repositories/): Stars, activity, license and lists side by side.
 - [GitHub repo safety check](https://browseawesome.com/tools/github-repo-safety-check/): Lists files in a public repository that can run code on install, open or build. It gives no score or verdict.
 - [Most-starred new GitHub repositories of 2026](https://browseawesome.com/blog/top-new-github-repositories-2026/): Top 20, the 25 biggest that are not AI tools, and how many went quiet. Data from December 30, 2026.
+- [Most-used packages in popular GitHub projects](https://browseawesome.com/blog/most-used-packages-github-projects/): Python, JavaScript, Rust and Go packages ranked by how many of the 1,000 most-starred projects list them, with common alternatives side by side. Data from January 1, 2027.
 - [Guides](https://browseawesome.com/guides/): Best-of guides by category and how-to guides, including [how to check if a GitHub repo is safe](https://browseawesome.com/blog/how-to-check-if-a-github-repo-is-safe/).
 
 ## Integration references
