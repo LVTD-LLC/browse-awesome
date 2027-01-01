@@ -105,6 +105,7 @@
     ["lens_popular", "lens_popular"],
     ["lens_trending", "lens_trending"],
     ["new_repos_2026", "new_repos_2026"],
+    ["package_usage_2027", "package_usage_2027"],
     ["python_cli_guide", "python_cli_guide"],
     ["repository_more_from_owner", "repository_more_from_owner"],
     ["repository_similar", "repository_similar"],

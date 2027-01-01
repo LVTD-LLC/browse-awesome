@@ -151,7 +151,7 @@ Every repository here is less than a year old, so there is usually little histor
 2. **Read the license file.** A badge or a line in the README isn't always backed by one. [GitHub's label can also miss](/blog/filter-github-repositories-by-license/).
 3. **Check who is behind it.** Look for named maintainers, tagged releases and answered issues. Our [shortlisting checklist](/blog/how-to-shortlist-github-repositories/) covers the rest.
 
-For smaller projects that several curators already recommend, see [hidden gems](/hidden-gems/). For AI projects that kept growing after launch, see [new open-source AI tools of 2026](/best/new-open-source-ai-tools/).
+For smaller projects that several curators already recommend, see [hidden gems](/hidden-gems/). To see what popular projects are built with, read [the most-used packages on GitHub](/blog/most-used-packages-github-projects/). For AI projects that kept growing after launch, see [new open-source AI tools of 2026](/best/new-open-source-ai-tools/).
 
 ## How we counted
 

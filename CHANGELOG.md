@@ -1,5 +1,8 @@
 # Changelog
 
+## 2027-01-02
+- Publish `/blog/most-used-packages-github-projects/`, a study of the packages listed in the dependency files of the 1,000 most-starred GitHub projects in each of Python, JavaScript and TypeScript, Rust and Go on January 1. It ranks packages per language, compares common alternatives such as requests and httpx, and lists 12 widely used packages whose repositories are archived. The counts for 7,284 packages can be downloaded as CSV from `/static/data/`. The homepage, `/llms.txt` and the study of new repositories link to it; homepage clicks are recorded as `package_usage_2027`.
+
 ## 2027-01-01
 - `/lists/` search now also names the lists that hold the most projects with the searched GitHub topic, for example "183 of 1,722 projects" tagged `linux` in Open Source Mac OS Apps. No tracked list is about Linux apps, so "awesome linux app" used to end at one loosely related list. Each entry opens that list filtered to the topic. Clicks are recorded as `directory_topic_list` and `directory_topic_repositories`, without the search words.
 - `/lists/` search ignores words such as "awesome", "best" and "list for", and words such as "apps", "tools" and "projects" only affect the order. "best rust projects" found nothing before; it now starts with Awesome Rust.

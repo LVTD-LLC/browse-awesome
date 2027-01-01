@@ -1,3 +1,4 @@
+import csv
 import json
 import re
 from datetime import datetime
@@ -5,6 +6,7 @@ from datetime import datetime
 import pytest
 from django.apps import apps as django_apps
 from django.conf import settings
+from django.contrib.staticfiles import finders
 from django.core.checks import run_checks
 from django.test import override_settings
 from django.urls import reverse
@@ -464,6 +466,7 @@ def test_published_repository_shortlist_guide_renders_body_and_structured_data(c
         "python-cli-library-comparison",
         "how-to-check-if-a-github-repo-is-safe",
         "top-new-github-repositories-2026",
+        "most-used-packages-github-projects",
     ],
 )
 def test_published_guides_are_in_blog_sitemap(client, slug):
@@ -519,6 +522,31 @@ def test_new_repositories_study_publishes_tables_faq_and_inbound_links(client):
     assert [entry["name"] for entry in faq["mainEntity"]] == [question for question, _ in post.faq]
     ai_tools = reverse("best:page_detail", kwargs={"slug": "new-open-source-ai-tools"})
     for inbound in (reverse("landing"), reverse("guides:index"), ai_tools):
+        assert f'href="{path}"' in response_text(client.get(inbound))
+
+
+def test_package_usage_study_publishes_tables_data_file_faq_and_inbound_links(client):
+    slug = "most-used-packages-github-projects"
+    path = reverse("blog:post_detail", kwargs={"slug": slug})
+    post = get_blog_post(slug)
+    content = response_text(client.get(path))
+
+    assert 'href="https://crates.io/crates/serde_json"' in content
+    for anchor in re.findall(r'href="#([^"]+)"', content):
+        assert f'id="{anchor}"' in content, anchor
+    data_file = re.search(r'href="/static/(data/[^"]+\.csv)"', content).group(1)
+    with open(finders.find(data_file), newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    assert len(rows) == 7284
+    assert rows[0]["package"] == "pytest"
+    assert rows[0]["projects"] == "527"
+    graph = next(block for block in _schema_blocks(content) if "@graph" in block)["@graph"]
+    faq = next(node for node in graph if node["@type"] == "FAQPage")
+    assert [entry["name"] for entry in faq["mainEntity"]] == [question for question, _ in post.faq]
+    new_repositories = reverse(
+        "blog:post_detail", kwargs={"slug": "top-new-github-repositories-2026"}
+    )
+    for inbound in (reverse("landing"), reverse("guides:index"), new_repositories):
         assert f'href="{path}"' in response_text(client.get(inbound))
 
 
