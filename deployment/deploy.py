@@ -28,6 +28,18 @@ def deploy_until_settled(targets, deploy, settled, attempts=ATTEMPTS):
     return pending
 
 
+def request_deploy(deploy_app, app, image):
+    """Ask CapRover to deploy. Its proxy gives up after two minutes, but the deploy goes on.
+
+    The proxy then answers with an HTML page that isn't valid JSON. Whether the
+    deploy worked is for the rollout check to say.
+    """
+    try:
+        deploy_app(app, image_name=image)
+    except ValueError:
+        print(f"CapRover gave no readable answer for {app}. Checking the rollout.", flush=True)
+
+
 def main(image, revision):
     from caprover_api.caprover_api import CaproverAPI
 
@@ -36,7 +48,7 @@ def main(image, revision):
     headers = {web: "X-Deployment-Revision", f"{web}-workers": "X-Worker-Revisions"}
     stuck = deploy_until_settled(
         headers,
-        lambda app: cap.deploy_app(app, image_name=image),
+        lambda app: request_deploy(cap.deploy_app, app, image),
         lambda app: rollout.main(CHECK_URL, revision, headers[app]) == 0,
     )
     if stuck:
