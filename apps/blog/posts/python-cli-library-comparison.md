@@ -299,4 +299,4 @@ Before you commit, copy the example closest to your tool, change it to your real
 
 This was one small command on Linux. We didn't test nested subcommands, shell completion, Windows or large plugin systems. What we say about completion and plugins comes from each project's docs. Timing on your machine will be different.
 
-For more options, see the [Awesome Python list](/lists/awesome-python/), which has a CLI development section, or [Awesome CLI Apps](/lists/awesome-cli-apps/) for finished tools to learn from. Our guide to [shortlisting GitHub repositories](/blog/how-to-shortlist-github-repositories/) has a worksheet for recording what you checked.
+For more options, see the [Awesome Python list](/lists/awesome-python/), which has a CLI development section, or [Awesome CLI Apps](/lists/awesome-cli-apps/) for finished tools to learn from. Our guide to [shortlisting GitHub repositories](/blog/how-to-shortlist-github-repositories/) has a worksheet for recording what you checked. Choosing a library for documents instead? We ran [seven Python PDF libraries](/blog/python-pdf-library-comparison/) on the same files.

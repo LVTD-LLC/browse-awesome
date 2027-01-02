@@ -467,6 +467,7 @@ def test_published_repository_shortlist_guide_renders_body_and_structured_data(c
         "how-to-check-if-a-github-repo-is-safe",
         "top-new-github-repositories-2026",
         "most-used-packages-github-projects",
+        "python-pdf-library-comparison",
     ],
 )
 def test_published_guides_are_in_blog_sitemap(client, slug):
@@ -506,6 +507,23 @@ def test_python_cli_comparison_publishes_results_faq_and_inbound_links(client):
     assert f'href="{path}"' in response_text(client.get(reverse("guides:index")))
     cli_guide = client.get(reverse("best:page_detail", kwargs={"slug": "modern-cli-tools"}))
     assert f'href="{path}"' in response_text(cli_guide)
+
+
+def test_python_pdf_comparison_publishes_results_faq_and_inbound_links(client):
+    slug = "python-pdf-library-comparison"
+    path = reverse("blog:post_detail", kwargs={"slug": slug})
+    post = get_blog_post(slug)
+    content = response_text(client.get(path))
+
+    assert "Pages with no text: [2]" in content
+    assert 'href="/lists/awesome-python/"' in content
+    assert 'href="/lists/awesome-ocr/"' in content
+    graph = next(block for block in _schema_blocks(content) if "@graph" in block)["@graph"]
+    faq = next(node for node in graph if node["@type"] == "FAQPage")
+    assert [entry["name"] for entry in faq["mainEntity"]] == [question for question, _ in post.faq]
+    cli_comparison = reverse("blog:post_detail", kwargs={"slug": "python-cli-library-comparison"})
+    for inbound in (reverse("guides:index"), cli_comparison):
+        assert f'href="{path}"' in response_text(client.get(inbound))
 
 
 def test_new_repositories_study_publishes_tables_faq_and_inbound_links(client):

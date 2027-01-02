@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2027-01-02
+- Publish `/blog/python-pdf-library-comparison/`, a tested comparison of pypdf, pdfplumber, pypdfium2, PyMuPDF, LiteParse, MarkItDown and Docling. All seven read the same three-column page, two tables, scan, filled form and page with hidden text on January 2. It covers what each one lost, install size, speed, licenses, PyMuPDF 2's larger install, and a current Docling bug that drops pages needing OCR, sometimes without raising an error. The Awesome Python list page and the Python CLI comparison link to it.
 - Publish `/blog/most-used-packages-github-projects/`, a study of the packages listed in the dependency files of the 1,000 most-starred GitHub projects in each of Python, JavaScript and TypeScript, Rust and Go on January 1. It ranks packages per language, compares common alternatives such as requests and httpx, and lists 12 widely used packages whose repositories are archived. The counts for 7,284 packages can be downloaded as CSV from `/static/data/`. The homepage, `/llms.txt` and the study of new repositories link to it; homepage clicks are recorded as `package_usage_2027`.
 - Deploy Prod no longer stops halfway when CapRover takes more than two minutes to answer. On January 2 the server was slow to download the new image, so the site was updated but the workers were not. The job now checks the rollout itself, then goes on to the workers.
 
