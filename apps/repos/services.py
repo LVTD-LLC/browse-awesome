@@ -360,6 +360,7 @@ def _github_error_message(url: str, exc: HTTPError) -> str:
 
 
 CATALOG_PAUSE = "github:catalog:resume"
+CATALOG_CORE_RESERVE = 50
 
 
 def catalog_pause_until() -> int:
@@ -369,10 +370,17 @@ def catalog_pause_until() -> int:
 def observe_catalog_headers(headers, *, limited=False):
     headers = headers or {}
     now = int(time.time())
-    if not limited and headers.get("X-RateLimit-Remaining") != "0":
+    remaining = str(headers.get("X-RateLimit-Remaining", ""))
+    # Search has a separate, smaller quota. Only reserve requests from core.
+    at_floor = remaining == "0" or (
+        headers.get("X-RateLimit-Resource", "core") == "core"
+        and remaining.isdecimal()
+        and int(remaining) <= CATALOG_CORE_RESERVE
+    )
+    if not limited and not at_floor:
         return
     until = now + 60
-    if headers.get("X-RateLimit-Remaining") == "0":
+    if at_floor:
         reset = headers.get("X-RateLimit-Reset", "")
         if str(reset).isdigit():
             until = max(until, int(reset) + 1)
@@ -974,6 +982,8 @@ def fetch_awesome_readme(full_name: str, *, token: str | None = None) -> tuple[s
         try:
             return fetch_text(url, token=token), repo_meta
         except (RuntimeError, URLError, TimeoutError) as exc:
+            if is_github_rate_limit_error(exc):
+                raise
             last_error = exc
     raise RuntimeError(f"Could not fetch README for {full_name}: {last_error}")
 

@@ -30,10 +30,11 @@ def test_pause_shared_but_not_applied_to_personal_imports(monkeypatch):
     assert services.catalog_pause_until() >= int(time.time()) + 118
 
 
-def test_last_successful_request_stops_next_call(monkeypatch):
+@pytest.mark.parametrize("remaining", ["0", "1", "49", "50"])
+def test_last_successful_request_stops_next_call(monkeypatch, remaining):
     reset = int(time.time()) + 600
     services.observe_catalog_headers(
-        {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": str(reset)}
+        {"X-RateLimit-Remaining": remaining, "X-RateLimit-Reset": str(reset)}
     )
     monkeypatch.setattr(services, "urlopen", lambda *a, **k: pytest.fail("over quota"))
     with pytest.raises(services.GitHubAPIError):
@@ -203,3 +204,18 @@ def test_scan_still_reports_errors_that_are_not_rate_limits(monkeypatch, schedul
     assert scheduled == []
     source.refresh_from_db()
     assert source.last_error == "boom"
+
+
+@pytest.mark.parametrize("resource, remaining", [("core", "51"), ("search", "29"), ("core", "?")])
+def test_reserve_only_pauses_low_core_budget(resource, remaining):
+    services.observe_catalog_headers(
+        {"X-RateLimit-Resource": resource, "X-RateLimit-Remaining": remaining}
+    )
+    assert services.catalog_pause_until() == 0
+
+
+def test_readme_reserve_preserves_pause_for_discovery(monkeypatch):
+    monkeypatch.setattr(services, "fetch_json", lambda *a, **k: {})
+    services.observe_catalog_headers({"X-RateLimit-Remaining": "50"})
+    with pytest.raises(services.GitHubAPIError, match="rate limit pause"):
+        services.fetch_awesome_readme("example/list")
