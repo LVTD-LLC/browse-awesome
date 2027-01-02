@@ -1,7 +1,7 @@
 ---
 slug: awesome-python
 source: vinta/awesome-python
-updated: 2026-12-16
+updated: 2027-01-02
 reviewed_by: Browse Awesome editors
 title: About Awesome Python
 ---
@@ -19,5 +19,7 @@ Picks from this list for common jobs:
 - **Manage Python versions, packages and projects:** [uv](https://github.com/astral-sh/uv), which appears under both Environment Management and Package Management.
 
 For narrower jobs, go straight to the upstream sections, such as [Testing](https://github.com/vinta/awesome-python#testing) or [CLI Development](https://github.com/vinta/awesome-python#cli-development).
+
+Reading PDFs in Python? We [ran seven PDF libraries on the same files](/blog/python-pdf-library-comparison/), including pypdf, PyMuPDF, MarkItDown and Docling from this list.
 
 **Caveat:** the README opens with paid sponsor slots. Those are advertisements, not editorial picks, and they are separate from the categorized entries. Because the list is opinionated, a missing library is not a verdict on its quality; check the [archived entries](/lists/awesome-python/?archived=yes) too before you adopt something from an older category.
